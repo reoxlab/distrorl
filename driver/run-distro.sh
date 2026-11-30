@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# DistroRL driver/run-distro.sh (lado Magi): corre la suite en una VM y trae
+# DistroRL driver/run-distro.sh (lado HAL): corre la suite en una VM y trae
 # el JSON con la carga del host registrada.
 # Uso: ./driver/run-distro.sh <nombre-vm> [fecha AAAAMMDD]
-# Requiere en Magi: virsh, sshpass, python3. Credenciales del guest: reox/reoxlab.
+# Requiere en HAL: virsh, sshpass, python3, sensors (lm-sensors). Credenciales del guest: reox/reoxlab.
 # La VM debe existir en libvirt con la definicion DistroRL (ver docs/metodologia-vm.md).
 set -u
 VM="${1:?uso: run-distro.sh <nombre-vm> [fecha]}"
@@ -23,7 +23,30 @@ ssh_guest() { sshpass -p "$GUEST_PASS" ssh -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=15 \
     "$GUEST_USER@$IP" "$1"; }
 
+# Espera a que el host se enfrie antes de medir (protocolo 2026-11-30 12:31:
+# entre distros, pausa de enfriamiento; el ritmo lento es por diseno).
+# Parametros: ninguno. Devuelve: 0 siempre (si no hay lectura de sensors,
+# avisa y sigue sin esperar). Supuesto: lm-sensors instalado; el sensor es
+# coretemp Package id 0. Umbral 55 C (reposo en vacio en HAL: 48-49 C).
+# Espera hasta 15 minutos, mirando cada 60 s.
+esperar_enfriamiento() {
+    local temp intentos
+    intentos=0
+    while [ "$intentos" -lt 15 ]; do
+        temp=$(sensors 2>/dev/null | grep "Package id 0" | grep -o "[0-9][0-9]*\.[0-9]" | head -1)
+        if [ -z "$temp" ]; then echo "AVISO: sin lectura de sensors; se mide sin esperar enfriamiento"; return 0; fi
+        temp=${temp%.*}
+        if [ "$temp" -le 55 ]; then echo "Host frio: Package id 0 a $temp C; se arranca la medicion"; return 0; fi
+        echo "Host caliente: Package id 0 a $temp C; esperando 60 s (intento $((intentos+1))/15)"
+        sleep 60
+        intentos=$((intentos+1))
+    done
+    echo "AVISO: tras 15 min el host sigue por encima de 55 C; se mide igual y se anota la temperatura de partida en el JSON"
+    return 0
+}
+
 echo "== DistroRL driver — VM $VM — $DATE =="
+esperar_enfriamiento
 virsh start "$VM" 2>&1 | head -2
 IP=""
 for _ in $(seq 1 36); do
