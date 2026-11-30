@@ -1,6 +1,6 @@
 # DistroRL — kickstart Fedora 45 Workstation (desde la ISO Live)
 # Servir por HTTP desde Magi y arrancar con:
-#   inst.ks=http://192.168.122.1:8000/fedora.ks inst.stage2=hd:LABEL=Fedora-WS-Live-45-1-4
+#   inst.ks=http://192.168.122.1:8000/fedora.ks inst.stage2=hd:LABEL=Fedora-WS-Live-45
 # Credenciales demo de la serie: reox / reoxlab. Disco virtio /dev/vda.
 lang en_US.UTF-8
 keyboard us

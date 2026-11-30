@@ -23,8 +23,8 @@ Estado 2026-11-30: las 5 VMs existen en libvirt con discos qcow2 **vacíos**
 | VM | Método | Arranque directo (cmdline) |
 |---|---|---|
 | debian-13 | preseed | `auto=true priority=critical preseed/url=http://192.168.122.1:8000/debian-preseed.cfg` (kernel+initrd del netinst) |
-| ubuntu-26.04 | autoinstall Subiquity | `autoinstall ds=nocloud-net;s=http://192.168.122.1:8000/ubuntu-autoinstall/ ip=dhcp` (kernel+initrd de casper). **Antes**: generar el hash de `reoxlab` y sustituir `PASSWORD_HASH_ABAJO` en `ubuntu-autoinstall.yaml`. |
-| fedora-45 | kickstart | `inst.ks=http://192.168.122.1:8000/fedora.ks inst.stage2=hd:LABEL=Fedora-WS-Live-45-1-4` (vmlinuz+initrd.img de isolinux) |
+| ubuntu-26.04 | autoinstall Subiquity | `autoinstall ds=nocloud-net;s=http://192.168.122.1:8000/ubuntu-autoinstall/ ip=dhcp ---` (kernel+initrd de casper; el seed son los ficheros `ubuntu-autoinstall/user-data` + `meta-data`). **Antes**: generar el hash de `reoxlab` y sustituir `PASSWORD_HASH_ABAJO` en `ubuntu-autoinstall/user-data`. |
+| fedora-45 | kickstart | `inst.ks=http://192.168.122.1:8000/fedora.ks inst.stage2=hd:LABEL=Fedora-WS-Live-45` (kernel+initrd en `/boot/x86_64/loader/` del Live) |
 | arch-linux | script por consola serie | kernel+initrd del ISO con `console=ttyS0 archisobasedir=arch archisolabel=ARCH_202611`; en el live: `curl http://192.168.122.1:8000/arch-install.sh \| bash` |
 | manjaro-26 | script por consola serie | kernel+initrd del ISO con `console=ttyS0 3 misobasedir=manjaro misolabel=<etiqueta del ISO>` (verificar etiqueta en la grub.cfg del ISO); en el live: `curl http://192.168.122.1:8000/manjaro-install.sh \| sudo bash` |
 
@@ -33,8 +33,8 @@ Estado 2026-11-30: las 5 VMs existen en libvirt con discos qcow2 **vacíos**
 - Las etiquetas de volumen (`archisolabel`, `misolabel`, `LABEL` de Fedora)
   hay que verificarlas contra cada ISO antes de arrancar
   (`blkid` / `isoinfo -d -i <iso>`).
-- Los scripts de Arch/Manjaro instalan por MBR (las VMs son SeaBIOS,
-  `pc-i440fx`/`pc-q35` con arranque BIOS) y necesitan internet por NAT.
+- Los scripts de Arch/Manjaro instalan por GPT + EFI (las VMs son UEFI/OVMF,
+  no BIOS) y necesitan internet por NAT.
 - Si un instalador falla, el disco qcow2 vacío se puede recrear sin riesgo
   (nada que perder: nunca hubo instalación). **No borrar nada sin preguntar
   a Francisco**: recrear = `qemu-img create -f qcow2 <disco> 40G` solo tras

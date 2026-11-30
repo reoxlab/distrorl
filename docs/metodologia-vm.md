@@ -17,6 +17,7 @@
 | Red | virtio, NAT `default` |
 | Vídeo | virtio |
 | Máquina | `pc-i440fx-resolute` (ver desviación abajo) |
+| Firmware | UEFI (OVMF, secure-boot) en las 6 — verificado 2026-11-30 |
 
 Verificación 2026-11-30 (`virsh dominfo` + `dumpxml`): las 6 VMs tienen
 4 vCPU y 8 GiB; el disco es `vda` virtio en las 6.
