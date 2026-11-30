@@ -115,7 +115,7 @@ def cell(t):
     return f"{v} {t.get('unit', '')}".strip()
 
 
-lines = ["# DistroRL — Tabla agregada (mediana de 3 repeticiones)",
+lines = ["# DistroRL — Tabla agregada (mediana de 3 repeticiones; arranque: 1 observación)",
          "",
          "Generada por `suite/aggregate.py` desde los JSON de `resultados/`.",
          "No editar a mano.",
