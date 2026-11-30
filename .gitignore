@@ -1,0 +1,11 @@
+# .gitignore — DistroRL
+graphify-out/
+*.pyc
+__pycache__/
+resultados/.work/
+suite/build/
+suite/workloads/c-build/*.o
+suite/workloads/c-build/cbuild
+*.qcow2
+*.iso
+.DS_Store
