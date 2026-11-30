@@ -283,5 +283,27 @@
       }
     }
   },
-  "notes": []
+  "notes": [],
+  "summary": {
+    "media_geometrica": 1715.64,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
 }
