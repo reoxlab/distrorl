@@ -17,9 +17,13 @@ def secs(s):
     if s.endswith('ms'): return round(float(s[:-2]) / 1000.0, 3)
     if s.endswith('s'): return round(float(s[:-1]), 3)
     return None
-m = re.search(r'Startup finished in ([0-9.]+m?s) \(kernel\) \+ ([0-9.]+m?s) \(initrd\) \+ ([0-9.]+m?s) \(userspace\)', text)
-kernel = secs(m.group(1)) if m else None
-userspace = secs(m.group(3)) if m else None
+ # Formato de systemd-analyze time: Startup finished in X (kernel) +
+ # Y (initrd) + Z (userspace), pero no todas las distros emiten todos los
+# segmentos (Debian 13 no emite (initrd)). Se leen los segmentos por
+# etiqueta y se toman kernel y userspace, existan o no los demas.
+parts = {label: value for value, label in re.findall(r'([0-9.]+m?s) \((kernel|initrd|userspace|firmware|loader)\)', text)}
+kernel = secs(parts['kernel']) if 'kernel' in parts else None
+userspace = secs(parts['userspace']) if 'userspace' in parts else None
 for tid, v in (('sys-boot-kernel', kernel), ('sys-boot-userspace', userspace)):
     st = 'ok' if v is not None else 'invalid'
     print(json.dumps({'id': tid, 'unit': 's', 'higher_is_better': False,

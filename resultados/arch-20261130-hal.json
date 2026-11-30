@@ -1,0 +1,287 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "arch",
+    "name": "Arch Linux",
+    "version": "",
+    "pretty": "Arch Linux"
+  },
+  "date": "20261130",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-q35-10.2",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "arch-linux",
+    "loadavg_before": [
+      0.52,
+      1.43,
+      1.26
+    ],
+    "loadavg_max_during": [
+      2.37,
+      1.75,
+      1.41
+    ],
+    "load_samples": 11
+  },
+  "env": {
+    "kernel": "7.3.6-arch1-2",
+    "gcc": "16.2.1",
+    "glibc": "2.44",
+    "python3": "3.14.10",
+    "openssl": "4.1.0",
+    "p7zip": "26.06",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "none",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda2        39G  2.8G   34G   8% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        7116.0,
+        7114.0,
+        7115.0
+      ],
+      "median": 7115.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5982,
+        "decompress_mips": 8250
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29520.5,
+        29872.5,
+        29855.5
+      ],
+      "median": 29855.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28536,
+        "decompress_mips": 30505
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.077,
+        0.069,
+        0.068
+      ],
+      "median": 0.069,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11619.49,
+        11657.6,
+        11603.74
+      ],
+      "median": 11619.49,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11619489.11
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8329,
+        2.8329,
+        2.8327
+      ],
+      "median": 2.8329,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29187.51,
+        29221.22,
+        29212.54
+      ],
+      "median": 29212.54,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        48.17,
+        44.89,
+        43.19
+      ],
+      "median": 44.89,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8677.97,
+        8752.14,
+        7816.79
+      ],
+      "median": 8677.97,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        2737.97,
+        4079.68,
+        488.55
+      ],
+      "median": 2737.97,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        297215.42,
+        297890.91,
+        295873.59
+      ],
+      "median": 297215.42,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        110936.94,
+        78415.79,
+        72176.21
+      ],
+      "median": 78415.79,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.07,
+        0.069,
+        0.07
+      ],
+      "median": 0.07,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.839
+      ],
+      "median": 0.839,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 839ms (kernel) + 1.166s (initrd) + 1.536s (userspace) = 3.542s \ngraphical.target reached after 1.536s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.536
+      ],
+      "median": 1.536,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 839ms (kernel) + 1.166s (initrd) + 1.536s (userspace) = 3.542s \ngraphical.target reached after 1.536s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.536
+      ],
+      "median": 1.536,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": []
+}
