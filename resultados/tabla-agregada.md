@@ -1,4 +1,4 @@
-# DistroRL — Tabla agregada (mediana de 3 repeticiones)
+# DistroRL — Tabla agregada (mediana de 3 repeticiones; arranque: 1 observación)
 
 Generada por `suite/aggregate.py` desde los JSON de `resultados/`.
 No editar a mano.

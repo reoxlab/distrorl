@@ -2,7 +2,7 @@
 """DistroRL graficas.py: genera las 16 graficas de barras de la Fase 3.
 
 Lee las medianas de los JSON `-hal` de `resultados/` (6 distros, 15 pruebas
-cada una, 3 repeticiones, mediana) y escribe 16 PNG de calidad publicacion
+cada una, 3 repeticiones por prueba salvo arranque: 1 observación, mediana) y escribe 16 PNG de calidad publicacion
 en `graficas/`: una grafica por metrica (15) mas la media geometrica
 estilo Phoronix (1).
 
@@ -29,6 +29,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 
 # --- Constantes de marca y de presentacion ---------------------------------
 
@@ -71,6 +72,10 @@ NOMBRES_CORTOS = {
 }
 
 PIE = "Mediana de 3 repeticiones · Host HAL · 2026-11-30 · DistroRL Fase 2"
+# Pie de las 3 graficas de arranque (n=1, no mediana de 3) y de la media
+# geometrica (que incluye los 3 valores de arranque n=1).
+PIE_ARRANQUE = "1 observación por arranque · Host HAL · 2026-11-30 · DistroRL Fase 2"
+PIE_GEOMEAN = "Mediana de 3 repeticiones (arranque: 1 observación) · Host HAL · 2026-11-30 · DistroRL Fase 2"
 
 
 def cargar_corridas(dir_resultados):
@@ -107,13 +112,15 @@ def formatear_valor(valor):
     """Formatea un numero para la etiqueta de una barra.
 
     Parametros: valor (float): mediana a mostrar.
-    Devuelve: str con separador de miles (coma) y hasta 3 decimales,
-    sin ceros finales innecesarios (p. ej. 7115.0 -> "7,115";
-    0.069 -> "0.069"; 2.8329 -> "2.833"). Tres decimales porque con
+    Devuelve: str sin separador de miles y hasta 3 decimales,
+    sin ceros finales innecesarios (p. ej. 7115.0 -> "7115";
+    0.069 -> "0.069"; 2.8329 -> "2.833"). Sin separador de miles porque
+    en español la coma es el separador decimal y "1,802.35" es ambiguo;
+    el formato es el mismo que en el post ("1802.35"). Tres decimales porque con
     solo dos colisionan valores reales distintos (0.063 y 0.064 en
     compilacion C; 0.075 y 0.08 en SQLite) y la etiqueta mentiria.
     """
-    texto = f"{valor:,.3f}"
+    texto = f"{valor:.3f}"
     if "." in texto:
         texto = texto.rstrip("0").rstrip(".")
     return texto
@@ -153,7 +160,7 @@ def media_geometrica(run):
 
 
 def dibujar_barras(nombres, valores, titulo, subtitulo, etiqueta_eje_x,
-                   nombre_archivo, unidad_en_etiqueta=True):
+                   nombre_archivo, unidad_en_etiqueta=True, pie=PIE):
     """Dibuja una grafica de barras horizontales y la guarda como PNG.
 
     Parametros: nombres (lista de str): etiquetas del eje Y, ya en orden
@@ -163,7 +170,8 @@ def dibujar_barras(nombres, valores, titulo, subtitulo, etiqueta_eje_x,
     metrica y contexto). etiqueta_eje_x (str): rotulo del eje X con
     su unidad. nombre_archivo (str): ruta completa del PNG a escribir.
     unidad_en_etiqueta (bool): si es True, cada barra lleva su valor
-    formateado al final.
+    formateado al final. pie (str): texto del pie de la grafica (por
+    defecto PIE; arranque y media geometrica usan su propio pie).
     Devuelve: None. La mejor barra (primera) va en dorado y las demas
     en vino; fondo claro, texto carbon, rejilla vertical tenue. El
     eje X arranca en 0 para no exagerar diferencias pequenas.
@@ -191,6 +199,10 @@ def dibujar_barras(nombres, valores, titulo, subtitulo, etiqueta_eje_x,
         etiquetas = [formatear_valor(v) for v in valores_inv]
         ax.bar_label(barras, labels=etiquetas, padding=5,
                      fontsize=11, color=CARBON)
+    # Marcas del eje X sin separador de miles: el formateador por defecto
+    # no usa comas, pero se fija explicito para que ningun valor >= 1000
+    # se muestre como "1,802" (ambiguo en español).
+    ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:g}"))
     ax.set_xlabel(etiqueta_eje_x, fontsize=12)
     ax.set_xlim(0, max(valores) * 1.18)
     ax.xaxis.grid(True, linestyle="--", linewidth=0.7, alpha=0.4)
@@ -202,7 +214,7 @@ def dibujar_barras(nombres, valores, titulo, subtitulo, etiqueta_eje_x,
     fig.suptitle(titulo, x=0.055, ha="left", fontsize=15,
                  fontweight="bold", color=CARBON)
     ax.set_title(subtitulo, loc="left", fontsize=11, color=GRIS, pad=10)
-    fig.text(0.055, 0.01, PIE, fontsize=9, color=GRIS)
+    fig.text(0.055, 0.01, pie, fontsize=9, color=GRIS)
     fig.tight_layout(rect=[0, 0.03, 1, 0.96])
     fig.savefig(nombre_archivo, dpi=DPI)
     plt.close(fig)
@@ -235,12 +247,25 @@ def generar_todas(dir_resultados, dir_salida):
         ordenados = ordenar_por_rendimiento(pares, mayor_es_mejor)
         direccion = "más es mejor" if mayor_es_mejor else "menos es mejor"
         titulo = f"DistroRL — {etiqueta}"
-        subtitulo = (f"Mediana de 3 repeticiones · {direccion} · "
-                     f"unidad: {unidad}")
+        # Arranque: 1 observacion (n=1), no mediana de 3; en "menos es
+        # mejor" se aclara que gana la barra mas corta, porque la barra
+        # mas larga es el peor valor bruto.
+        if tid.startswith("sys-boot-"):
+            subtitulo = (f"1 observación por arranque · {direccion} — "
+                         f"gana la barra más corta · unidad: {unidad}")
+            pie = PIE_ARRANQUE
+        elif not mayor_es_mejor:
+            subtitulo = (f"Mediana de 3 repeticiones · {direccion} — "
+                         f"gana la barra más corta · unidad: {unidad}")
+            pie = PIE
+        else:
+            subtitulo = (f"Mediana de 3 repeticiones · {direccion} · "
+                         f"unidad: {unidad}")
+            pie = PIE
         ruta = os.path.join(dir_salida, f"{slug}.png")
         dibujar_barras([n for n, _ in ordenados],
                        [v for _, v in ordenados],
-                       titulo, subtitulo, unidad, ruta)
+                       titulo, subtitulo, unidad, ruta, pie=pie)
         rutas.append(ruta)
         valores_trazados["pruebas"][tid] = {
             "etiqueta": etiqueta,
@@ -267,9 +292,10 @@ def generar_todas(dir_resultados, dir_salida):
         [n for n, _ in ordenados_geo],
         [v for _, v in ordenados_geo],
         "DistroRL — Media geométrica (resumen general)",
-        "Índice resumen de las 15 pruebas, estilo Phoronix · más es mejor",
+        "Índice resumen de las 15 pruebas, estilo Phoronix · más es mejor · "
+        "arranque: 1 observación",
         "índice (sin unidad física)",
-        ruta_geo)
+        ruta_geo, pie=PIE_GEOMEAN)
     rutas.append(ruta_geo)
     valores_trazados["media_geometrica"] = {n: v for n, v in pares_geo}
     print(f"OK 16-media-geometrica.png: mejor = {ordenados_geo[0][0]} "

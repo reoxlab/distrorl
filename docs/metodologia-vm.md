@@ -113,12 +113,19 @@ atraso**: la serie prima la comparabilidad sobre la velocidad.
   `Package id 0`.
 - Reposo observado en HAL (2026-11-30, sin VMs corriendo, ~10 min
   tras apagar la ultima): Package id 0 48-49 C, Core 0 44 C.
-- Umbral para arrancar la siguiente medicion: **Package id 0 <= 55 C y
-  estable 2 minutos** (sin VMs corriendo). El reposo en vacio es 48-49 C,
+- Umbral para arrancar la siguiente medicion: **Package id 0 <= 55 C en la primera lectura** (sin VMs corriendo). El reposo en vacio es 48-49 C,
   asi que 50 C no dejaria margen; 55 C da unos 6 C de margen y sigue lejos
-  del limite de 100 C. Si tras 10 min en reposo no baja de 55 C, anotar la
+  del limite de 100 C. Si tras 15 min en reposo no baja de 55 C, anotar la
   temperatura de partida en el JSON de la corrida
   y avisar al coordinador; no encadenar mediciones en caliente.
+- **Limitacion conocida (2026-11-30, revision Fase 3):** el driver
+  (`driver/run-distro.sh`, `esperar_enfriamiento()`) arranca con la
+  primera lectura <= 55 C, sin ventana de estabilidad de 2 minutos, y
+  espera como maximo 15 min (no 10). La doc anterior exigia estabilidad
+  de 2 minutos y 10 min; se corrige aqui a lo que el driver hizo
+  realmente. Ademas no queda registro de temperatura en los JSON, asi
+  que el enfriamiento no es verificable a posteriori desde los datos.
+  No se re-mide nada por esto.
 - El procedimiento de corrida (`driver/run-distro.sh`) debe contemplar
   esta espera antes de arrancar cada VM (verificacion previa de
   temperatura; si el host esta caliente, espera y reintenta).
