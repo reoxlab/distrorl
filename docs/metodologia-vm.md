@@ -68,3 +68,41 @@ Manjaro) y su primera corrida.
 Usuario `reox`, contraseña `reoxlab` (credenciales demo de la serie).
 El driver (`driver/run-distro.sh`) entra por SSH con estas credenciales y
 `guest-ssh.py` (pexpect) como alternativa sin sshpass.
+
+## Host: HAL (host de medicion desde 2026-11-30)
+
+- CPU: Intel Core i5-11260H (6 nucleos / 12 hilos)
+- RAM: 18 GiB
+- SO: Ubuntu 26.04 (hal-9000)
+- Hipervisor: libvirt + QEMU/KVM, red NAT `default` (192.168.122.0/24)
+- Las 6 VMs base se instalaron en HAL el 2026-11-30 (ver
+  `docs/instalacion-hal.md`); Magi queda solo para la serie de videos.
+
+**Todos los benchmarks se miden EN HAL, sin excepcion** (decision de
+Francisco 2026-11-30 12:31). El resultado de openSUSE medido en Magi el
+2026-11-30 ~10:35 queda INVALIDADO (ver `resultados/README.md`): la CPU de
+Magi (i7-7700) difiere de la de HAL y el resultado no es comparable. Se
+re-mide en HAL como las demas.
+
+## Protocolo de enfriamiento entre distros (obligatorio)
+
+HAL es un portatil (Dell G15 5511) y ya toco 100 C en los benchmarks v2
+(coretemp marca high = crit = 100 C). Medir en caliente falsea los tiempos
+y arriesga throttling, asi que **entre cada distro hay una pausa de
+enfriamiento**: host en reposo, sin VMs corriendo, hasta que la temperatura
+de CPU vuelva a valores normales. **El ritmo lento es por diseno, no un
+atraso**: la serie prima la comparabilidad sobre la velocidad.
+
+- Medicion: `sensors` (paquete `lm-sensors`), sensor `coretemp-isa-0000`,
+  `Package id 0`.
+- Reposo observado en HAL (2026-11-30, sin VMs corriendo, ~10 min
+  tras apagar la ultima): Package id 0 48-49 C, Core 0 44 C.
+- Umbral para arrancar la siguiente medicion: **Package id 0 <= 55 C y
+  estable 2 minutos** (sin VMs corriendo). El reposo en vacio es 48-49 C,
+  asi que 50 C no dejaria margen; 55 C da unos 6 C de margen y sigue lejos
+  del limite de 100 C. Si tras 10 min en reposo no baja de 55 C, anotar la
+  temperatura de partida en el JSON de la corrida
+  y avisar al coordinador; no encadenar mediciones en caliente.
+- El procedimiento de corrida (`driver/run-distro.sh`) debe contemplar
+  esta espera antes de arrancar cada VM (verificacion previa de
+  temperatura; si el host esta caliente, espera y reintenta).
