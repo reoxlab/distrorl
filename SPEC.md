@@ -21,8 +21,7 @@ en vez de reescribirlas desde cero.
 - CPU monohilo y multihilo, memoria (ancho de banda + latencia), disco
   (secuencial y aleatorio 4k), base de datos pequeña (SQLite), tiempo de
   arranque y huella del entorno por corrida.
-- Salida: **un JSON por corrida** + **tabla agregada** (mediana de 3
-  repeticiones). El JSON está diseñado para que Linuxtlan pueda consumirlo
+- Salida: **un JSON por corrida** + **tabla agregada** (mediana de 3 repeticiones; arranque: 1 observación). El JSON está diseñado para que Linuxtlan pueda consumirlo
   después (ver §7); la integración en Linuxtlan **no** es parte de v1.
 
 ### Fuera de v1
@@ -54,7 +53,7 @@ error la columna R/U; se corrigió antes de publicar la primera tabla.
 varios GB de fuentes, 10+ min por repetición en 4 vCPU). Se sustituye por un
 **proyecto C fijo vendorizado** en `suite/workloads/c-build/`:
 
-- 5 ficheros C + 2 cabeceras, ~600 líneas, sin dependencias externas.
+- 6 ficheros C + 5 cabeceras, 302 líneas, sin dependencias externas.
 - Contenido determinista: trazador de rayos mínimo (esferas), tabla hash,
   ordenación, multiplicación de matrices, criba de primos.
 - Compilación: `make clean && time make -j$(nproc)` con `gcc -O2`.
@@ -63,11 +62,11 @@ varios GB de fuentes, 10+ min por repetición en 4 vCPU). Se sustituye por un
 - La sustitución es deliberada y se anota como tal en cada resultado: mide
   compilador + sistema de ficheros + CPU, igual que build-linux-kernel, a
   escala ligera (~segundos, no minutos).
-- **Limitación conocida (v1.0.0):** el proyecto es pequeño (~600 líneas) y la
-  compilación con `make -j4` tarda ~0,1 s; la medida es válida para comparar
+- **Limitación conocida (v1.0.0):** el proyecto es pequeño (~300 líneas) y la
+  compilación con `make -j4` tarda ~0,07 s; la medida es válida para comparar
   distros (mismo proyecto en todas) pero ruidosa en términos absolutos.
   Pendiente para v1.1: ampliar el proyecto (más módulos, ~3000 líneas) para
-  llevar la compilación a ~1 s.
+  llevar la compilación a ~0,7 s.
 - Checksum de referencia del binario (v1.0.0, gcc -O2, Magi):
   `cbuild-checksum: 10513079558688531099` (estable entre repeticiones; si
   difiere entre reps de una misma corrida, la prueba es inválida).
@@ -189,11 +188,11 @@ la equivalente ligera y se anota en esta tabla. Ninguna sustitución se esconde.
    red virtio (NAT `default`), vídeo virtio. Ver `docs/metodologia-vm.md`
    para el XML de referencia y las specs del host (Magi).
 2. **Host en reposo**: Magi sin cargas de CPU durante las corridas. El driver
-   registra `loadavg` del host antes, durante (cada 20 s) y después de cada
+   registra `loadavg` del host antes y durante (cada 20 s; se guarda el máximo) de cada
    corrida en el JSON. Si no se consigue reposo, el resultado lleva la
    salvedad explícita (`host_load_note`); el dato no se esconde.
-3. **3 repeticiones por prueba, mediana.** El agregado es la mediana; se
-   publican también las 3 repeticiones crudas en el JSON.
+3. **3 repeticiones por prueba, mediana (salvo arranque: 1 observación por arranque).** El agregado es la mediana; se
+   publican también las repeticiones crudas en el JSON.
 4. **Semillas fijas**: N-cuerpos 12345, lat-mem 42, sqlite 12345. Nada de
    aleatoriedad sin semilla.
 5. **Instalación solo vía gestor de paquetes del guest.** Si un guest no tiene
