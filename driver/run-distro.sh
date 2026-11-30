@@ -13,6 +13,12 @@ GUEST_USER="reox"
 GUEST_PASS="reoxlab"
 LOADLOG="/tmp/distrorl-load-$VM-$DATE.log"
 
+# Ejecuta un comando dentro del guest por SSH con la contrasena demo.
+# Parametros: $1 = comando a ejecutar en el guest (una cadena).
+# Devuelve: la salida del comando; el codigo de salida es el del ssh.
+# Supuesto: la variable IP ya esta fijada (la pone el driver tras
+# virsh domifaddr) y sshpass esta instalado en Magi. La contrasena
+# (reoxlab) es la demo de la serie, no un secreto.
 ssh_guest() { sshpass -p "$GUEST_PASS" ssh -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=15 \
     "$GUEST_USER@$IP" "$1"; }
