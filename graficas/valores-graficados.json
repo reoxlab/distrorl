@@ -1,0 +1,207 @@
+{
+  "pruebas": {
+    "cpu-7zip-1t": {
+      "etiqueta": "7-zip 1 hilo",
+      "unidad": "MIPS",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 7115.0,
+        "Debian 13": 7135.0,
+        "Fedora 45": 5568.5,
+        "Manjaro": 7141.0,
+        "openSUSE": 7133.5,
+        "Ubuntu 26.04": 6824.0
+      }
+    },
+    "cpu-7zip-mt": {
+      "etiqueta": "7-zip multi",
+      "unidad": "MIPS",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 29855.5,
+        "Debian 13": 29952.0,
+        "Fedora 45": 23628.0,
+        "Manjaro": 29768.0,
+        "openSUSE": 29940.0,
+        "Ubuntu 26.04": 29081.5
+      }
+    },
+    "cpu-build": {
+      "etiqueta": "Compilación C",
+      "unidad": "s",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 0.069,
+        "Debian 13": 0.063,
+        "Fedora 45": 0.064,
+        "Manjaro": 0.069,
+        "openSUSE": 0.074,
+        "Ubuntu 26.04": 0.069
+      }
+    },
+    "cpu-openssl": {
+      "etiqueta": "OpenSSL AES-256-GCM",
+      "unidad": "MB/s",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 11619.49,
+        "Debian 13": 11373.97,
+        "Fedora 45": 11641.1,
+        "Manjaro": 11640.65,
+        "openSUSE": 11526.06,
+        "Ubuntu 26.04": 11345.05
+      }
+    },
+    "cpu-nbody": {
+      "etiqueta": "N-cuerpos C",
+      "unidad": "s",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 2.8329,
+        "Debian 13": 2.2493,
+        "Fedora 45": 2.837,
+        "Manjaro": 2.8349,
+        "openSUSE": 2.8541,
+        "Ubuntu 26.04": 2.8295
+      }
+    },
+    "mem-bandwidth": {
+      "etiqueta": "Memoria BW",
+      "unidad": "MiB/s",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 29212.54,
+        "Debian 13": 29307.79,
+        "Fedora 45": 29216.72,
+        "Manjaro": 29209.57,
+        "openSUSE": 29171.99,
+        "Ubuntu 26.04": 29198.23
+      }
+    },
+    "mem-latency": {
+      "etiqueta": "Memoria latencia",
+      "unidad": "ns",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 44.89,
+        "Debian 13": 41.99,
+        "Fedora 45": 51.17,
+        "Manjaro": 44.81,
+        "openSUSE": 44.99,
+        "Ubuntu 26.04": 50.58
+      }
+    },
+    "disk-seq-read": {
+      "etiqueta": "Disco seq lectura",
+      "unidad": "MiB/s",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 8677.97,
+        "Debian 13": 8605.04,
+        "Fedora 45": 8393.44,
+        "Manjaro": 9394.5,
+        "openSUSE": 5785.31,
+        "Ubuntu 26.04": 8533.33
+      }
+    },
+    "disk-seq-write": {
+      "etiqueta": "Disco seq escritura",
+      "unidad": "MiB/s",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 2737.97,
+        "Debian 13": 1701.0,
+        "Fedora 45": 4284.52,
+        "Manjaro": 3968.99,
+        "openSUSE": 3065.87,
+        "Ubuntu 26.04": 2701.85
+      }
+    },
+    "disk-rand-read-4k": {
+      "etiqueta": "Disco rand 4k lectura",
+      "unidad": "IOPS",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 297215.42,
+        "Debian 13": 313194.74,
+        "Fedora 45": 299593.14,
+        "Manjaro": 299593.14,
+        "openSUSE": 142237.66,
+        "Ubuntu 26.04": 304464.58
+      }
+    },
+    "disk-rand-write-4k": {
+      "etiqueta": "Disco rand 4k escritura",
+      "unidad": "IOPS",
+      "mayor_es_mejor": true,
+      "valores": {
+        "Arch Linux": 78415.79,
+        "Debian 13": 70298.74,
+        "Fedora 45": 111788.49,
+        "Manjaro": 114473.36,
+        "openSUSE": 41596.95,
+        "Ubuntu 26.04": 85836.28
+      }
+    },
+    "db-sqlite": {
+      "etiqueta": "SQLite",
+      "unidad": "s",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 0.07,
+        "Debian 13": 0.085,
+        "Fedora 45": 0.075,
+        "Manjaro": 0.07,
+        "openSUSE": 0.08,
+        "Ubuntu 26.04": 0.08
+      }
+    },
+    "sys-boot-kernel": {
+      "etiqueta": "Arranque kernel",
+      "unidad": "s",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 0.839,
+        "Debian 13": 1.486,
+        "Fedora 45": 0.529,
+        "Manjaro": 0.85,
+        "openSUSE": 0.239,
+        "Ubuntu 26.04": 0.436
+      }
+    },
+    "sys-boot-userspace": {
+      "etiqueta": "Arranque userspace",
+      "unidad": "s",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 1.536,
+        "Debian 13": 3.81,
+        "Fedora 45": 4.187,
+        "Manjaro": 1.605,
+        "openSUSE": 2.828,
+        "Ubuntu 26.04": 3.023
+      }
+    },
+    "sys-boot-graphical": {
+      "etiqueta": "Arranque gráfico",
+      "unidad": "s",
+      "mayor_es_mejor": false,
+      "valores": {
+        "Arch Linux": 1.536,
+        "Debian 13": 3.809,
+        "Fedora 45": 4.175,
+        "Manjaro": 1.605,
+        "openSUSE": 2.828,
+        "Ubuntu 26.04": 2.949
+      }
+    }
+  },
+  "media_geometrica": {
+    "Arch Linux": 1715.64,
+    "Debian 13": 1428.51,
+    "Fedora 45": 1566.13,
+    "Manjaro": 1802.35,
+    "openSUSE": 1517.03,
+    "Ubuntu 26.04": 1612.03
+  }
+}
