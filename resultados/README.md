@@ -17,7 +17,6 @@ entre cada una (Package id 0 <= 55 C; ver `docs/metodologia-vm.md`).
 ~10:35, antes de la decision de Francisco del 2026-11-30 12:31:
 **todos los benchmarks van en HAL, sin excepcion**. La CPU de Magi
 (i7-7700) difiere de la de HAL (i5-11260H), asi que el resultado no es
-comparable con el resto de la serie. Queda invalidado y **pendiente de
-re-medir en HAL** como las demas distros. Se conserva el archivo solo
+comparable con el resto de la serie. Queda invalidado; **re-medido en HAL el 2026-11-30** (ver `resultados/opensuse-tumbleweed-20261130-hal.json`). Se conserva el archivo solo
 como registro historico en `resultados/invalidados/`; no entra en
-`tabla-agregada.md` ni en ningun chart hasta su re-medicion en HAL.
+`tabla-agregada.md` ni en ningun chart.
