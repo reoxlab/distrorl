@@ -1,0 +1,36 @@
+# DistroRL — Tabla agregada (mediana de 3 repeticiones)
+
+Generada por `suite/aggregate.py` desde los JSON de `resultados/`.
+No editar a mano.
+
+«Menos es mejor» en segundos y ns; «más es mejor» en MIPS, MB/s, MiB/s e IOPS.
+
+| Prueba | Arch Linux | Debian GNU/Linux 13 (trixie) | Fedora Linux 45 (Workstation Edition) | Manjaro Linux | Ubuntu 26.04.1 LTS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 7-zip 1 hilo | 7115.0 MIPS | 7135.0 MIPS | 5568.5 MIPS | 7141.0 MIPS | 6824.0 MIPS |
+| 7-zip multi | 29855.5 MIPS | 29952.0 MIPS | 23628.0 MIPS | 29768.0 MIPS | 29081.5 MIPS |
+| Compilación C | 0.069 s | 0.063 s | 0.064 s | 0.069 s | 0.069 s |
+| OpenSSL AES-256-GCM | 11619.49 MB/s | 11373.97 MB/s | 11641.1 MB/s | 11640.65 MB/s | 11345.05 MB/s |
+| N-cuerpos C | 2.8329 s | 2.2493 s | 2.837 s | 2.8349 s | 2.8295 s |
+| Memoria BW | 29212.54 MiB/s | 29307.79 MiB/s | 29216.72 MiB/s | 29209.57 MiB/s | 29198.23 MiB/s |
+| Memoria latencia | 44.89 ns | 41.99 ns | 51.17 ns | 44.81 ns | 50.58 ns |
+| Disco seq lectura | 8677.97 MiB/s | 8605.04 MiB/s | 8393.44 MiB/s | 9394.5 MiB/s | 8533.33 MiB/s |
+| Disco seq escritura | 2737.97 MiB/s | 1701.0 MiB/s | 4284.52 MiB/s | 3968.99 MiB/s | 2701.85 MiB/s |
+| Disco rand 4k lectura | 297215.42 IOPS | 313194.74 IOPS | 299593.14 IOPS | 299593.14 IOPS | 304464.58 IOPS |
+| Disco rand 4k escritura | 78415.79 IOPS | 70298.74 IOPS | 111788.49 IOPS | 114473.36 IOPS | 85836.28 IOPS |
+| SQLite | 0.07 s | 0.085 s | 0.075 s | 0.07 s | 0.08 s |
+| Arranque kernel | 0.839 s | inválida | 0.529 s | 0.85 s | 0.436 s |
+| Arranque userspace | 1.536 s | inválida | 4.187 s | 1.605 s | 3.023 s |
+| Arranque gráfico | 1.536 s | 3.809 s | 4.175 s | 1.605 s | 2.949 s |
+
+## Entorno por corrida
+
+- **Arch Linux** (20261130): kernel 7.3.6-arch1-2, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.0, DE none. Host: reposo
+- **Debian GNU/Linux 13 (trixie)** (20261130): kernel 6.12.118+deb13-amd64, gcc 14.2.0, glibc 2.41, python 3.13.5, OpenSSL 3.5.9, DE gnome. Host: reposo
+- **Fedora Linux 45 (Workstation Edition)** (20261130): kernel 7.3.6-300.fc45.x86_64, gcc 16.2.1, glibc 2.44, python 3.15.2, OpenSSL 4.0.3, DE gnome-classic. Host: reposo
+- **Manjaro Linux** (20261130): kernel 7.3.4-3-MANJARO, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.0, DE gnome. Host: carga moderada del host durante la corrida
+- **Ubuntu 26.04.1 LTS** (20261130): kernel 7.0.0-30-generic, gcc 15.2.0, glibc 2.43, python 3.14.4, OpenSSL 3.5.5, DE ubuntu. Host: reposo
+
+## Notas
+
+- fedora: Procedencia: instalada desde ISO Everything netinst (el kickstart es imposible con la Live); la decision de Francisco sobre sustituirla por la Live esta pendiente y no bloquea la medicion.
