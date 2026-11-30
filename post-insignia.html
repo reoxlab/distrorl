@@ -1,0 +1,172 @@
+<p>DistroRL es el benchmark propio de Reox Lab para medir distros Linux en igualdad de condiciones. Esta es la primera tanda: las 6 distros base — Ubuntu 26.04.1 LTS, Fedora 45, Debian 13, Manjaro, Arch Linux y openSUSE Tumbleweed — medidas con la misma máquina virtual, el mismo host y la misma batería de pruebas. Sin humo: todos los números de este post salen de los JSON de cada corrida, con la mediana de 3 repeticiones por prueba, salvo el arranque: 1 observación por arranque.</p>
+
+<p><strong>Resumen en una línea:</strong> Manjaro gana el resumen general (media geométrica 1802.35), seguida de Arch (1715.64) y Ubuntu (1612.03). Debian gana 6 de las 15 pruebas individuales, pero su arranque lento y su escritura secuencial la dejan última en el resumen general. El detalle, prueba por prueba, está abajo.</p>
+
+<h2>Qué es DistroRL y cómo funciona</h2>
+
+<p>DistroRL es un harness propio y ligero, escrito para esta serie. No es Phoronix Test Suite: no instala ni ejecuta PTS en ningún momento. Lo que sí hace es <strong>mapear sus métricas a las de Phoronix</strong> para que los números sean comparables con el mundo: misma herramienta y mismas unidades donde es posible, y donde PTS exige una dependencia pesada, una sustitución ligera documentada. Ninguna sustitución se esconde: están todas en la tabla de equivalencias.</p>
+
+<table>
+<thead>
+<tr><th>Prueba DistroRL</th><th>Qué mide</th><th>Unidad</th><th>Equivalente PTS</th></tr>
+</thead>
+<tbody>
+<tr><td>7-zip 1 hilo</td><td>Compresión monohilo (<code>7z b -mmt1</code>)</td><td>MIPS</td><td>compress-7zip (1 hilo) — misma herramienta, misma unidad</td></tr>
+<tr><td>7-zip multi</td><td>Compresión multihilo (<code>7z b</code>)</td><td>MIPS</td><td>compress-7zip — misma herramienta, misma unidad</td></tr>
+<tr><td>Compilación C</td><td>Proyecto C fijo vendorizado, <code>gcc -O2</code>, <code>make -j4</code></td><td>s (menos = mejor)</td><td>build-linux-kernel — <strong>sustitución ligera</strong>: proyecto fijo en vez del kernel entero</td></tr>
+<tr><td>OpenSSL AES-256-GCM</td><td>Cifrado (<code>openssl speed -elapsed -evp aes-256-gcm</code>, bloque 16 kB)</td><td>MB/s</td><td>openssl — misma herramienta, misma unidad</td></tr>
+<tr><td>N-cuerpos C</td><td>N-cuerpos en C, N=1024, 1000 pasos (carga propia, reutilizada de comparativa-lenguajes)</td><td>s (menos = mejor)</td><td>— sin equivalente PTS</td></tr>
+<tr><td>Memoria BW</td><td>Ancho de banda secuencial (sysbench)</td><td>MiB/s</td><td>stream — <strong>sustitución</strong>: sysbench en vez de STREAM (no empaquetado en las 6 distros)</td></tr>
+<tr><td>Memoria latencia</td><td>Latencia de acceso aleatorio (programa propio <code>latmem</code>)</td><td>ns (menos = mejor)</td><td>— sysbench/STREAM no miden latencia</td></tr>
+<tr><td>Disco seq lectura/escritura</td><td>fio, bs=1M, 1 GiB, direct=1, iodepth=8</td><td>MiB/s</td><td>fio — misma herramienta, mismos parámetros</td></tr>
+<tr><td>Disco rand 4k lectura/escritura</td><td>fio, bs=4k, 1 GiB, direct=1, iodepth=32</td><td>IOPS</td><td>fio — misma herramienta, mismos parámetros</td></tr>
+<tr><td>SQLite</td><td>Base de datos pequeña (python3 stdlib sqlite3)</td><td>s (menos = mejor)</td><td>sqlite — misma carga lógica, stdlib en vez de binario sqlite</td></tr>
+<tr><td>Arranque kernel / userspace / gráfico</td><td><code>systemd-analyze time</code></td><td>s (menos = mejor)</td><td>— sin equivalente PTS directo</td></tr>
+</tbody>
+</table>
+
+<p>El código, la spec completa y los resultados están publicados y se pueden descargar: <a href="https://github.com/reoxlab/distrorl">github.com/reoxlab/distrorl</a> (GPLv3). Para bajarlo:</p>
+
+<pre>git clone https://github.com/reoxlab/distrorl.git</pre>
+
+<p>O descarga directa en ZIP: <a href="https://github.com/reoxlab/distrorl/archive/refs/heads/main.zip">github.com/reoxlab/distrorl/archive/refs/heads/main.zip</a>. Hay espejo en Gitea (<code>fpena/distrorl</code>). Los resultados de esta tanda son los 6 JSON <code>*-20261130-hal.json</code> en <code>resultados/</code> y la tabla agregada generada con <code>suite/aggregate.py</code>.</p>
+
+<h2>Metodología: misma VM, mismo host, sin atajos</h2>
+
+<ul>
+<li><strong>Misma VM libvirt para las 6 distros:</strong> 4 vCPU (<code>host-passthrough</code>), 8 GiB de RAM asignada (el guest ve entre 7,2 y 7,7 GiB según la distro), disco virtio qcow2 de 40 GiB, red virtio NAT, vídeo virtio, UEFI en las 6.</li>
+<li><strong>Host: HAL</strong> (Dell G15 5511), Intel Core i5-11260H (6 núcleos / 12 hilos), 18 GiB de RAM, Ubuntu 26.04.1 LTS, libvirt + QEMU/KVM. <strong>Todos los benchmarks van en HAL, sin excepción</strong>: el openSUSE medido en Magi el 30 de noviembre quedó invalidado (otra CPU, no comparable) y se re-midió en HAL como las demás.</li>
+<li><strong>Host en reposo</strong> durante cada corrida, con <code>loadavg</code> registrado antes y durante (máximo) en el JSON de cada corrida.</li>
+<li><strong>3 repeticiones por prueba, mediana, salvo el arranque: 1 observación por arranque.</strong> El agregado es la mediana; las repeticiones crudas están en cada JSON.</li>
+<li><strong>Semillas fijas:</strong> N-cuerpos 12345, lat-mem 42, SQLite 12345. Nada de aleatoriedad sin semilla.</li>
+<li><strong>Enfriamiento entre distros:</strong> HAL es un portátil y ya tocó 100 °C en benchmarks anteriores. Entre cada distro hay una pausa con el host en reposo, sin VMs corriendo, hasta que la CPU baja a valores normales (Package id 0 ≤ 55 °C en la primera lectura; espera máxima de 15 min). El ritmo lento es por diseño: la serie prima la comparabilidad sobre la velocidad. Limitación conocida: el driver arranca con la primera lectura ≤ 55 °C, sin ventana de estabilidad de 2 minutos, y no queda registro de temperatura en los JSON.</li>
+<li><strong>Orden fijo de pruebas</strong> en cada corrida (CPU → memoria → disco → base de datos → sistema) y misma versión de la suite en las 6 distros de la tanda.</li>
+<li><strong>Instalación solo vía gestor de paquetes del guest.</strong> Si falta una herramienta, la prueba queda como ausente, nunca se inventa.</li>
+</ul>
+
+<h2>Resumen general: media geométrica estilo Phoronix</h2>
+
+<p>Antes de la tabla por prueba, el resumen en un solo número por distro: la <strong>media geométrica</strong> de los puntajes de las 15 pruebas. Las pruebas «menos es mejor» (segundos, ns) se invierten a escala «más es mejor» con (1/x)*100; las «más es mejor» se toman tal cual. Las 6 distros tienen 15/15 pruebas válidas, así que ninguna queda fuera del cálculo.</p>
+
+<p>Ojo con lo que este número es y no es: las pruebas tienen escalas muy distintas (MIPS, IOPS, segundos), así que es un <strong>índice resumen dentro de esta misma batería</strong>, no una magnitud física. Sirve para ordenar las distros en esta serie; no sustituye a la tabla por prueba.</p>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/16-media-geometrica.png" alt="Media geométrica estilo Phoronix de las 6 distros base"><figcaption>Media geométrica (15/15 pruebas): Manjaro 1802.35, Arch 1715.64, Ubuntu 1612.03, Fedora 1566.13, openSUSE 1517.03, Debian 1428.51.</figcaption></figure>
+
+<table>
+<thead>
+<tr><th>Distro</th><th>Media geométrica</th><th>Pruebas incluidas</th></tr>
+</thead>
+<tbody>
+<tr><td>Manjaro Linux</td><td>1802.35</td><td>15/15</td></tr>
+<tr><td>Arch Linux</td><td>1715.64</td><td>15/15</td></tr>
+<tr><td>Ubuntu 26.04.1 LTS</td><td>1612.03</td><td>15/15</td></tr>
+<tr><td>Fedora Linux 45 (Workstation Edition)</td><td>1566.13</td><td>15/15</td></tr>
+<tr><td>openSUSE Tumbleweed</td><td>1517.03</td><td>15/15</td></tr>
+<tr><td>Debian GNU/Linux 13 (trixie)</td><td>1428.51</td><td>15/15</td></tr>
+</tbody>
+</table>
+
+<p><strong>Lectura:</strong> Manjaro gana el resumen porque es la más equilibrada: no queda última en ninguna de las 15 pruebas. Arch segunda, sin un punto débil grave. Y la paradoja de la tanda: <strong>Debian gana 6 de las 15 pruebas individuales</strong> (7-zip multi, compilación, N-cuerpos, ancho de banda de memoria, latencia de memoria y lectura aleatoria 4k) <strong>y aun así queda última en el resumen</strong>, porque la media geométrica castiga sus puntos débiles: escritura secuencial de 1701.0 MiB/s (la más baja, menos de la mitad que Fedora), arranque de kernel de 1.486 s (el más lento) y SQLite de 0.085 s (el más lento). Un resumen general premia no tener agujeros; la tabla por prueba cuenta el resto de la historia.</p>
+
+<h2>Resultados: las 6 distros base, prueba por prueba</h2>
+
+<p>Mediana de 3 repeticiones, salvo el arranque: 1 observación por arranque. «Menos es mejor» en segundos y ns; «más es mejor» en MIPS, MB/s, MiB/s e IOPS.</p>
+
+<table>
+<thead>
+<tr><th>Prueba</th><th>Arch Linux</th><th>Debian 13</th><th>Fedora 45</th><th>Manjaro</th><th>openSUSE</th><th>Ubuntu 26.04</th></tr>
+</thead>
+<tbody>
+<tr><td>7-zip 1 hilo</td><td>7115.0 MIPS</td><td>7135.0 MIPS</td><td>5568.5 MIPS</td><td>7141.0 MIPS</td><td>7133.5 MIPS</td><td>6824.0 MIPS</td></tr>
+<tr><td>7-zip multi</td><td>29855.5 MIPS</td><td>29952.0 MIPS</td><td>23628.0 MIPS</td><td>29768.0 MIPS</td><td>29940.0 MIPS</td><td>29081.5 MIPS</td></tr>
+<tr><td>Compilación C</td><td>0.069 s</td><td>0.063 s</td><td>0.064 s</td><td>0.069 s</td><td>0.074 s</td><td>0.069 s</td></tr>
+<tr><td>OpenSSL AES-256-GCM</td><td>11619.49 MB/s</td><td>11373.97 MB/s</td><td>11641.1 MB/s</td><td>11640.65 MB/s</td><td>11526.06 MB/s</td><td>11345.05 MB/s</td></tr>
+<tr><td>N-cuerpos C</td><td>2.8329 s</td><td>2.2493 s</td><td>2.837 s</td><td>2.8349 s</td><td>2.8541 s</td><td>2.8295 s</td></tr>
+<tr><td>Memoria BW</td><td>29212.54 MiB/s</td><td>29307.79 MiB/s</td><td>29216.72 MiB/s</td><td>29209.57 MiB/s</td><td>29171.99 MiB/s</td><td>29198.23 MiB/s</td></tr>
+<tr><td>Memoria latencia</td><td>44.89 ns</td><td>41.99 ns</td><td>51.17 ns</td><td>44.81 ns</td><td>44.99 ns</td><td>50.58 ns</td></tr>
+<tr><td>Disco seq lectura</td><td>8677.97 MiB/s</td><td>8605.04 MiB/s</td><td>8393.44 MiB/s</td><td>9394.5 MiB/s</td><td>5785.31 MiB/s</td><td>8533.33 MiB/s</td></tr>
+<tr><td>Disco seq escritura</td><td>2737.97 MiB/s</td><td>1701.0 MiB/s</td><td>4284.52 MiB/s</td><td>3968.99 MiB/s</td><td>3065.87 MiB/s</td><td>2701.85 MiB/s</td></tr>
+<tr><td>Disco rand 4k lectura</td><td>297215.42 IOPS</td><td>313194.74 IOPS</td><td>299593.14 IOPS</td><td>299593.14 IOPS</td><td>142237.66 IOPS</td><td>304464.58 IOPS</td></tr>
+<tr><td>Disco rand 4k escritura</td><td>78415.79 IOPS</td><td>70298.74 IOPS</td><td>111788.49 IOPS</td><td>114473.36 IOPS</td><td>41596.95 IOPS</td><td>85836.28 IOPS</td></tr>
+<tr><td>SQLite</td><td>0.07 s</td><td>0.085 s</td><td>0.075 s</td><td>0.07 s</td><td>0.08 s</td><td>0.08 s</td></tr>
+<tr><td>Arranque kernel</td><td>0.839 s</td><td>1.486 s</td><td>0.529 s</td><td>0.85 s</td><td>0.239 s</td><td>0.436 s</td></tr>
+<tr><td>Arranque userspace</td><td>1.536 s</td><td>3.81 s</td><td>4.187 s</td><td>1.605 s</td><td>2.828 s</td><td>3.023 s</td></tr>
+<tr><td>Arranque gráfico</td><td>1.536 s</td><td>3.809 s</td><td>4.175 s</td><td>1.605 s</td><td>2.828 s</td><td>2.949 s</td></tr>
+</tbody>
+</table>
+
+<h3>CPU</h3>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/01-cpu-7zip-1t.png" alt="7-zip 1 hilo, MIPS por distro"><figcaption>7-zip 1 hilo: Manjaro 7141.0 MIPS, Debian 7135.0, openSUSE 7133.5, Arch 7115.0, Ubuntu 6824.0 y Fedora 5568.5. Cuatro distros en un puño (7115–7141 MIPS); Fedora queda ~22 % por debajo del grupo de cabeza.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/02-cpu-7zip-mt.png" alt="7-zip multi, MIPS por distro"><figcaption>7-zip multi: Debian 29952.0 MIPS, openSUSE 29940.0, Arch 29855.5, Manjaro 29768.0, Ubuntu 29081.5 y Fedora 23628.0. Misma historia que en 1 hilo: cinco distros entre 29081 y 29952 MIPS, Fedora ~21 % por debajo.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/03-cpu-build.png" alt="Compilación C, segundos por distro"><figcaption>Compilación C: Debian 0.063 s y Fedora 0.064 s al frente; Arch, Manjaro y Ubuntu en 0.069 s; openSUSE 0.074 s. Diferencias de milésimas: el proyecto es pequeño (~300 líneas, ~0,07 s) y la medida es ruidosa en términos absolutos, aunque válida para comparar distros.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/04-cpu-openssl.png" alt="OpenSSL AES-256-GCM, MB/s por distro"><figcaption>OpenSSL AES-256-GCM: Fedora 11641.1 MB/s, Manjaro 11640.65 y Arch 11619.49 — empate técnico en cabeza; Ubuntu 11345.05 es la más baja, apenas ~2,5 % menos.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/05-cpu-nbody.png" alt="N-cuerpos C, segundos por distro"><figcaption>N-cuerpos C: Debian 2.2493 s gana con claridad, ~21 % más rápida que las otras cinco, todas entre 2.8295 y 2.8541 s. La mayor sorpresa de la tanda.</figcaption></figure>
+
+<h3>Memoria</h3>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/06-mem-bandwidth.png" alt="Ancho de banda de memoria, MiB/s por distro"><figcaption>Memoria, ancho de banda: las 6 entre 29171.99 y 29307.79 MiB/s — empate práctico. Debian 29307.79 arriba por medio punto porcentual.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/07-mem-latency.png" alt="Latencia de memoria, ns por distro"><figcaption>Memoria, latencia: Debian 41.99 ns es la más rápida; Manjaro 44.81, Arch 44.89 y openSUSE 44.99 en un segundo grupo; Ubuntu 50.58 ns y Fedora 51.17 ns son las más lentas.</figcaption></figure>
+
+<h3>Disco</h3>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/08-disk-seq-read.png" alt="Disco lectura secuencial, MiB/s por distro"><figcaption>Disco, lectura secuencial: Manjaro 9394.5 MiB/s al frente; Arch 8677.97, Debian 8605.04, Ubuntu 8533.33 y Fedora 8393.44 en el grupo medio; openSUSE 5785.31 MiB/s, ~35 % por debajo (ver caveats).</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/09-disk-seq-write.png" alt="Disco escritura secuencial, MiB/s por distro"><figcaption>Disco, escritura secuencial: Fedora 4284.52 MiB/s y Manjaro 3968.99 al frente; openSUSE 3065.87, Arch 2737.97 y Ubuntu 2701.85 en el medio; Debian 1701.0 MiB/s es la más baja, menos de la mitad que Fedora.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/10-disk-rand-read-4k.png" alt="Disco lectura aleatoria 4k, IOPS por distro"><figcaption>Disco, lectura aleatoria 4k: Debian 313194.74 IOPS, Ubuntu 304464.58, Fedora y Manjaro 299593.14, Arch 297215.42 — cinco distros en torno a 300k IOPS; openSUSE 142237.66 IOPS, menos de la mitad (ver caveats).</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/11-disk-rand-write-4k.png" alt="Disco escritura aleatoria 4k, IOPS por distro"><figcaption>Disco, escritura aleatoria 4k: Manjaro 114473.36 IOPS y Fedora 111788.49 al frente; Ubuntu 85836.28, Arch 78415.79 y Debian 70298.74 en el medio; openSUSE 41596.95 IOPS, casi 3 veces por debajo de Manjaro (ver caveats).</figcaption></figure>
+
+<h3>Base de datos</h3>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/12-db-sqlite.png" alt="SQLite, segundos por distro"><figcaption>SQLite: Arch y Manjaro 0.07 s, Fedora 0.075 s, openSUSE y Ubuntu 0.08 s, Debian 0.085 s. Todas en un rango de 15 milésimas.</figcaption></figure>
+
+<h3>Arranque</h3>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/13-sys-boot-kernel.png" alt="Arranque kernel, segundos por distro"><figcaption>Arranque, kernel: openSUSE 0.239 s es la más rápida con diferencia; Ubuntu 0.436 s, Fedora 0.529 s, Arch 0.839 s y Manjaro 0.85 s; Debian 1.486 s es la más lenta.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/14-sys-boot-userspace.png" alt="Arranque userspace, segundos por distro"><figcaption>Arranque, userspace: Arch 1.536 s y Manjaro 1.605 s al frente; openSUSE 2.828 s, Ubuntu 3.023 s, Debian 3.81 s y Fedora 4.187 s cierran la tabla.</figcaption></figure>
+
+<figure><img src="https://reoxlab.com/wp-content/uploads/2026/11/15-sys-boot-graphical.png" alt="Arranque gráfico, segundos por distro"><figcaption>Arranque, gráfico: Arch 1.536 s y Manjaro 1.605 s; openSUSE 2.828 s, Ubuntu 2.949 s, Debian 3.809 s y Fedora 4.175 s. El mismo orden que en userspace.</figcaption></figure>
+
+<h2>Entorno de cada corrida</h2>
+
+<p>Un número sin su entorno no es comparable. Esto es lo que corría en cada guest el 30 de noviembre de 2026:</p>
+
+<table>
+<thead>
+<tr><th>Distro</th><th>Kernel</th><th>gcc</th><th>glibc</th><th>Python</th><th>OpenSSL</th><th>Escritorio</th><th>Host</th></tr>
+</thead>
+<tbody>
+<tr><td>Arch Linux</td><td>7.3.6-arch1-2</td><td>16.2.1</td><td>2.44</td><td>3.14.10</td><td>4.1.0</td><td>ninguno</td><td>reposo</td></tr>
+<tr><td>Debian 13 (trixie)</td><td>6.12.118+deb13-amd64</td><td>14.2.0</td><td>2.41</td><td>3.13.5</td><td>3.5.9</td><td>GNOME</td><td>reposo</td></tr>
+<tr><td>Fedora 45</td><td>7.3.6-300.fc45.x86_64</td><td>16.2.1</td><td>2.44</td><td>3.15.2</td><td>4.0.3</td><td>GNOME Classic</td><td>reposo</td></tr>
+<tr><td>Manjaro Linux</td><td>7.3.4-3-MANJARO</td><td>16.2.1</td><td>2.44</td><td>3.14.10</td><td>4.1.0</td><td>GNOME</td><td>carga moderada del host</td></tr>
+<tr><td>openSUSE Tumbleweed</td><td>7.3.5-1-default</td><td>16.2.1</td><td>2.44</td><td>3.13.18</td><td>3.5.3</td><td>Plasma (Wayland)</td><td>reposo</td></tr>
+<tr><td>Ubuntu 26.04.1 LTS</td><td>7.0.0-30-generic</td><td>15.2.0</td><td>2.43</td><td>3.14.4</td><td>3.5.5</td><td>Ubuntu</td><td>reposo</td></tr>
+</tbody>
+</table>
+
+<h2>Caveats: lo que hay que saber antes de citar estos números</h2>
+
+<ul>
+<li><strong>openSUSE y el disco (~35–60 % más bajo en fio).</strong> Su raíz es btrfs (layout por defecto, con subvolúmenes y <code>/.snapshots</code>, verificado dentro del guest). Sus 4 pruebas de disco son sistemáticamente más bajas que las de las otras 5 distros — lectura secuencial 5785.31 MiB/s frente a ~8,5–9,4 GB/s, lectura aleatoria 4k 142237.66 IOPS frente a ~300k IOPS — con las 3 repeticiones ajustadas y el host en reposo. Es una diferencia sistemática, no contaminación del host, y la medición es válida. La causa no está establecida: hipótesis, el CoW/snapshots de btrfs y/o el disco transferido desde Magi. Está en seguimiento; pendiente registrar el filesystem de cada distro en la huella del entorno y, si se quiere confirmar la causa, re-medir el disco con un archivo <code>nodatacow</code> o tras una instalación limpia desde el DVD.</li>
+<li><strong>Manjaro se midió con carga moderada del host.</strong> El resto de las corridas fueron en reposo; en la de Manjaro el <code>loadavg</code> máximo durante la corrida llegó a 7.45. Sus números, aun así, son los mejores del resumen general — pero el dato queda anotado, no escondido.</li>
+<li><strong>Fedora se instaló desde la ISO Everything netinst</strong> (el kickstart es imposible con la Live). La decisión sobre sustituirla por la Live está pendiente y no bloquea la medición.</li>
+<li><strong>Arranque de Debian, re-parseado.</strong> Debian 13 no emite segmento initrd y el parser anterior exigía los 3 segmentos y marcaba el arranque como inválido. Se re-parseó desde el raw guardado: kernel 1.486 s, userspace 3.81 s. Son los valores que aparecen en la tabla.</li>
+<li><strong>Tipo de máquina no unificado.</strong> Las definiciones heredadas de la serie de vídeos no coinciden: Ubuntu, Fedora y openSUSE usan <code>pc-i440fx-resolute</code>; Debian, Manjaro y Arch usan <code>pc-q35-10.2</code>. El resto (vCPU, RAM, disco virtio, red virtio) es idéntico y el tipo de máquina afecta al chipset emulado, no a CPU/memoria/disco con virtio, así que se deja como está en v1 y se documenta aquí. En v2 se recomienda unificar a un solo tipo antes de instalar.</li>
+<li><strong>La compilación C es una medida ruidosa.</strong> El proyecto fijo es pequeño (~300 líneas) y compila en ~0,07 s con <code>make -j4</code>. Sirve para comparar distros (mismo proyecto en todas), pero las diferencias absolutas son de milésimas. Pendiente para v1.1: ampliar el proyecto a ~3000 líneas para llevar la compilación a ~0,7 s.</li>
+</ul>
+
+<h2>Qué sigue</h2>
+
+<p>Esto es solo la primera tanda: las 6 distros base. El chart completo con las ~85 distros del catálogo <a href="https://linuxtlan.reoxlab.com">DistroSea / Linuxtlan</a> vendrá después, por lotes, con el mismo método y el mismo enfriamiento entre distros. Cada post de distro enlazará a este post principal, y este post es la referencia de cómo se midió todo.</p>
+
+<p>Si quieres reproducir las mediciones o revisar los datos crudos, todo está en <a href="https://github.com/reoxlab/distrorl">github.com/reoxlab/distrorl</a>: suite, spec, JSON por corrida y tabla agregada. DistroRL es v1.0.0 y la metodología está abierta a revisión — lo que se corrija, se documenta aquí mismo.</p>
+
