@@ -36,6 +36,22 @@ se deja como está en v1 y se documenta aquí; en v2 se recomienda unificar a
 un solo tipo antes de instalar. La única VM instalada (openSUSE) no se toca
 para no romper su arranque.
 
+### Disco de openSUSE: btrfs y valores de fio más bajos (verificado 2026-11-30)
+
+La raíz de openSUSE es **btrfs** (layout por defecto con subvolúmenes y
+`/.snapshots`, verificado dentro del guest). Sus 4 pruebas de disco son
+sistemáticamente más bajas que las de las otras 5 distros (lectura seq
+~5,8 GB/s frente a ~8,5-9,4 GB/s; rand 4k lectura ~142k IOPS frente a
+~300k IOPS), con las 3 repeticiones ajustadas y el host en reposo: es una
+diferencia sistemática, no contaminación, y la medición es válida. La
+causa no está establecida (hipótesis: CoW/snapshots de btrfs y/o el disco
+transferido de Magi por el plan B). El qcow2 es sparse (~14,5 GB reales
+de 41 GB aparentes) con modo 0600 root, artefacto de la transferencia,
+sin efecto sobre la E/S del guest. Pendiente: registrar el filesystem de
+cada distro en la huella del entorno (`suite/env.py`) y, si se quiere
+confirmar la causa, re-medir el disco con un archivo `nodatacow` o tras
+una instalación limpia desde el DVD.
+
 ## Estado de las VMs (2026-11-30)
 
 | VM | Disco | Estado |
@@ -106,3 +122,25 @@ atraso**: la serie prima la comparabilidad sobre la velocidad.
 - El procedimiento de corrida (`driver/run-distro.sh`) debe contemplar
   esta espera antes de arrancar cada VM (verificacion previa de
   temperatura; si el host esta caliente, espera y reintenta).
+
+## Media geométrica (resumen general, estilo Phoronix)
+
+Decisión de Francisco 2026-11-30 14:02: el post principal y su chart llevan
+la media geométrica como resumen general, además de la tabla por prueba
+(que sigue siendo el contenido principal).
+
+- Fórmula: para cada prueba con resultado válido (status `ok`, mediana > 0)
+  se toma un puntaje en escala «más es mejor»: la mediana tal cual si la
+  prueba es «más es mejor», o `(1/mediana)*100` si es «menos es mejor»
+  (segundos, ns). La media geométrica es `exp(media(ln(puntaje)))` sobre
+  todas las pruebas incluidas.
+- Las pruebas inválidas o ausentes se excluyen; cada JSON anota en
+  `summary` el valor, cuántas pruebas entraron (`n_pruebas`) y cuáles.
+- OJO: las pruebas tienen escalas muy distintas (MIPS, IOPS, segundos),
+  así que el número es un índice resumen dentro de esta misma batería de
+  pruebas, no una magnitud física; solo sirve para ordenar las distros en
+  esta serie y no sustituye a la tabla por prueba.
+- Implementación: `suite/aggregate.py` (función `media_geometrica`, con
+  backfill a los JSON) y `suite/assemble.py` (la calcula al ensamblar cada
+  corrida nueva); la tabla la muestra en «Media geométrica (resumen
+  general)».
