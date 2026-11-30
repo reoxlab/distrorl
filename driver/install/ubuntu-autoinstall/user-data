@@ -1,0 +1,32 @@
+#cloud-config
+# DistroRL — autoinstall Ubuntu 26.04 (Subiquity, user-data para nocloud-net)
+# Servir por HTTP desde Magi y arrancar el kernel de casper con:
+#   autoinstall ds=nocloud-net;s=http://192.168.122.1:8000/ubuntu-autoinstall/ ip=dhcp ---
+# El password de reox es el hash SHA-512 de "reoxlab" (credencial demo);
+# generarlo con: openssl passwd -6 reoxlab
+# y sustituir PASSWORD_HASH_ABAJO antes de servir.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  network:
+    version: 2
+    ethernets:
+      id0:
+        dhcp4: true
+  storage:
+    layout:
+      name: direct
+  identity:
+    hostname: ubuntu-26.04
+    username: reox
+    password: "$6$dGmdMvJkJ6Az0ucD$4AwkmhSvJfnhgAQibIP9R5KnOM3nU/Tvche2XoaCQkbhXhlJi8h1IlWImPndxkIxYuhaoHkRiIKxYjKuZ10ly0"
+  ssh:
+    install-server: true
+    allow-pw: true
+  packages:
+    - openssh-server
+  timezone: America/Mexico_City
+  updates: security
+  shutdown: reboot
