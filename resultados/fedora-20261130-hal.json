@@ -1,0 +1,289 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "fedora",
+    "name": "Fedora Linux",
+    "version": "45",
+    "pretty": "Fedora Linux 45 (Workstation Edition)"
+  },
+  "date": "20261130",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "fedora-45",
+    "loadavg_before": [
+      1.49,
+      1.09,
+      0.65
+    ],
+    "loadavg_max_during": [
+      2.62,
+      1.57,
+      0.96
+    ],
+    "load_samples": 13
+  },
+  "env": {
+    "kernel": "7.3.6-300.fc45.x86_64",
+    "gcc": "16.2.1",
+    "glibc": "2.44",
+    "python3": "3.15.2",
+    "openssl": "4.0.3",
+    "p7zip": "26.06",
+    "fio": "3.42",
+    "sysbench": "1.0.20",
+    "desktop": "gnome-classic",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda3        37G  6.9G   28G  20% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5515.0,
+        5568.5,
+        5572.0
+      ],
+      "median": 5568.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5932,
+        "decompress_mips": 5098
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        23628.0,
+        23245.5,
+        23692.5
+      ],
+      "median": 23628.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28105,
+        "decompress_mips": 19151
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.072,
+        0.064,
+        0.064
+      ],
+      "median": 0.064,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11612.54,
+        11642.72,
+        11641.1
+      ],
+      "median": 11641.1,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11612536.83
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8407,
+        2.837,
+        2.8359
+      ],
+      "median": 2.837,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29230.55,
+        29216.72,
+        29173.47
+      ],
+      "median": 29216.72,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        51.22,
+        50.41,
+        51.17
+      ],
+      "median": 51.17,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8126.98,
+        8605.04,
+        8393.44
+      ],
+      "median": 8393.44,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4376.07,
+        791.34,
+        4284.52
+      ],
+      "median": 4284.52,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        299593.14,
+        299251.14,
+        302706.7
+      ],
+      "median": 299593.14,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        114074.85,
+        83886.08,
+        111788.49
+      ],
+      "median": 111788.49,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.075,
+        0.075,
+        0.078
+      ],
+      "median": 0.075,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.529
+      ],
+      "median": 0.529,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 529ms (kernel) + 1.301s (initrd) + 4.187s (userspace) = 6.018s \ngraphical.target reached after 4.175s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.187
+      ],
+      "median": 4.187,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 529ms (kernel) + 1.301s (initrd) + 4.187s (userspace) = 6.018s \ngraphical.target reached after 4.175s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.175
+      ],
+      "median": 4.175,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "Procedencia: instalada desde ISO Everything netinst (el kickstart es imposible con la Live); la decision de Francisco sobre sustituirla por la Live esta pendiente y no bloquea la medicion."
+  ]
+}
