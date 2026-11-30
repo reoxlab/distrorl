@@ -6,6 +6,10 @@
 
 #define PN 5000000
 
+/* Criba de Eratostenes hasta 5 000 000.
+   Sin parametros. Devuelve: un hash acumulativo de los primos hallados
+   (acumulador * 31 + primo) mezclado con el conteo en los 32 bits altos.
+   Determinista. Memoria: ~5 MB para el array de marcas. */
 uint64_t prime_checksum(void) {
     unsigned char *is = malloc(PN + 1);
     memset(is, 1, PN + 1);

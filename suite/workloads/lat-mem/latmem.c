@@ -12,17 +12,32 @@
 #define LINE 64
 #define STEPS 10000000L
 
+/* Generador pseudoaleatorio LCG (Numerical Recipes).
+   Parametro: s (puntero al estado, se actualiza en cada llamada).
+   Devuelve: el siguiente entero de 32 bits. Secuencia determinista para
+   una misma semilla inicial. */
 static uint32_t lcg(uint32_t *s) {
     *s = *s * 1664525u + 1013904223u;
     return *s;
 }
 
+/* Reloj monotonico en segundos (resolucion de nanosegundos).
+   Sin parametros. Devuelve: segundos desde un origen arbitrario pero
+   monotonico (CLOCK_MONOTONIC). No usar para hora absoluta. */
 static double now_s(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return ts.tv_sec + ts.tv_nsec * 1e-9;
 }
 
+/* Punto de entrada: persecucion de punteros aleatoria para medir latencia.
+   Sin parametros. Imprime un JSON con buffer_mib (256), steps (10 M),
+   seconds, ns_per_access y checksum_idx (ultimo indice visitado, para
+   probar que el bucle no se elimino por optimizacion). Devuelve 0 si todo
+   va bien, 1 si no hay memoria. Supuestos: el buffer de 256 MiB no cabe
+   en cache, asi que cada salto mide latencia de RAM; la permutacion con
+   semilla 42 hace el patron impredecible para el prefetcher. La pasada de
+   calentamiento toca todas las paginas antes de medir. */
 int main(void) {
     size_t nlines = (size_t)BUF_MIB * 1024 * 1024 / LINE;
     uint32_t *next = malloc(nlines * sizeof(uint32_t));

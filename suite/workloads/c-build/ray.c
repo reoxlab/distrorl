@@ -11,6 +11,11 @@ static const Sphere SPH[3] = {
     { 1.8, -0.6, -4.0, 0.6, 0.2, 0.2, 0.9 },
 };
 
+/* Interseccion rayo-esfera.
+   Parametros: s (esfera), o (origen del rayo), d (direccion, normalizada).
+   Devuelve: la distancia t > 0 al punto de impacto, o -1.0 si no hay
+   impacto (discriminante negativo o impacto detras del origen).
+   Supuesto: la direccion debe estar normalizada; si no, t no es distancia. */
 static double hit(const Sphere *s, double ox, double oy, double oz,
                   double dx, double dy, double dz) {
     double ocx = ox - s->x, ocy = oy - s->y, ocz = oz - s->z;
@@ -22,6 +27,11 @@ static double hit(const Sphere *s, double ox, double oy, double oz,
     return t > 0.0 ? t : -1.0;
 }
 
+/* Renderiza una imagen fija de 64x64 con 3 esferas y sombreado Lambert,
+   y devuelve un checksum acumulativo de los valores de pixel.
+   Sin parametros. Devuelve: un entero de 64 bits determinista (misma
+   escena, mismo checksum). No escribe ficheros: solo sirve para que el
+   compilador no elimine el calculo y para validar la compilacion. */
 uint64_t ray_checksum(void) {
     uint64_t acc = 0;
     const double lx = 0.5, ly = 0.8, lz = 0.3; /* direccion de luz */

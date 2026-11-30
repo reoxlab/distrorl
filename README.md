@@ -42,6 +42,12 @@ sudo ./suite/install-deps.sh
 - [`resultados/tabla-agregada.md`](resultados/tabla-agregada.md): primera
   tabla de resultados.
 
+## Desarrollo
+
+- Regla permanente (Francisco, 2026-11-30): **toda función lleva su
+  comentario en español** — qué hace, parámetros, qué devuelve y lo no
+  obvio (supuestos, unidades, casos límite). Sin excepciones.
+
 ## Licencia
 
 GPLv3. Ver [`LICENSE`](LICENSE).

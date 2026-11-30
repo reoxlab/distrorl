@@ -6,6 +6,12 @@ import json, os, platform, re, subprocess, sys
 
 
 def sh(cmd):
+    """Ejecuta un comando de shell y devuelve su salida (stdout) sin
+    saltos de linea al final.
+    Parametros: cmd (cadena con el comando).
+    Devuelve: la salida como cadena, o "" si el comando falla o no existe.
+    Supuesto: los errores van a /dev/null; un "" significa "dato ausente",
+    no necesariamente "comando ausente"."""
     try:
         return subprocess.check_output(cmd, shell=True, text=True,
                                        stderr=subprocess.DEVNULL).strip()
@@ -14,6 +20,14 @@ def sh(cmd):
 
 
 def ver(cmd, pattern=r"(\d+\.\d+[\.\d]*)"):
+    """Extrae un numero de version de la salida de un comando.
+    Parametros: cmd (comando a ejecutar), pattern (regex con un grupo de
+    captura para la version; por defecto, algo como 1.2 o 1.2.3).
+    Devuelve: la version capturada, o la primera linea de la salida
+    truncada a 80 caracteres si no hay coincidencia, o "" si no hay salida.
+    Caso limite: si la herramienta imprime la version en stderr (p. ej.
+    python3 --version en versiones viejas), sh() no la ve; por eso los
+    comandos llevan 2>&1 cuando hace falta."""
     out = sh(cmd)
     m = re.search(pattern, out)
     return m.group(1) if m else (out.splitlines()[0][:80] if out else "")

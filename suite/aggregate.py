@@ -40,6 +40,12 @@ if not runs:
 
 
 def cell(t):
+    """Formatea una celda de la tabla agregada para una prueba.
+    Parametros: t (dict de la prueba en el JSON, o None si la prueba no
+    existe en esa corrida).
+    Devuelve: cadena con "mediana unidad" (p. ej. "6588.0 MIPS"), "ausente"
+    si status es missing, "inválida" si es invalid, o "—" si no hay dato.
+    Sin excepciones: un JSON incompleto no rompe la tabla."""
     if t is None:
         return "—"
     if t.get("status") == "missing":

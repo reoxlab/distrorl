@@ -13,6 +13,12 @@ static int N;
 static double *m, *x, *v, *a, *x0, *v0;
 static double eps, eps2;
 
+/* Calcula la aceleracion gravitatoria directa O(N^2) de todos los cuerpos.
+   Parametros: xx (posiciones, 3N doubles), aa (salida: aceleraciones, 3N).
+   No devuelve nada; rellena aa (la pone a cero primero). Usa el
+   suavizado eps (global eps2 = eps^2) para evitar la singularidad en
+   r = 0. G = 1. Aprovecha la simetria: el par (i, j) se calcula una vez
+   y se suma con signos opuestos (tercera ley de Newton). */
 static void accel(const double *xx, double *aa) {
     for (int i = 0; i < 3 * N; i++) aa[i] = 0.0;
     for (int i = 0; i < N; i++) {
@@ -31,6 +37,12 @@ static void accel(const double *xx, double *aa) {
     }
 }
 
+/* Energia total (cinetica + potencial) del sistema.
+   Parametros: xx (posiciones), vv (velocidades).
+   Devuelve: E = K + U en unidades con G = 1. Sirve para validar la
+   integracion: la deriva relativa |E1 - E0| / |E0| debe ser < 1e-4
+   (el integrador KDK es simplectico y conserva la energia casi exacta).
+   O(N^2) por el potencial de pares. */
 static double energy(const double *xx, const double *vv) {
     double ke = 0.0, pe = 0.0;
     for (int i = 0; i < N; i++)
@@ -47,7 +59,12 @@ static double energy(const double *xx, const double *vv) {
     return ke + pe;
 }
 
-/* Un paso KDK con dt; supone a = accel(x) ya calculado. */
+/* Un paso de integracion velocity Verlet (esquema KDK: patada-deriva-patada).
+   Parametro: dt (paso de tiempo).
+   No devuelve nada; actualiza las posiciones x y velocidades v globales.
+   Supuesto: el array de aceleraciones a ya corresponde a la posicion
+   actual (hay que llamar a accel() antes del primer paso). El esquema es
+   simplectico: conserva la energia a largo plazo mejor que Euler o RK. */
 static void step(double dt) {
     for (int i = 0; i < 3 * N; i++) v[i] += a[i] * (dt * 0.5);
     for (int i = 0; i < 3 * N; i++) x[i] += v[i] * dt;
@@ -55,12 +72,22 @@ static void step(double dt) {
     for (int i = 0; i < 3 * N; i++) v[i] += a[i] * (dt * 0.5);
 }
 
+/* Reloj monotonico en segundos (resolucion de nanosegundos).
+   Sin parametros. Devuelve: segundos desde un origen arbitrario pero
+   monotonico (CLOCK_MONOTONIC). No usar para hora absoluta. */
 static double now_s(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return ts.tv_sec + ts.tv_nsec * 1e-9;
 }
 
+/* Lee las condiciones iniciales desde un fichero de texto.
+   Parametro: path (ruta al fichero; lineas "#" son comentarios y se
+   ignoran; cada cuerpo es una linea "m x y z vx vy vz").
+   Devuelve: el numero de cuerpos leidos (N), o -1 si no se pudo abrir el
+   fichero, o <= 0 si no hay cuerpos validos. Reserva memoria para m, x, v
+   (duplicando la capacidad segun crece) y guarda copias iniciales en x0/v0
+   para poder reiniciar cada repeticion desde el mismo estado. */
 static int read_ic(const char *path) {
     FILE *f = fopen(path, "r");
     if (!f) { fprintf(stderr, "no puedo abrir %s\n", path); return -1; }
@@ -83,6 +110,17 @@ static int read_ic(const char *path) {
     return n;
 }
 
+/* Punto de entrada.
+   Parametros (linea de comandos): argv[1] fichero de condiciones
+   iniciales, argv[2] eps (suavizado), argv[3] dt (paso de tiempo),
+   argv[4] steps (pasos por repeticion), argv[5] reps (repeticiones).
+   Devuelve: 0 si todo va bien, 2 si faltan argumentos o no hay cuerpos.
+   Imprime un JSON en stdout con times_s (segundos por repeticion),
+   E_initial/E_final, rel_drift (deriva energetica relativa; DistroRL
+   exige < 1e-4), closure_err (solo si N == 2, error de cierre de la
+   orbita tras un periodo) y checksum (suma de posiciones + E_final).
+   Cada repeticion reinicia desde las condiciones iniciales y se hacen
+   10 pasos de calentamiento sin medir antes de la primera repeticion. */
 int main(int argc, char **argv) {
     if (argc < 6) { fprintf(stderr, "uso: %s <ic_file> <eps> <dt> <steps> <reps>\n", argv[0]); return 2; }
     eps = atof(argv[2]); eps2 = eps * eps;

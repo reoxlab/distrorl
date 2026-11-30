@@ -44,7 +44,11 @@ for line in open(src):
         json.dump(d, f)
 PYEOF
 
-# --- pruebas con repeticiones, en orden fijo ---
+# Ejecuta una prueba N veces (DISTRO_RL_REPS, por defecto 3) y guarda un
+# fragmento JSON por repeticion en $WORK/frag/<id>-rep<r>.json.
+# Parametros: $1 = id de la prueba; resto = comando del test con sus args.
+# Si el test devuelve error, se escribe un fragmento "invalid" para no
+# romper el ensamblado. No devuelve nada util (el resultado esta en disco).
 run_reps() {
     local id="$1"; shift
     echo "== $id (x$REPS) =="

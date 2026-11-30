@@ -11,12 +11,21 @@
 #include "matmul.h"
 #include "prime.h"
 
+/* Mezcla un valor en un hash FNV-1a de 64 bits.
+   Parametros: h (hash acumulado), v (valor a mezclar).
+   Devuelve: el hash actualizado. Supuesto: el orden de mezcla es fijo,
+   asi que el mismo flujo de valores da siempre el mismo hash. */
 static uint64_t fnv(uint64_t h, uint64_t v) {
     h ^= v;
     h *= 1099511628211ULL;
     return h;
 }
 
+/* Punto de entrada: ejecuta los 5 modulos y combina sus checksums en uno
+   solo con FNV-1a. Sin parametros. Imprime "cbuild-checksum: <n>" en
+   stdout y devuelve 0. El checksum es determinista: mismo codigo y mismo
+   compilador dan el mismo numero; si difiere entre repeticiones, la
+   compilacion o la ejecucion no es determinista y la prueba es invalida. */
 int main(void) {
     uint64_t h = 1469598103934665603ULL; /* FNV offset basis */
     h = fnv(h, ray_checksum());

@@ -7,11 +7,20 @@
 #define HSIZE 16384
 #define HN 10000
 
+/* Generador pseudoaleatorio LCG (Numerical Recipes).
+   Parametro: s (puntero al estado, se actualiza en cada llamada).
+   Devuelve: el siguiente entero de 32 bits. La secuencia es determinista
+   para una misma semilla inicial. */
 static uint32_t lcg(uint32_t *s) {
     *s = *s * 1664525u + 1013904223u;
     return *s;
 }
 
+/* Tabla hash abierta: 10000 inserciones y 10000 busquedas de claves
+   pseudoaleatorias (LCG, semilla 12345).
+   Sin parametros. Devuelve: la suma de los valores encontrados (+1 por
+   acierto), determinista. Caso limite: si la tabla se llenara, el sondeo
+   lineal daria vueltas; con 10000 claves en 16384 huecos no ocurre. */
 uint64_t hash_checksum(void) {
     static int keys[HSIZE];
     static int vals[HSIZE];
