@@ -44,8 +44,12 @@ en vez de reescribirlas desde cero.
 | `cpu-openssl` | Cifrado AES-256-GCM | `openssl speed -elapsed -evp aes-256-gcm` | MB/s (bloque 16 kB) | openssl |
 | `cpu-nbody` | N-cuerpos en C, N=1024, 1000 pasos (carga propia) | ver §3.1.2 | segundos (menos = mejor) | — (carga propia, sin equivalente PTS) |
 
-#### 3.1.1 `cpu-build` — sustitución ligera de build-linux-kernel
+**Nota 7-zip (validación 2026-11-30 en openSUSE):** el valor es la media de
+los **Rating MIPS** de compresión y descompresión de la línea `Avr:` de
+`7z b` (la cifra que PTS publica). La primera versión del parser tomaba por
+error la columna R/U; se corrigió antes de publicar la primera tabla.
 
+#### 3.1.1 `cpu-build` — sustitución ligera de build-linux-kernel
 **Cambio respecto a la propuesta:** NO se compila el kernel entero (pesado:
 varios GB de fuentes, 10+ min por repetición en 4 vCPU). Se sustituye por un
 **proyecto C fijo vendorizado** en `suite/workloads/c-build/`:
@@ -59,6 +63,14 @@ varios GB de fuentes, 10+ min por repetición en 4 vCPU). Se sustituye por un
 - La sustitución es deliberada y se anota como tal en cada resultado: mide
   compilador + sistema de ficheros + CPU, igual que build-linux-kernel, a
   escala ligera (~segundos, no minutos).
+- **Limitación conocida (v1.0.0):** el proyecto es pequeño (~600 líneas) y la
+  compilación con `make -j4` tarda ~0,1 s; la medida es válida para comparar
+  distros (mismo proyecto en todas) pero ruidosa en términos absolutos.
+  Pendiente para v1.1: ampliar el proyecto (más módulos, ~3000 líneas) para
+  llevar la compilación a ~1 s.
+- Checksum de referencia del binario (v1.0.0, gcc -O2, Magi):
+  `cbuild-checksum: 10513079558688531099` (estable entre repeticiones; si
+  difiere entre reps de una misma corrida, la prueba es inválida).
 
 #### 3.1.2 `cpu-nbody` — carga reutilizada de comparativa-lenguajes
 

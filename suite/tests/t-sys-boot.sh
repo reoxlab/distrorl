@@ -26,7 +26,7 @@ for tid, v in (('sys-boot-kernel', kernel), ('sys-boot-userspace', userspace)):
           'value': v, 'status': st,
           'detail': {'note': 'una observacion por arranque', 'raw': text.strip()[:200]}}))
 "
-G=$(systemd-analyze critical-chain graphical.target 2>/dev/null | head -1)
+G=$(systemd-analyze critical-chain graphical.target 2>/dev/null | grep -m1 "graphical.target @")
 GV=$(echo "$G" | grep -oE "graphical.target @[0-9.]+m?s" | grep -oE "[0-9.]+m?s$")
 if [ -n "$GV" ]; then
     GVS=$(python3 -c "

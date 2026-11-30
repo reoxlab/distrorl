@@ -1,0 +1,292 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "opensuse-tumbleweed",
+    "name": "openSUSE Tumbleweed",
+    "version": "20261124",
+    "pretty": "openSUSE Tumbleweed"
+  },
+  "date": "20261130",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.2,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "Magi",
+    "cpu": "Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz",
+    "ram_gib": 30,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "carga moderada del host durante la corrida",
+    "vm_name": "opensuse-tumbleweed",
+    "loadavg_before": [
+      4.02,
+      3.52,
+      3.1
+    ],
+    "loadavg_max_during": [
+      7.78,
+      5.44,
+      4.08
+    ],
+    "load_samples": 18
+  },
+  "env": {
+    "kernel": "7.3.5-1-default",
+    "gcc": "16.2.1",
+    "glibc": "2.44",
+    "python3": "3.13.18",
+    "openssl": "3.5.3",
+    "p7zip": "26.04",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "plasmawayland",
+    "cpu_model": "Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz",
+    "disk_root": "/dev/vda2        37G  6.8G   30G  19% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        6435.5,
+        6705.5,
+        6588.0
+      ],
+      "median": 6588.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5842,
+        "decompress_mips": 7029
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        25896.5,
+        25814.5,
+        25137.5
+      ],
+      "median": 25814.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 24642,
+        "decompress_mips": 27151
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.114,
+        0.12,
+        0.115
+      ],
+      "median": 0.115,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        3303.72,
+        2738.68,
+        4357.47
+      ],
+      "median": 3303.72,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 3303724.37
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.3318,
+        4.3183,
+        4.3156
+      ],
+      "median": 4.3183,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        23889.12,
+        24088.54,
+        24117.8
+      ],
+      "median": 24088.54,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        43.48,
+        42.03,
+        43.34
+      ],
+      "median": 43.34,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        5919.07,
+        6168.67,
+        5919.07
+      ],
+      "median": 5919.07,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        154.78,
+        1070.01,
+        1119.12
+      ],
+      "median": 1070.01,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        34182.29,
+        68266.67,
+        67302.7
+      ],
+      "median": 67302.7,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        22376.78,
+        23272.73,
+        22739.76
+      ],
+      "median": 22739.76,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.131,
+        0.133,
+        0.13
+      ],
+      "median": 0.131,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.389
+      ],
+      "median": 0.389,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 389ms (kernel) + 2.539s (initrd) + 4.770s (userspace) = 7.699s \ngraphical.target reached after 4.770s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.77
+      ],
+      "median": 4.77,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 389ms (kernel) + 2.539s (initrd) + 4.770s (userspace) = 7.699s \ngraphical.target reached after 4.770s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.77
+      ],
+      "median": 4.77,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "cpu-7zip-1t y cpu-7zip-mt re-medidos 2026-11-30 10:26-10:30 con el parser corregido (Rating MIPS, no R/U); host en reposo relativo (load 1,8-3,0) durante la re-medicion, mas tranquilo que en la primera corrida.",
+    "sys-boot-* corresponden al segundo arranque (10:26), no al de la primera corrida (10:19): kernel 0,389 s / userspace 4,77 s frente a 0,562 s / 7,157 s del primer arranque. El arranque varia entre boots; v1 publica una observacion por arranque.",
+    "Disco: la primera repeticion fue mucho mas lenta en disk-seq-write (154,78 MiB/s) y disk-rand-read-4k (34182 IOPS) — primer acceso / reserva de clusters qcow2; la mediana de 3 lo absorbe.",
+    "cpu-openssl con varianza alta entre reps (2738-4357 MB/s); el host tenia carga de neuro-engine durante la primera corrida (load 1min max 7,78)."
+  ]
+}
