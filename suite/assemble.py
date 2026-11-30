@@ -95,9 +95,13 @@ result = {
            "disk": "virtio qcow2 40G",
            "machine": "pc-i440fx-resolute (ver docs/metodologia-vm.md)",
            "cpu_mode": "host-passthrough"},
-    "host": {"name": "Magi",
-             "cpu": "Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz",
-             "ram_gib": 30,
+    # Host de medicion: HAL desde 2026-11-30 (decision de Francisco 12:31);
+    # Magi quedo fuera de la serie. Sobre-escribible por entorno si alguna
+    # vez se re-mide en otro host (entonces el JSON lo refleja).
+    "host": {"name": os.environ.get("DISTRO_RL_HOST_NAME", "HAL"),
+             "cpu": os.environ.get("DISTRO_RL_HOST_CPU",
+                                   "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz"),
+             "ram_gib": int(os.environ.get("DISTRO_RL_HOST_RAM_GIB", "18")),
              "os": "Ubuntu 26.04.1 LTS",
              "load_note": "sin datos del host (corrida manual dentro del "
                           "guest; el driver rellena este campo)"},

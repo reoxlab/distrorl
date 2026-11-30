@@ -29,11 +29,11 @@ if samples:
     host["loadavg_before"] = [round(x, 2) for x in before]
     host["loadavg_max_during"] = [round(x, 2) for x in mx]
     host["load_samples"] = len(samples)
-    # Magi tiene 8 hilos: carga de 1 min > 8 = host saturado.
+    # HAL tiene 12 hilos: carga de 1 min >= 12 = host saturado.
     host["load_note"] = ("reposo" if mx[0] < 4 else
                          "carga moderada del host durante la corrida"
-                         if mx[0] < 8 else
-                         "HOST SATURADO durante la corrida (load 1min >= 8); "
+                         if mx[0] < 12 else
+                         "HOST SATURADO durante la corrida (load 1min >= 12); "
                          "resultados con salvedad")
 else:
     host["load_note"] = "sin muestras de carga del host"
