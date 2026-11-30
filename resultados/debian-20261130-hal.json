@@ -247,21 +247,27 @@
     "sys-boot-kernel": {
       "unit": "s",
       "higher_is_better": false,
-      "reps": [],
-      "median": null,
-      "status": "invalid",
+      "reps": [
+        1.486
+      ],
+      "median": 1.486,
+      "status": "ok",
       "detail": {
-        "reason": "fallo de ejecucion"
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 1.486s (kernel) + 3.810s (userspace) = 5.296s \ngraphical.target reached after 3.809s in userspace."
       }
     },
     "sys-boot-userspace": {
       "unit": "s",
       "higher_is_better": false,
-      "reps": [],
-      "median": null,
-      "status": "invalid",
+      "reps": [
+        3.81
+      ],
+      "median": 3.81,
+      "status": "ok",
       "detail": {
-        "reason": "fallo de ejecucion"
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 1.486s (kernel) + 3.810s (userspace) = 5.296s \ngraphical.target reached after 3.809s in userspace."
       }
     },
     "sys-boot-graphical": {
@@ -277,5 +283,29 @@
       }
     }
   },
-  "notes": []
+  "notes": [
+    "sys-boot-kernel/sys-boot-userspace: re-parseados el 2026-11-30 con el parser por segmentos (f6b7b04) desde el raw guardado en los fragmentos del arranque original: kernel 1.486s, userspace 3.81s (Debian 13 no emite segmento initrd; el parser anterior exigia los 3 segmentos y los marcaba invalid)."
+  ],
+  "summary": {
+    "media_geometrica": 1428.51,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
 }

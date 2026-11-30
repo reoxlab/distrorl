@@ -285,5 +285,27 @@
   },
   "notes": [
     "Procedencia: instalada desde ISO Everything netinst (el kickstart es imposible con la Live); la decision de Francisco sobre sustituirla por la Live esta pendiente y no bloquea la medicion."
-  ]
+  ],
+  "summary": {
+    "media_geometrica": 1566.13,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
 }

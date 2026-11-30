@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """DistroRL aggregate.py: genera resultados/tabla-agregada.md desde los
 JSON de corridas. Uso: python3 aggregate.py [DIR]  (por defecto, el dir
-resultados/ junto a este script). Nunca editar la tabla a mano."""
-import glob, json, os, sys
+resultados/ junto a este script). Nunca editar la tabla a mano.
+Ademas calcula la media geometrica de cada corrida y la guarda en
+"summary" de su JSON y en una seccion de la tabla."""
+import glob, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "resultados")
@@ -26,6 +28,46 @@ ORDER = [
     ("sys-boot-graphical", "Arranque gráfico"),
 ]
 
+FORMULA_GEOMEAN = ("media geometrica de los puntajes por prueba; "
+                   "menos-es-mejor invertido con (1/x)*100; "
+                   "solo pruebas con status ok y mediana > 0")
+
+
+def media_geometrica(run):
+    """Media geometrica (resumen general estilo Phoronix) de una corrida.
+    Parametros: run (dict del JSON de una corrida, con "tests").
+    Devuelve: dict con "media_geometrica" (float a 2 decimales o None si
+    no hay pruebas validas), "n_pruebas", "pruebas" (ids incluidos) y
+    "formula".
+    Formula: para cada prueba con status "ok" y mediana > 0 se toma un
+    puntaje en escala "mas es mejor": la mediana tal cual si la prueba es
+    higher_is_better, o (1/mediana)*100 si es "menos es mejor" (segundos,
+    ns). La media geometrica es exp(media(ln(puntaje))) sobre las pruebas
+    incluidas. Las pruebas invalid/missing/ausentes se excluyen y se
+    anota cuantas entraron en "n_pruebas".
+    OJO: las pruebas tienen escalas muy distintas (MIPS, IOPS, segundos),
+    asi que el numero es un indice resumen dentro de esta misma bateria
+    de pruebas, no una magnitud fisica; solo sirve para ordenar las
+    distros en esta serie y no sustituye a la tabla por prueba. Misma
+    formula que media_geometrica_tests() en suite/assemble.py; mantener
+    ambas sincronizadas."""
+    puntajes, ids = [], []
+    for tid, _etiqueta in ORDER:
+        t = (run.get("tests") or {}).get(tid)
+        if not t or t.get("status") != "ok":
+            continue
+        v = t.get("median")
+        if v is None or v <= 0:
+            continue
+        puntajes.append(v if t.get("higher_is_better") else (1.0 / v) * 100.0)
+        ids.append(tid)
+    if not puntajes:
+        return {"media_geometrica": None, "n_pruebas": 0, "pruebas": [],
+                "formula": FORMULA_GEOMEAN}
+    valor = math.exp(sum(math.log(p) for p in puntajes) / len(puntajes))
+    return {"media_geometrica": round(valor, 2), "n_pruebas": len(puntajes),
+            "pruebas": ids, "formula": FORMULA_GEOMEAN}
+
 files = sorted(glob.glob(os.path.join(SDIR, "*.json")))
 runs = []
 for f in files:
@@ -33,10 +75,25 @@ for f in files:
         runs.append(json.load(open(f)))
     except Exception as e:
         print(f"aviso: {f} ilegible ({e})", file=sys.stderr)
-runs.sort(key=lambda r: (r.get("distro", {}).get("id", ""), r.get("date", "")))
+# Se ordenan pares (ruta, corrida) juntos para que el backfill de la media
+# geometrica escriba cada resumen en su JSON (antes se ordenaba solo runs
+# y se perdia la correspondencia con files).
+pares = sorted(zip(files, runs),
+               key=lambda fr: (fr[1].get("distro", {}).get("id", ""),
+                               fr[1].get("date", "")))
+files = [f for f, _ in pares]
+runs = [r for _, r in pares]
 if not runs:
     print("sin JSON de corridas en", SDIR)
     sys.exit(1)
+
+# Backfill de la media geometrica en cada JSON: solo se anade la clave
+# "summary"; ningun numero por prueba cambia.
+for _f, _r in zip(files, runs):
+    _r["summary"] = media_geometrica(_r)
+    with open(_f, "w") as _fh:
+        json.dump(_r, _fh, indent=2, ensure_ascii=False)
+        _fh.write("\n")
 
 
 def cell(t):
@@ -74,6 +131,25 @@ for tid, label in ORDER:
     row = f"| {label} | " + " | ".join(
         cell(r.get("tests", {}).get(tid)) for r in runs) + " |"
     lines.append(row)
+# Seccion de media geometrica (resumen general, estilo Phoronix).
+lines += ["", "## Media geométrica (resumen general)", "",
+          "Número único por distro: media geométrica de los puntajes de "
+          "todas las pruebas con resultado válido. Las pruebas «menos es "
+          "mejor» (segundos, ns) se invierten a escala «más es mejor» con "
+          "(1/x)*100; las «más es mejor» se toman tal cual. Solo se "
+          "incluyen pruebas con estado ok y mediana > 0; las inválidas o "
+          "ausentes se excluyen y se anota cuántas pruebas entraron. Como "
+          "las pruebas tienen escalas muy distintas, el número es un "
+          "índice resumen dentro de esta batería, no una magnitud física.",
+          "",
+          "| Distro | Media geométrica | Pruebas incluidas |",
+          "| --- | ---: | ---: |"]
+for _r in runs:
+    _s = _r.get("summary", {}) or {}
+    _nombre = _r.get("distro", {}).get("pretty") or _r.get("distro", {}).get("id", "?")
+    _valor = _s.get("media_geometrica")
+    _texto = f"{_valor}" if _valor is not None else "—"
+    lines.append(f"| {_nombre} | {_texto} | {_s.get('n_pruebas', 0)}/{len(ORDER)} |")
 lines += ["", "## Entorno por corrida", ""]
 for r in runs:
     d, e = r.get("distro", {}), r.get("env", {})
