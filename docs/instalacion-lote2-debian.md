@@ -345,6 +345,81 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
   instalación directa en el guest (8/8 herramientas) antes de
   re-medir desde cero. La corrida 2 es la válida.
 
+### 2.5 Q4OS 6 Andromeda (Plasma) — Calamares clásico + perfil Desktop
+
+- Live Plasma: usuario `adminq`, hostname `debian`, sudo sin
+  contraseña. Al arrancar, diálogo «Language» (English_American)
+  antes del escritorio → Enter. Escritorio con diálogo «Welcome
+  screen» (Run Desktop Profiler, Install Applications, etc.) —
+  cerrarlo con la X. **Ctrl+Alt+T SÍ abre Konsole** aquí.
+  Lanzador `Install Q4OS` en el escritorio; `calamares` en
+  `/usr/bin/calamares`; lanzado con `sudo nohup calamares`
+  (primer plano, bloquea la terminal). **Alt+N sí funciona**.
+- Páginas: Welcome (American English) → Location → Keyboard →
+  **Software** → Partitions → Users → Summary → Install → Finish.
+- Location: GeoIP ya pone Region America / Zone Mexico City.
+- Keyboard: English (US) / Default, Generic 105-key PC.
+- **Software (página propia de Q4OS):** «Package Selection» con
+  lista Q4OS Desktop / Q4OS Basic / Q4OS Live / Q4OS Pure; Next
+  deshabilitado hasta elegir. Elegido **Q4OS Desktop**
+  («Recommended for regular users. Full featured Desktop with Web
+  Browser, Office Suite and recommended applications set.»). El
+  perfil descarga paquetes de red durante la instalación
+  (fonts-noto-extra 72.4 MB, Thunderbird 79.5 MB, Chromium
+  91.7 MB…): la instalación total tarda ~12 min y la barra se
+  queda en 77% mientras el perfil avanza por paquetes.
+- Partitions: disco «vda - 40.00 GiB (/dev/vda)», EFI. El clic
+  QMP en el radio «Erase disk» SÍ lo selecciona (a diferencia de
+  SpiralLinux). Preview: EFI system 300.00 MiB FAT32 +
+  Q4OS_Andromeda 30.91 GiB ext4 + **swap 8.80 GiB** («Swap (with
+  Hibernate)» por defecto; LMDE también creaba swap, se deja el
+  default). **«Encrypt system» SIN marcar** (a diferencia de
+  PureOS, aquí viene desmarcado).
+- Users: Reox / reox / q4os / reoxlab1 ×2, ✓ en todos los campos;
+  «Log in automatically» desmarcado; «Use the same password for
+  the administrator account» marcado (root con la misma clave).
+  Moverse con Tab.
+- Summary verificado: America/Mexico_City, American English (US),
+  Generic 105-key PC / English (US), Erase disk /dev/vda, GPT +
+  fat32 300MiB /boot/efi (boot) + ext4 31646MiB root + swap
+  9011MiB; sin mención de cifrado.
+- Instalación: Alt+I instala directo (sin diálogo de
+  confirmación); ~12 min hasta «All done. Q4OS Andromeda has
+  been installed on your computer» («Restart now» marcado).
+  **Eject ANTES de Done:** `virsh change-media q4os sda --eject
+  --config` (el eject sin --config no persiste, §2.4). OJO: el
+  `dumpxml` en caliente sigue mostrando la ISO (config en vivo);
+  el persistente (`--inactive`) ya no la trae. Al pulsar Done la
+  VM se APAGA (no reinicia): el live pide «Please remove the
+  live-medium… press ENTER» y tras Enter queda en `shut off`;
+  arrancar con `virsh start`.
+- **Verificación post-instalación:** SDDM con usuario «Reox»,
+  «Desktop Session: Plasma (Wayland)»; login TTY `reox`/`reoxlab1`
+  OK a la primera (kernel 6.12.118+deb13-amd64). Post-install por
+  pasos (el typer parte las tuberías): `sudo apt-get update`
+  (repositorios debian trixie + q4os), `sudo apt-get install -y
+  openssh-server` (1:10.0p1-7+deb13u4), `sudo systemctl enable
+  --now ssh`, `sudo passwd reox` → reoxlab. **sudo NO pide
+  contraseña en Q4OS** (el primer sudo fue directo). Verificado:
+  hostname `q4os`, os-release `ID=debian` (Q4OS no pone su propio
+  ID — la distinción viene de `host.vm_name` y del JSON),
+  `PRETTY_NAME="Debian GNU/Linux 13 (trixie)"`,
+  `/dev/vda2 31G 8.5G 30% /` (ext4), `/boot/efi/EFI/` con `boot`,
+  `debian` y `Q4OS_Andromeda`, zona `America/Mexico_City (CST,
+  -0600)`, NTP activo, `systemctl is-active ssh` → active, IP
+  192.168.122.248, SSH reox/reoxlab OK desde HAL.
+- **Medición: media geométrica 1467.11**, 15/15 pruebas, host en
+  reposo (51 °C al inicio, load máx 2.91, nota 'reposo', 11
+  muestras). La más alta de la familia Debian hasta ahora: stack
+  trixie (gcc 14.2.0, openssl 3.5.9, fio 3.39) + raíz ext4
+  (rand-read-4k 302357, rand-write-4k 72057) + Plasma: 7zip 1t
+  7092, openssl 11377.07, nbody 2.2433 s (igual que Sparky/LMDE),
+  mem-bandwidth 28808, mem-latency 43.8 ns, sqlite 0.087 s,
+  arranque userspace 3.836 s (el más rápido del lote). El suite
+  escribió `debian-20261201.json` (os-release ID=debian);
+  renombrado a `q4os-20261201-hal.json`; la tabla desambigua con
+  el vm_name: «Debian GNU/Linux 13 (trixie) (q4os)».
+
 ## 3. Procedimiento Ubiquity (bodhi, linuxlite, trisquel)
 
 (Pendiente de documentar al instalar bodhi: Ubiquity en español,
