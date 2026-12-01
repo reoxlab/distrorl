@@ -46,8 +46,8 @@ mxlinux, pureos, q4os, sparky, spirallinux, trisquel.
 
 | Distro | Instalador | Procedimiento |
 |---|---|---|
-| sparky, lmde, pureos, q4os, spirallinux | Calamares | §2 (teclado; lanzar como root desde terminal) |
-| bodhi, linuxlite, trisquel | Ubiquity (español) | §3 |
+| sparky, lmde, pureos, q4os, spirallinux, linuxlite | Calamares | §2 (teclado; lanzar como root desde terminal) |
+| bodhi, trisquel | Ubiquity (español) | §3 |
 | mxlinux, antix | Gazelle (MX/antix installer) | §4 |
 | bunsenlabs | debian-installer (newt, gráfico) | §5 |
 | devuan | refractainstaller | §6 |
@@ -58,7 +58,7 @@ primer arranque, `apt-get install -y openssh-server`,
 `systemctl enable --now ssh` y `chpasswd` a `reoxlab` (§7).
 Zona horaria America/Mexico_City en todas.
 
-## 2. Procedimiento Calamares (sparky, lmde, pureos, q4os, spirallinux)
+## 2. Procedimiento Calamares (sparky, lmde, pureos, q4os, spirallinux, linuxlite)
 
 Arranque desde el CDROM (OVMF, menú del live → sesión live).
 La pantalla del live es 1280x800; los scripts `click-*.sh` del
@@ -420,7 +420,92 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
   renombrado a `q4os-20261201-hal.json`; la tabla desambigua con
   el vm_name: «Debian GNU/Linux 13 (trixie) (q4os)».
 
-## 3. Procedimiento Ubiquity (bodhi, linuxlite, trisquel)
+### 2.6 Linux Lite 8.2 — Calamares (NO Ubiquity) + clics QMP desviados
+
+- **Corrección al mapa del lote:** Linux Lite 8.2 NO usa Ubiquity;
+  usa **Calamares** vía `/usr/libexec/linuxlite/calamares-prelaunch.sh`
+  (`Exec=` de `install-linuxlite.desktop`; `which ubiquity` → exit 1).
+  El resumen inicial que la ponía en Ubiquity era erróneo.
+- Live XFCE: usuario `linux`, hostname `linux`, kernel
+  7.3.0-linuxlite (propio), sudo con contraseña. Diálogo «Lite
+  Welcome» con botón verde «INSTALL NOW». **Ctrl+Alt+T SÍ abre
+  terminal** («Command Line», prompt con ble.sh). Lanzador
+  `sudo nohup /usr/libexec/linuxlite/calamares-prelaunch.sh`
+  (primer plano). **Alt+N sí funciona**. Páginas: Welcome
+  (American English) → Location → Keyboard → Partitions → Users
+  → Summary → Install → Finish (sin página Software).
+- **Clics QMP DESVIADOS en esta XFCE:** los clics no caen donde se
+  piden (el botón INSTALL NOW no reaccionó; los clics en el campo
+  Zone y en su flecha tampoco). Calibración con el mapa: un clic
+  enviado a (564,422) cayó en Coyhaique (pin ~615,545) y uno a
+  (497,294) en Denver (pin ~565,378) — la correspondencia
+  enviado→real no es un offset constante ni una escala simple.
+  Vía fiable aquí: **teclado** (Tab, flechas, tecleo con el combo
+  enfocado).
+- Location: GeoIP pone New York. Para cambiar a Mexico City: Tab
+  hasta el combo Zone (queda con borde naranja) → Down (abre la
+  lista y mueve a la siguiente zona) → teclear «Mexico City» (la
+  búsqueda por teclado del combo salta a la entrada) → Enter.
+  La lista se abre y muestra «Mexico City» seleccionada con el
+  pin ya en Ciudad de México. El clic en el mapa NO es fiable
+  aquí (dos intentos cayeron en Coyhaique y Denver).
+- Keyboard: English (US) / Default, Generic 105-key PC.
+- Partitions: «Erase disk» viene YA seleccionado; preview EFI
+  system 512.00 MiB FAT32 + rootfs 35.55 GiB ext4 + swap 3.95 GiB
+  («Swap (no Hibernate)»); **«Encrypt system» sin marcar**.
+- Users: Reox / reox / linuxlite / reoxlab1 ×2, ✓ en todos;
+  «Log in automatically» desmarcado. (No hay casilla de «misma
+  clave para administrador» como en Q4OS.) Moverse con Tab.
+- Summary verificado: America/Mexico_City, American English (US),
+  Generic 105-key PC / English (US), Erase disk /dev/vda, GPT +
+  fat32 512MiB /boot/efi (boot) + ext4 36401MiB root + swap
+  4044MiB; sin cifrado.
+- Instalación: Alt+I instala directo; ~6 min («Unpacking image
+  1/1, file 203359/303485» al 34%, «Configuring locales» al 58%)
+  hasta «All done. Linux Lite 8.2 has been installed» («Restart
+  now» SIN marcar). **Eject ANTES de Done:**
+  `virsh change-media linuxlite sda --eject --config`; Done
+  cierra el instalador y deja la sesión live; apagar con
+  `virsh destroy` + `virsh start`.
+- **Verificación post-instalación:** LightDM con el fondo de
+  Linux Lite; login TTY `reox`/`reoxlab1` OK a la primera
+  (kernel 7.3.0-linuxlite). Post-install por pasos (el typer
+  parte las tuberías): `sudo apt-get update` — **el primer
+  intento falló por lock** (`/var/lib/apt/lists/lock` en manos
+  del PID 1374, `apt-get update -qq` automático tras el primer
+  arranque); esperar a que termine y reintentar. `sudo apt-get
+  install -y openssh-server` → **ya estaba instalado**
+  (1:10.2p1-2ubuntu3.8). `sudo systemctl enable --now ssh` →
+  **falló**: `sshd -t` → «no hostkeys available» (`ls
+  /etc/ssh/ssh_host_*` → no existe nada; la imagen trae el
+  paquete sin generar las claves). Arreglo: `sudo ssh-keygen -A`
+  (RSA ECDSA ED25519) + `sudo systemctl start ssh` → active.
+  `sudo passwd reox` → reoxlab. Verificado: hostname
+  `linuxlite`, os-release `ID=ubuntu` (Linux Lite no pone su
+  propio ID — PRETTY_NAME="Linux Lite 8.2", VERSION 26.04.1 LTS
+  Resolute Raccoon, ID_LIKE=debian; la distinción viene de
+  `host.vm_name` y del JSON), `/dev/vda2 35G 8.0G 25% /` (ext4),
+  `/boot/efi/EFI/` con `BOOT`, `Linux_Lite` y `ubuntu`, zona
+  `America/Mexico_City (CST, -0600)`, NTP activo,
+  `systemctl is-active ssh` → active, IP 192.168.122.72, SSH
+  reox/reoxlab OK desde HAL.
+- **Medición: media geométrica 1059.81**, 15/15 pruebas, host en
+  reposo (53 °C al inicio tras 6 intentos de enfriamiento desde
+  58 °C — hubo que apagar la VM para que bajara; load máx 2.52,
+  nota 'reposo', 11 muestras). La más baja de la campaña hasta
+  ahora: kernel propio 7.3.0-linuxlite, gcc 15.2.0, openssl 3.5.5,
+  XFCE en Wayland: nbody 2.9486 s (lento frente a 2.24 s de las
+  trixie), mem-latency 49.67 ns, 7zip 1t 6636.5, openssl 11232.78,
+  rand-read-4k 297890, sqlite 0.077 s. **Caveat: arranque
+  userspace 32.814 s** (frente a 3.8–12 s en el resto) — una sola
+  observación por diseño; puede ser el primer arranque tras la
+  instalación (el apt automático corría en segundo plano) y no
+  un arranque típico. El suite escribió `ubuntu-20261201.json`
+  (os-release ID=ubuntu); renombrado a
+  `linuxlite-20261201-hal.json` (el pretty «Linux Lite 8.2» sí
+  distingue en la tabla).
+
+## 3. Procedimiento Ubiquity (bodhi, trisquel)
 
 (Pendiente de documentar al instalar bodhi: Ubiquity en español,
 «Le damos la bienvenida», Español preseleccionado; páginas Teclado →
