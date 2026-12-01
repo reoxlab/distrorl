@@ -21,7 +21,10 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
 - **bodhi 7.0** (WP 1321): MEDIDA 2026-12-01 ~09:25, geomean 1534.92 (15/15).
   Instalación por `ubiquity --automatic` + preseed (el asistente Moksha ignora el ratón);
   espejo mx.archive.ubuntu.com inalcanzable → archive.ubuntu.com; os-release dice Ubuntu 22.04.
-- Faltan: antix (WP 1037), bunsenlabs (1319), devuan (832), mxlinux (684).
+- **antix 26.1** (WP 1037): MEDIDA 2026-12-01 ~10:11, geomean 3575.01 (**12/15**).
+  Sin systemd: las 3 pruebas de arranque quedan missing; la geomean 12/15 no es
+  comparable 1:1 (en las 12 comunes es 15.ª de 25). Instalación Gazelle/minstall.
+- Faltan: bunsenlabs (1319), devuan (832), mxlinux (684).
 
 ## Pendiente cierre del lote
 

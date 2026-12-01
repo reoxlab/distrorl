@@ -624,9 +624,73 @@ Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
 
 ## 4. Procedimiento Gazelle (mxlinux, antix)
 
-(Pendiente de documentar al instalar mxlinux: instalador propio con
-pestañas Help/Live Log; páginas Terms of Use → Disco → Progreso →
-Config → Usuario → Final; botones Close/Back/Next/Start.)
+### 4.1 antiX 26.1 — instalada, verificada y medida 2026-12-01 (Gazelle/minstall)
+
+- ISO `antiX-26.1_x64-full.iso` (sha256 verificado). Menú de arranque:
+  entrada por defecto «antiX-26.1 x64-full», kernel 5.10 Legacy, init
+  Runit; arranca solo en ~60 s o con Enter. Live zzz-icewm (1280x800)
+  con icono «Install antiX».
+- Clics: el QMP absoluto SÍ funciona en IceWM, pero los iconos del
+  escritorio exigen DOBLE clic en una sola invocación
+  (`lote2-click.sh <vm> <x> <y> 2`); dos clics sueltos (1 s aparte) son
+  demasiado lentos y no abren nada; un clic simple tampoco selecciona.
+- Instalador = minstall (Gazelle): pide la clave del usuario live
+  (`demo`/`demo`) → «antiX Linux Installer» (pestañas Help/Live Log;
+  páginas Terms of Use → Select type → Confirmation → Progress →
+  Computer Identity → Localization → Default User → Installation
+  complete). Botón Next abajo a la derecha (~985,685); Finish (~975,685).
+- Terms of Use: teclado pc105/us ya. Next.
+- Select type: «Regular install using the entire disk» (por defecto),
+  vda 40.0 GB, Root 100 %, Encrypt desmarcado. Next.
+- Confirmation: «Format and use the entire drive» → Start. Progreso:
+  «Copying new system» (~20 %); se PAUSA en la página «Create a swap
+  file» (marcado, /swap/swap 3072 MB; zram marcado 100 %) con «Paused
+  for required operator input» — clicar Next para aceptar los defectos
+  (swap FILE, no partición).
+- Computer Identity: el nombre viene como «antix1» → cambiar a
+  «antix» (el clic deja el cursor en medio del texto: Ctrl+A y teclear).
+  Dominio example.dom (se deja).
+- Localization: Locale «United States - American English»; Timezone
+  America + New York → ciudad Mexico City (clicar el ítem del
+  desplegable NO lo tomó; teclear «Mexico City» con el desplegable
+  abierto + Enter sí). Formato 12 h.
+- Default User: login `reox`, clave `reoxlab1` en ambos campos; cuenta
+  root NO habilitada (defecto antiX, desaconsejado); sin autologin.
+  Next → instala (97 % Updating initramfs) → «Installation complete»
+  → Finish. Después: `virsh change-media <vm> sda --eject --config` +
+  `virsh shutdown` + `virsh start`.
+- Incidente: el PRIMER arranque tras instalar apagó la VM sola (domain
+  not running a los ~75 s); el segundo `virsh start` arrancó bien al
+  login SLiM. Causa desconocida; vigilar si se repite.
+- Particionado: ESP + / 39G ext4 (vda2, 11G usados) + swap file
+  /swap/swap 3G + zram. Sin /home ni swap de partición separados.
+- Post-instalación: openssh-server 10.3p1 nosystemd YA venía instalado
+  (lo trae el ISO full); sshd ya corría (servicio `sshd` en
+  runsvdir → arranca al boot). `apt-get update` lento (29 MB en 5:26,
+  91 kB/s; repos repo.antixlinux.com/trixie + ftp.de.debian.org).
+  Clave cambiada a `reoxlab`. Zona America/Mexico_City correcta desde
+  el instalador. IP 192.168.122.33 (primaria; .34 secundaria residual —
+  domifaddr devuelve ambas, el driver prueba .33 primero por `tac`).
+- Verificación: hostname `antix`, os-release Debian 13 trixie
+  (ID=debian — antiX se reporta como Debian), kernel
+  6.6.139-antix.1-amd64-smp (el 5.10 es solo el kernel del live, NO el
+  instalado), gcc 14.2.0, glibc 2.41, python 3.13.5, OpenSSL 3.5.7, DE
+  zzz-icewm (la suite registra «fluxbox»), ESP con antiX/BOOT/debian,
+  NET-OK, ssh active.
+- Medición: **media geométrica 3575.01, 12/15 pruebas** (no 15/15). Las
+  3 de arranque (sys-boot-kernel/userspace/graphical) quedan «missing»
+  («systemd-analyze no disponible»): antiX usa runit, no systemd. La
+  geomean 12/15 NO es comparable 1:1 con las de 15/15 — al excluir los
+  3 puntajes bajos del arranque, el número se infla. En las 12 pruebas
+  comunes no-boot, antiX = 3575.01, 15.ª de 25 (mitad de tabla; rango
+  3016–3964). disk-seq-write con mucha varianza entre reps
+  [2295.96, 3878.79, 419.33] (mediana 2295.96). Host en reposo (47 °C,
+  11 muestras, nota `reposo`). Recalculada desde el JSON: 3575.01
+  idéntica. JSON renombrado a `antix-20261201-hal.json` (la suite lo
+  escribió como `debian-20261201.json` por el os-release).
+
+
+(Pendiente de documentar al instalar mxlinux: mismo instalador Gazelle; documentar sus diferencias con antiX.)
 
 ## 5. Procedimiento debian-installer (bunsenlabs)
 
