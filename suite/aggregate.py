@@ -96,6 +96,40 @@ for _f, _r in zip(files, runs):
         _fh.write("\n")
 
 
+def etiqueta_base(run):
+    """Nombre base de una corrida para la tabla (pretty de os-release).
+
+    Parametros: run (dict del JSON de una corrida).
+    Devuelve: el pretty de la distro, o el id si no hay pretty.
+    """
+    return run.get("distro", {}).get("pretty") or run.get("distro", {}).get("id", "?")
+
+
+def etiqueta_corrida(run, es_duplicada):
+    """Etiqueta visible de una corrida en la tabla agregada.
+
+    Parametros: run (dict del JSON de una corrida); es_duplicada (bool):
+        True si otra corrida comparte el mismo pretty.
+    Devuelve: el pretty tal cual, o "pretty (vm)" si hay colision, con
+    vm = host.vm_name (lo pone merge-host.py al traer el JSON).
+    Lo no obvio: los sabores de Ubuntu 26.10 comparten pretty porque su
+    os-release no distingue el sabor; la VM es la identidad real.
+    """
+    base = etiqueta_base(run)
+    if not es_duplicada:
+        return base
+    vm = (run.get("host", {}) or {}).get("vm_name", "")
+    return f"{base} ({vm})" if vm else base
+
+
+# Desambiguacion de etiquetas: solo se anade la VM cuando el pretty
+# colisiona (sabores de Ubuntu); sin colision la tabla no cambia.
+from collections import Counter as _Counter
+_conteo_pretty = _Counter(etiqueta_base(r) for r in runs)
+etiquetas = [etiqueta_corrida(r, _conteo_pretty[etiqueta_base(r)] > 1)
+             for r in runs]
+
+
 def cell(t):
     """Formatea una celda de la tabla agregada para una prueba.
     Parametros: t (dict de la prueba en el JSON, o None si la prueba no
@@ -122,9 +156,7 @@ lines = ["# DistroRL — Tabla agregada (mediana de 3 repeticiones; arranque: 1 
          "",
          "«Menos es mejor» en segundos y ns; «más es mejor» en MIPS, MB/s, MiB/s e IOPS.",
          ""]
-header = "| Prueba | " + " | ".join(
-    r.get("distro", {}).get("pretty") or r.get("distro", {}).get("id", "?")
-    for r in runs) + " |"
+header = "| Prueba | " + " | ".join(etiquetas) + " |"
 sep = "| --- | " + " | ".join("---:" for _ in runs) + " |"
 lines += [header, sep]
 for tid, label in ORDER:
@@ -144,16 +176,15 @@ lines += ["", "## Media geométrica (resumen general)", "",
           "",
           "| Distro | Media geométrica | Pruebas incluidas |",
           "| --- | ---: | ---: |"]
-for _r in runs:
+for _r, _nombre in zip(runs, etiquetas):
     _s = _r.get("summary", {}) or {}
-    _nombre = _r.get("distro", {}).get("pretty") or _r.get("distro", {}).get("id", "?")
     _valor = _s.get("media_geometrica")
     _texto = f"{_valor}" if _valor is not None else "—"
     lines.append(f"| {_nombre} | {_texto} | {_s.get('n_pruebas', 0)}/{len(ORDER)} |")
 lines += ["", "## Entorno por corrida", ""]
-for r in runs:
+for r, _nombre in zip(runs, etiquetas):
     d, e = r.get("distro", {}), r.get("env", {})
-    lines.append(f"- **{d.get('pretty') or d.get('id')}** ({r.get('date')}): "
+    lines.append(f"- **{_nombre}** ({r.get('date')}): "
                  f"kernel {e.get('kernel')}, gcc {e.get('gcc')}, "
                  f"glibc {e.get('glibc')}, python {e.get('python3')}, "
                  f"OpenSSL {e.get('openssl')}, DE {e.get('desktop')}. "

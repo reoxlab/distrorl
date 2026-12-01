@@ -49,11 +49,38 @@ ISO_HAL = {
 # controlador AHCI anadido (ahci.ko si esta en el initrd); el tipo de
 # maquina y todo lo demas se conservan. Anadir aqui otras distros si les
 # pasa lo mismo (fedora-45 se sumo tras el mismo fallo (Plymouth sin red).
-CDROM_SATA = {"ubuntu-26.04", "fedora-45"}
+CDROM_SATA = {"ubuntu-26.04", "fedora-45",
+              "edubuntu", "kubuntu", "lubuntu", "ubuntubudgie",
+              "ubuntucinnamon", "ubuntukylin", "ubuntumate",
+              "ubuntustudio", "ubuntuunity", "xubuntu"}
 
 # Directorio con los dumpxml de Magi y salida de los XML adaptados.
 REF_DIR = Path("/home/rixuko/distrorl-backup/magi-ref")
 OUT_DIR = Path("/home/rixuko/distrorl-backup/hal")
+
+# Sabores de Ubuntu del lote 1 de la campana (2026-11-30): VM -> ISO en HAL.
+# Todas se instalan con autoinstall Subiquity como ubuntu-26.04 y llevan el
+# CDROM en SATA (los kernels no traen ata_piix). Sin XML de referencia propio
+# en Magi: se usa la plantilla ubuntu-26.04.xml (ver adaptar_sabor()).
+DIR_ISOS = Path("/home/rixuko/isos")
+SABORES_UBUNTU = {
+    "edubuntu": "edubuntu-26.10-desktop-amd64.iso",
+    "kubuntu": "kubuntu-26.04.1-desktop-amd64.iso",
+    "lubuntu": "lubuntu-26.04.1-desktop-amd64.iso",
+    "ubuntubudgie": "ubuntu-budgie-26.04.1-desktop-amd64.iso",
+    "ubuntucinnamon": "ubuntucinnamon-26.04.1-desktop-amd64.iso",
+    "ubuntukylin": "ubuntukylin-26.10-desktop-amd64.iso",
+    "ubuntumate": "ubuntu-mate-26.10-desktop-amd64.iso",
+    "ubuntustudio": "ubuntustudio-26.04.1-desktop-amd64.iso",
+    "ubuntuunity": "ubuntu-unity-26.04-desktop-amd64.iso",
+    "xubuntu": "xubuntu-26.04.1-desktop-amd64.iso",
+}
+# Plantilla de referencia para los sabores (definicion de ubuntu-26.04 en Magi).
+PLANTILLA_SABOR = "ubuntu-26.04"
+# Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
+# cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
+# discos de las 6 base.
+DISCO_TRABAJO = "/var/lib/libvirt/images/distrorl-lote1.qcow2"
 
 
 def xml_de_referencia(vm):
@@ -139,6 +166,68 @@ def pasar_cdrom_a_sata(root, disk):
     sata.set("index", "0")
 
 
+def mac_para_sabor(vm):
+    """Genera una MAC determinista para un sabor de Ubuntu.
+
+    Parametros: vm (str): nombre de la VM (p. ej. kubuntu).
+    Devuelve: str con la MAC (prefijo QEMU 52:54:00 + 3 bytes del sha256
+    del nombre). Determinista para que redefinir la VM no cambie la MAC
+    (el DHCP de la NAT le daria otra IP y el driver perderia la pista).
+    Lo no obvio: la plantilla trae la MAC de ubuntu-26.04 en Magi; si se
+    conservara, dos VMs definidas en HAL compartirian MAC en la misma NAT.
+    """
+    import hashlib
+    digest = hashlib.sha256(vm.encode()).digest()
+    return "52:54:00:%02x:%02x:%02x" % (digest[0], digest[1], digest[2])
+
+
+def adaptar_sabor(vm):
+    """Adapta la plantilla de ubuntu-26.04 a un sabor de Ubuntu del lote 1.
+
+    Parametros: vm (str): nombre del sabor (p. ej. xubuntu).
+    Devuelve: xml.etree.ElementTree.Element raiz del dominio adaptado.
+    Cambios respecto a la plantilla: nombre, UUID nuevo, NVRAM propia,
+    disco = DISCO_TRABAJO compartido del lote, CDROM = ISO del sabor en
+    SATA, MAC determinista propia. Todo lo demas (4 vCPU host-passthrough,
+    8 GiB, virtio, UEFI/OVMF, pc-i440fx-resolute) se conserva tal cual.
+    Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
+    fue recreado vacio antes de instalar.
+    """
+    if vm not in SABORES_UBUNTU:
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU): {vm}")
+    iso = DIR_ISOS / SABORES_UBUNTU[vm]
+    if not iso.exists():
+        raise SystemExit(f"ISO no encontrada en HAL: {iso}")
+    ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
+    root = ET.parse(ref).getroot()
+    nombre = root.find("name")
+    if nombre is not None:
+        nombre.text = vm
+    uuid_el = root.find("uuid")
+    if uuid_el is not None:
+        uuid_el.text = str(uuid.uuid4())
+    nvram = root.find("./os/nvram")
+    if nvram is not None:
+        nvram.text = f"/var/lib/libvirt/qemu/nvram/{vm}_VARS.fd"
+    for disk in root.iter("disk"):
+        if disk.get("device") == "disk":
+            fuente = disk.find("source")
+            if fuente is None:
+                fuente = ET.SubElement(disk, "source")
+            fuente.set("file", DISCO_TRABAJO)
+        elif disk.get("device") == "cdrom":
+            fuente = disk.find("source")
+            if fuente is None:
+                fuente = ET.SubElement(disk, "source")
+            fuente.set("file", str(iso))
+            pasar_cdrom_a_sata(root, disk)
+    for interfaz in root.iter("interface"):
+        mac = interfaz.find("mac")
+        if mac is not None:
+            mac.set("address", mac_para_sabor(vm))
+    return root
+
+
 def escribir_xml(vm, root):
     """Escribe el XML adaptado de una VM en el directorio de salida.
 
@@ -176,9 +265,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm not in ISO_HAL:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL): {vm}")
-        out = escribir_xml(vm, adaptar_xml(vm))
+        if vm in SABORES_UBUNTU:
+            out = escribir_xml(vm, adaptar_sabor(vm))
+        elif vm in ISO_HAL:
+            out = escribir_xml(vm, adaptar_xml(vm))
+        else:
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL y SABORES_UBUNTU): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)

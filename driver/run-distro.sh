@@ -48,19 +48,29 @@ esperar_enfriamiento() {
 echo "== DistroRL driver — VM $VM — $DATE =="
 esperar_enfriamiento
 virsh start "$VM" 2>&1 | head -2
+# Deteccion de IP con SSH: virsh domifaddr puede devolver varias IPs para la
+# misma MAC (un lease viejo de la sesion live y el vigente, p. ej. kubuntu
+# .211/.212). Se prueban de la mas reciente a la mas antigua (tac) y se queda
+# la primera que responde por SSH; se reintenta hasta 36 veces (~3 min).
+# Parametros: ninguno. Devuelve: 0 con IP fijada, o 1 si ninguna responde.
+detectar_ip_ssh() {
+    local cand
+    for _ in $(seq 1 36); do
+        for cand in $(virsh domifaddr "$VM" 2>/dev/null | awk '/192\.168\.122\./ {print $4}' | cut -d/ -f1 | tac); do
+            IP="$cand"
+            if ssh_guest "echo SSH-OK" 2>/dev/null | grep -q SSH-OK; then
+                echo "IP del guest: $IP"
+                return 0
+            fi
+        done
+        IP=""
+        sleep 5
+    done
+    return 1
+}
+
 IP=""
-for _ in $(seq 1 36); do
-    IP=$(virsh domifaddr "$VM" 2>/dev/null | awk '/192\.168\.122\./ {print $4}' | cut -d/ -f1 | head -1)
-    [ -n "$IP" ] && break
-    sleep 5
-done
-[ -z "$IP" ] && { echo "ERROR: sin IP para $VM" >&2; exit 1; }
-echo "IP del guest: $IP"
-for _ in $(seq 1 60); do
-    ssh_guest "echo SSH-OK" 2>/dev/null | grep -q SSH-OK && break
-    sleep 5
-done
-ssh_guest "echo SSH-OK" 2>/dev/null | grep -q SSH-OK || { echo "ERROR: sin SSH a $IP" >&2; exit 1; }
+detectar_ip_ssh || { echo "ERROR: sin IP con SSH para $VM" >&2; exit 1; }
 
 echo "== copiando suite =="
 ssh_guest "rm -rf ~/distrorl && mkdir -p ~/distrorl" >/dev/null
