@@ -8,6 +8,12 @@
 # ubuntu.sources desde ubuntu.sources.curtin.orig y borran cdrom.sources
 # (verificado en el rescate de ubuntubudgie 2026-11-30: sin esa copia el
 # apt-get install de late-commands falla con exit 100).
+# ADEMAS (verificado en ubuntucinnamon 2026-12-01): el install debe ser
+# NO interactivo (DEBIAN_FRONTEND=noninteractive + force-confold):
+# el target trae sshd_config modificada y el install dispara el prompt
+# debconf, pero curtin in-target no monta /dev/pts y debconf no puede
+# abrir un pty (posix_openpt: No such file) — el apt se para (estado T)
+# o aborta con salida 100. Sin prompt, el install corre limpio.
 # Servir por HTTP desde Magi y arrancar el kernel de casper con:
 #   autoinstall ds=nocloud-net;s=http://192.168.122.1:8000/ubuntu-autoinstall/ ip=dhcp ---
 # El password de reox es el hash SHA-512 de "reoxlab" (credencial demo);
@@ -36,6 +42,6 @@ autoinstall:
     - curtin in-target -- cp /etc/apt/sources.list.d/ubuntu.sources.curtin.orig /etc/apt/sources.list.d/ubuntu.sources
     - curtin in-target -- rm -f /etc/apt/sources.list.d/cdrom.sources
     - curtin in-target -- apt-get update
-    - curtin in-target -- apt-get install -y openssh-server
+    - curtin in-target -- sh -c 'DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold openssh-server'
     - curtin in-target -- systemctl enable ssh
   shutdown: reboot

@@ -208,3 +208,52 @@ pospuso; el disco de trabajo se recreó para budgie ANTES de medir
 lubuntu, así que lubuntu se perdió y hay que reinstalarla (Calamares,
 procedimiento de la sección 2). Regla: instalar → verificar → medir
 es atómico por sabor; el disco solo se recrea DESPUÉS de la medición.
+
+## 7. Rescate de ubuntucinnamon 26.04.1 (2026-12-01, madrugada)
+
+El seed 2610 parcheado (restaurar fuentes en late-commands) TAMBIEN
+fallo, otra vez en el `apt-get install -y openssh-server` de
+late-commands (salida 100, `AutoInstallUserSuppliedCmdError`).
+Causa raiz (nueva, distinta a la de budgie): el install dispara el
+prompt debconf de sshd_config (el target trae sshd_config modificada
+por el instalador) y `curtin in-target` NO monta /dev/pts en el
+target, asi que debconf no puede abrir un pty (`E: Can not write log
+(Is /dev/pts mounted?) - posix_openpt (2: No such file or directory)`)
+y el proceso apt se queda parado (estado T) o aborta con salida 100.
+Reproducido en chroot: el install descarga bien (openssh-server
+1:10.2p1-2ubuntu3.8) y se para en «Preconfiguring packages ...».
+
+Arreglo del seed (aplicado): install NO interactivo en
+late-commands (`sh -c 'DEBIAN_FRONTEND=noninteractive apt-get
+install -y -o Dpkg::Options::=--force-confdef
+-o Dpkg::Options::=--force-confold openssh-server'`); sin prompt no
+hay pty que abrir. Primera validacion del seed con este arreglo:
+ubuntukylin.
+
+Rescate del target de cinnamon (aplicado y verificado): en chroot
+hay que montar /dev/pts (`mount --bind /dev/pts /mnt/dev/pts`) para
+que el apt interactivo no se pare, quitar cdrom.sources y correr el
+install con DEBIAN_FRONTEND=noninteractive (INSTALL-EXIT:0). OJO:
+cdrom.sources VUELVE a aparecer en el target final aunque los
+late-commands lo borren — lo re-crea curtin en la etapa curthooks
+(posterior a late-commands); quitarlo en el rescate/post-instalacion.
+
+NO persistencia del rescate chroot (REPRODUCIDO 2/2): en budgie y
+en cinnamon el apt del chroot termino en 0 (enlaces ssh.service,
+host keys creadas) pero tras arrancar el sistema `dpkg -l` dice
+«un» (paquete no instalado), sin binario sshd ni unidad (las host
+keys SI persisten). Mecanismo sin explicar; en edubuntu el mismo
+rescate SI persistio. REGLA: si el chroot no deja el paquete,
+instalar openssh-server DIRECTO en el sistema arrancado (probado
+3/3: kubuntu, lubuntu, budgie; cinnamon 4/4). Cinnamon quedo
+verificada (hostname ubuntu-26.04, «Ubuntu 26.04.1 LTS», vda2 39G
+12G, BootCurrent 0002, ssh active) y medida: 1374.37 (15/15).
+
+Caveat de la medicion de cinnamon: el JSON trae
+`load_note='carga moderada del host durante la corrida'`
+(loadavg_before 0.16/0.16/0.34 en reposo, max durante 4.06/1.45/
+0.79). El max 4.06 es la propia VM (4 vCPU saturados por el
+benchmark); no habia carga ajena (curriculo terminado, sin
+entrenamiento). Medianas consistentes con los demas sabores
+(7zip-mt 28804, nbody 2.84, disk write 3764). Se da por valida y
+se deja la nota como caveat para la revision independiente.
