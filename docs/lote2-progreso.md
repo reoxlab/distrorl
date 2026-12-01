@@ -13,7 +13,7 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
 | pureos 11 | 1084.28 | f2f4aab | eject CDROM con --config |
 | q4os 6.11 | 1467.11 | 95acd85 | |
 | linuxlite 8.2 | 1059.81 | 8e6ec70 | |
-| trisquel 12.0 | 1256.53 | (checkpoint 7) | Ubiquity; zona quedo en New_York, corregida a Mexico_City; raiz 14G + /home 24G |
+| trisquel 12.0 | 1256.53 | 30ac148 | Ubiquity; zona quedo en New_York, corregida a Mexico_City; raiz 14G + /home 24G |
 
 ## En curso
 
