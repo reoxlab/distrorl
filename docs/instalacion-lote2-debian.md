@@ -21,7 +21,9 @@ mxlinux, pureos, q4os, sparky, spirallinux, trisquel.
 - **Arranque desde CDROM por OVMF** (sin direct kernel boot): las 12
   ISOs son live; la VM arranca del CDROM, se instala con el instalador
   propio de cada distro y luego se desanexa el CDROM
-  (`virsh detach-disk <vm> sda --config`) antes de reiniciar.
+  (`virsh change-media <vm> sda --eject --config`) antes de reiniciar
+  — el eject sin `--config` no persiste y `detach-disk` falla en
+  cdrom (lección PureOS, §2.4).
 - **ISOs verificadas por sha256** (11 en `/home/rixuko/isos/`;
   SpiralLinux ya estaba en `/var/lib/libvirt/images/`):
 
@@ -84,8 +86,10 @@ en la ventana 804x743; la geometría exacta se saca con
    moverse con **Tab**.
 8. Summary: verificar (zona, teclado, erase /dev/vda). Install.
 9. Al terminar («All done», «Restart now» marcado): ANTES de pulsar
-   Done, `virsh detach-disk <vm> sda --config` (el CDROM es sda SATA).
-   Luego Done.
+   Done, `virsh change-media <vm> sda --eject --config` (el CDROM es
+   sda SATA; OJO: `virsh detach-disk` FALLA en cdrom y el eject sin
+   `--config` NO persiste — al reiniciar libvirt reinserta la ISO y
+   la VM vuelve a arrancar el live; ver §2.4). Luego Done.
 
 ### 2.1 Sparky 8.4 — instalada y verificada 2026-12-01
 
@@ -212,6 +216,134 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
   (rand-read 4k ~130k vs ~316k en ext4; sqlite 0.137 s vs 0.086 s
   por el fsync de btrfs). mem-bandwidth 29335 y mem-latency
   41.82 ns idénticos a Sparky/LMDE; arranque userspace 1.666 s.
+
+### 2.4 PureOS 11 (Crimson) — Calamares + particionado manual + rescate chroot
+
+- Live GNOME: usuario `pureos`, sudo sin contraseña. Al arrancar
+  aparece el asistente inicial de GNOME (Welcome, English ✓ United
+  States) — matarlo con `pkill -f gnome-initial-setup`.
+  **Ctrl+Alt+T NO abre terminal** (abre la búsqueda de Activities):
+  terminal vía Super → teclear «terminal» → Enter (nueva ventana
+  con Ctrl+Shift+N). Lanzador `pureos-live-installer.desktop`;
+  `calamares` en `/usr/bin/calamares`; lanzado con
+  `sudo nohup calamares` (sin redirección ni `&`, corre en primer
+  plano y bloquea esa terminal). Alt+N SÍ funciona en este
+  Calamares (Welcome → Location → Keyboard → Partitions).
+- **BLOQUEO del checkbox «Encrypt system» (RESUELTO por vía
+  manual):** en Partitions con «Erase disk» seleccionado, «Encrypt
+  system» viene MARCADO por defecto y Next queda deshabilitado sin
+  passphrase; el cifrado LUKS rompería la metodología. El checkbox
+  NO respondió a: clic QMP (203,565), Tab×2+Espacio,
+  Shift+Tab×3+Espacio, `xdotool` click, Alt+E, clic en la etiqueta
+  (280,565), doble clic, ni Espacio con el foco visiblemente en él
+  (verificado con zoom 400% vía ImageMagick: el tick seguía ahí).
+  El recuadro visto alrededor de la etiqueta era hover del puntero,
+  no foco de teclado. `grep -ri encrypt /etc/calamares/` → sin
+  resultados; `grep -ri luks` → solo el módulo `luksbootkeyfile`
+  en `settings.conf`. No hay clave de config para el valor por
+  defecto. Los clics SÍ llegaron a otros controles (Activities,
+  radio Manual), así que el checkbox estaba forzado/no interactivo
+  en el modo automático, no es un fallo general del ratón.
+- **Solución: particionado manual.** Clic en el radio «Manual
+  partitioning» (203,205) → Next por Alt+N (el clic en Next no
+  avanzó) → editor manual. Alt+T abre «Create Partition Table» →
+  GPT ya seleccionado → Enter. Seleccionar la fila «Free Space»
+  (clic), Tab×2 + Espacio abre «Create a Partition». Cadena Tab
+  del diálogo (verificada paso a paso): Size → File System →
+  Encrypt → Mount Point → FS Label → Flags → Cancel → OK. La
+  lista Flags NO está en la cadena Tab: para marcar un flag hay
+  que clicar su fila (selecciona) y luego pulsar Espacio.
+  - **EFI:** Size 300 MiB (Ctrl+A + teclear 300 — OJO: un
+    Ctrl+A+Delete aplicado con el foco en Size borró el 300 y hubo
+    que reescribirlo; verificar siempre el foco con captura antes
+    de borrar); File System fat32 (tecla F cicla fat12 → fat16 →
+    fat32); Mount Point `/boot/efi` (hay que clicar el campo para
+    darle foco antes de teclear; el combo ES editable); flag `boot`
+    marcado (clic en la fila y=517 + Espacio); Encrypt sin marcar.
+  - **Raíz:** Size 40653 MiB (todo el resto, valor por defecto),
+    File System btrfs (por defecto de PureOS), Mount Point `/`
+    (Tab desde Encrypt), sin flags, Encrypt sin marcar.
+  - Summary verificado: GPT en /dev/vda; 300MiB fat32 flag boot,
+    mount /boot/efi; 40653MiB btrfs, «Install PureOS on new btrfs
+    system partition»; zona America/Mexico_City; English (US);
+    sin mención de cifrado/LUKS.
+- **Instalación:** Alt+I → diálogo «Continue with installation?»
+  → Enter en «Install now» → progreso (1% «Creating new btrfs
+  partition on /dev/vda») → **«All done. PureOS 11 has been
+  installed» en ~3 min** («Restart now» sin marcar).
+- **LECCIÓN CRÍTICA — el eject del CDROM NO es persistente:**
+  `virsh detach-disk pureos sda` FALLA («disk device type 'cdrom'
+  cannot be detached») y `virsh change-media pureos sda --eject`
+  solo expulsa la bandeja en la VM en marcha: al hacer
+  destroy + start, libvirt vuelve a insertar la ISO del XML y la
+  VM arranca el LIVE otra vez. La forma persistente es
+  `virsh change-media <vm> sda --eject --config` (verificado:
+  tras él, `domblklist` muestra sda con fuente `-` y la VM
+  arranca del disco). **Cómo distinguir live de instalado:**
+  GDM muestra «Live session user» (live) frente a «Reox»
+  (instalado); la sesión live también enseña el asistente inicial
+  y el icono del instalador, así que la pantalla del escritorio
+  NO distingue. En este lote, los dos primeros arranques «del
+  disco» tras la instalación fueron en realidad la sesión live.
+- **BLOQUEO aparente de login (falsa alarma):** todos los intentos
+  de login TTY como `reox`/`reoxlab1` y `root`/`reoxlab1` dieron
+  «Login incorrect» — porque se tecleaban contra la sesión LIVE
+  (el usuario `reox` no existe ahí; getty pide contraseña igual
+  para usuarios inexistentes). La contraseña original del
+  instalador (`reoxlab1`) nunca llegó a probarse contra el sistema
+  instalado.
+- **Rescate por chroot (desde el live, con el ISO reinsertado):**
+  `sudo mount /dev/vda2 /mnt/rootfs` → la raíz btrfs tiene
+  subvolúmenes `@`, `@home`, `@var` (la raíz real es `@`).
+  Inspección: `reox:x:1000:1000:Reox:/home/reox:/bin/bash` existe;
+  shadow con hash SHA512 válido (no bloqueada). `sudo chroot
+  /mnt/rootfs/@ passwd reox` → clave puesta a `reoxlab`
+  («password updated successfully»); verificado con
+  `crypt.crypt("reoxlab", h)==h` → True. **Defecto del
+  instalador: /home/reox NO existía** (`ls /mnt/rootfs/@/home`
+  vacío — Calamares creó el usuario sin home): creado a mano
+  con skel + `chown -R 1000:1000` sobre el subvolumen @home
+  (montado con bind en el chroot, igual que @var, para que apt
+  escriba el dpkg en el sitio correcto). **openssh-server en
+  chroot:** la resolv.conf instalada es un symlink colgante a
+  `../run/systemd/resolve/stub-resolv.conf`; sustituida
+  temporalmente por un fichero estático (`nameserver 8.8.8.8` —
+  10.0.2.3 NO resolvía `repo.pureos.net`; el live resuelve por
+  systemd-resolved a 127.0.0.53). `apt-get update` descargó
+  27.2 MB en 3min 20s (136 kB/s); `apt-get install -y
+  openssh-server` (1:9.2p1-2+deb12u10) generó las host keys y el
+  postinst YA habilitó ssh (symlinks sshd.service y
+  multi-user.target.wants/ssh.service). Symlink de resolv.conf
+  restaurado tras la instalación. Desmontaje en orden inverso
+  (dev/pts, dev, proc, sys, home, var, raíz) + `sync`.
+- **Verificación post-instalación (sistema instalado, GDM
+  «Reox»):** login TTY `reox`/`reoxlab` OK (`reox@pureos:~$`,
+  sin aviso de «No directory»); hostname `pureos`,
+  `PRETTY_NAME="PureOS 11 (Crimson)"`, `VERSION_ID="11"`,
+  kernel `6.1.0-49-amd64` (Debian 6.1.174-1), `/dev/vda2 40G
+  5.2G 14% /` (btrfs), `/boot/efi/EFI/` con `boot` y `PureOS`,
+  zona `America/Mexico_City (CST, -0600)`, NTP activo,
+  `systemctl is-active ssh` → active, IP 192.168.122.247,
+  SSH reox/reoxlab OK desde HAL.
+- **Medición: media geométrica 1084.28**, 15/15 pruebas, host en
+  reposo (52 °C al inicio tras esperar 60 s desde 62 °C, load máx
+  2.61, nota 'reposo', 13 muestras). La más baja del lote hasta
+  ahora (Debian 12 + GNOME + btrfs): nbody 2.5397 s (igual que
+  SpiralLinux 2.5406 — mismo stack), 7zip 1t 5598.5, openssl
+  6097.14, mem-bandwidth 29367, mem-latency 42.8 ns, rand-read-4k
+  177724 (mejor que SpiralLinux ~130k pese a ser btrfs en ambas),
+  sqlite 0.214 s (rep1 1.068, outlier de primera corrida),
+  arranque userspace 8.461 s. Observación: disk-seq-write rep3 =
+  1000.0 exacto (posible suelo/timeout del suite); la mediana
+  (5657.46) no se ve afectada.
+- **INCIDENCIA (corrida 1, abortada):** `install-deps.sh` no
+  reconocía PureOS: su os-release trae `ID=pureos` SIN `ID_LIKE`,
+  así que el `case` caía en «gestor desconocido» y no instalaba
+  ninguna dependencia (la suite habría quedado casi toda
+  missing). Se abortó la corrida, se añadió `pureos` a la rama
+  apt del `case` (con comentario en español) y se verificó la
+  instalación directa en el guest (8/8 herramientas) antes de
+  re-medir desde cero. La corrida 2 es la válida.
 
 ## 3. Procedimiento Ubiquity (bodhi, linuxlite, trisquel)
 

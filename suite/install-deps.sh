@@ -41,7 +41,8 @@ install_pacman() {
 }
 
 case "$ID" in
-    debian|ubuntu) install_apt ;;
+    # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
+    debian|ubuntu|pureos) install_apt ;;
     fedora) install_dnf ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
