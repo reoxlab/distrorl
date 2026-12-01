@@ -63,8 +63,32 @@ try:
 except OSError:
     pass
 
+# Deteccion del escritorio: la sesion SSH no trae XDG_CURRENT_DESKTOP,
+# asi que se busca el proceso del escritorio en ejecucion. Es mas fiable
+# que listar los archivos .desktop de las sesiones (ese metodo devuelve
+# la primera por orden alfabetico, que puede ser una sesion instalada
+# pero no usada: cinnamon-wayland en Ubuntu Unity, lightdm-xsession en
+# Ubuntu MATE). El orden importa: los procesos mas especificos van
+# primero (p. ej. mate-session antes que el generico lightdm).
+_PROCESOS_ESCRITORIO = (
+    ("mate-session", "mate"),
+    ("ukui-session", "ukui"),
+    ("cinnamon-session", "cinnamon"),
+    ("gnome-shell", "gnome"),
+    ("plasmashell", "plasma"),
+    ("budgie-wm", "budgie-desktop"),
+    ("xfce4-session", "xfce"),
+    ("lxqt-session", "lxqt"),
+    ("unity-panel-service", "unity"),
+    ("compiz", "unity"),
+)
 desktop = (os.environ.get("XDG_CURRENT_DESKTOP", "")
            or os.environ.get("DESKTOP_SESSION", ""))
+if not desktop:
+    for _proc, _nombre in _PROCESOS_ESCRITORIO:
+        if sh(f"pgrep -x {_proc} >/dev/null 2>&1 && echo si"):
+            desktop = _nombre
+            break
 if not desktop:
     sessions = sh("ls /usr/share/wayland-sessions/ /usr/share/xsessions/ "
                   "2>/dev/null | grep -E 'desktop$' | head -1")

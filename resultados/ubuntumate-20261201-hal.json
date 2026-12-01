@@ -42,7 +42,7 @@
     "p7zip": "26.02",
     "fio": "3.41",
     "sysbench": "1.0.20",
-    "desktop": "lightdm-xsession",
+    "desktop": "mate",
     "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
     "disk_root": "/dev/vda2        39G   12G   25G  33% /"
   },
