@@ -227,8 +227,8 @@ Arreglo del seed (aplicado): install NO interactivo en
 late-commands (`sh -c 'DEBIAN_FRONTEND=noninteractive apt-get
 install -y -o Dpkg::Options::=--force-confdef
 -o Dpkg::Options::=--force-confold openssh-server'`); sin prompt no
-hay pty que abrir. Primera validacion del seed con este arreglo:
-ubuntukylin.
+hay pty que abrir. Primera PRUEBA del seed con este arreglo:
+ubuntukylin (no una validacion: la prueba fallo, ver seccion 8).
 
 Rescate del target de cinnamon (aplicado y verificado): en chroot
 hay que montar /dev/pts (`mount --bind /dev/pts /mnt/dev/pts`) para
