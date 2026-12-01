@@ -102,6 +102,14 @@ LOTES_2 = {
 }
 # Lote 2 (familia Debian): mismo motivo que los sabores de Ubuntu.
 CDROM_SATA |= set(LOTES_2)
+
+# Lote 3 de la campana (2026-12-01): 10 derivadas Debian/Ubuntu.
+# VM -> ISO en HAL (en DIR_ISOS). Misma plantilla y mismo disco de
+# trabajo compartido que el Lote 2; se van anadiendo segun se miden.
+LOTES_3 = {
+    "emmabuntus": "emmabuntus-de6-full-amd64-13.7-1.03.iso",
+}
+CDROM_SATA |= set(LOTES_3)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
 # cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
 # discos de las 6 base.
@@ -218,14 +226,15 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    if vm in LOTES_2:
+    _lotes = LOTES_2 | LOTES_3
+    if vm in _lotes:
         # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
-        _iso = LOTES_2[vm]
+        _iso = _lotes[vm]
         iso = Path(_iso) if _iso.startswith("/") else DIR_ISOS / _iso
     elif vm in SABORES_UBUNTU:
         iso = DIR_ISOS / SABORES_UBUNTU[vm]
     else:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU y LOTES_2): {vm}")
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2 y LOTES_3): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -305,7 +314,7 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU or vm in LOTES_2:
+        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
