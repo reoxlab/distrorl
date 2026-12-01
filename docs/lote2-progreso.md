@@ -26,7 +26,12 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
   comparable 1:1 (en las 12 comunes es 15.ª de 25). Instalación Gazelle/minstall.
 - **bunsenlabs 13 (Carbon)** (WP 1319): MEDIDA 2026-12-01 ~10:40, geomean 1557.97 (15/15).
   Instalación debian-installer gráfico (GTK) desde «Start installer» del GRUB live.
-- Faltan: devuan (832), mxlinux (684).
+- **devuan 6 (excalibur)** (WP 832): MEDIDA 2026-12-01 ~11:37, geomean 3608.13 (**12/15**).
+  Sin systemd (sysvinit): las 3 pruebas de arranque quedan missing; geomean 12/15 no
+  comparable 1:1 (en las 12 comunes es 15.ª de 27). Instalación Refracta (live Xfce);
+  GRUB EFI sin entrada NVRAM ni fallback: BOOTX64.EFI añadido por qemu-nbd;
+  openssh-server instalado por chroot; hostname quedó «reox» (campo no editable en Refracta).
+- Faltan: mxlinux (684).
 
 ## Pendiente cierre del lote
 
