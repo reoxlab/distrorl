@@ -4,11 +4,12 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (1/10)
+## Hechas y commiteadas (2/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
+| peppermint | 1473.09 | 0777945 | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
 
 ## En curso
 
@@ -31,7 +32,27 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   Teclado del live en español (type-es.py); clics QMP funcionan en radios y diálogos modales,
   no en los botones Siguiente/Instalar de la ventana principal (navegación por Tab+Espacio/Enter).
 
-## Pendientes (9/10)
+- **peppermint** (20261201): MEDIDA 2026-12-01 ~14:05, geomean 1473.09 (15/15).
+  Instalación Calamares (~3 min): idioma es, zona America/Mexico_City, teclado Spanish,
+  Borrar disco /dev/vda (GPT: EFI 300 MiB FAT32 + ext4 39,71 GiB, sin swap), usuario Reox/reox,
+  hostname peppermint, contraseña reoxlab; openssh-server instalado a mano y activado, ssh OK.
+  Medianas: 7zip-1t 7167,5 MIPS, 7zip-mt 29880,5 MIPS, build 0,061 s, openssl 11378,66 MB/s,
+  nbody 2,2368 s, mem-bw 29304,37 MiB/s, mem-lat 41,62 ns, seq-read 9061,95 MiB/s,
+  seq-write 1002,94 MiB/s (reps 1002/4196/520: varianza extrema, caveat Lote 2),
+  rand-read 309862 IOPS, rand-write 58737 IOPS, sqlite 0,085 s, boot kernel 1,876 s,
+  userspace 1,977 s, graphical 1,977 s. Host: Package 49-50 °C, carga antes 1,05/0,85/0,55,
+  máx durante 2,39, reposo. Kernel 6.12.107+deb13-amd64, xfce-wayland.
+  Incidencias: (1) el botón Instalar de Calamares NO responde a clics QMP ni xdotool
+  (el puntero cae ~29 px por encima del botón; causa exacta sin establecer): se lanzó
+  con teclado Mayús+Tab x2 + Espacio (lección emmabuntus confirmada);
+  (2) install-deps.sh no reconocía ID=peppermint (sin ID_LIKE): la 1.ª corrida no instaló
+  dependencias; se añadió peppermint al caso apt y se re-corrió el driver;
+  (3) tras instalar, la VM rearrancó el live (boot cdrom primero): CDROM desprendido
+  con --config + destroy + start, y el sistema instalado arrancó bien;
+  (4) al elegir español en Calamares el teclado del live pasa a español: setxkbmap us
+  antes de teclear en terminal; (5) la app Bienvenida roba el foco: matada por PID.
 
-- peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
-- hal-define.py: LOTES_3 solo tiene emmabuntus; añadir las 9 restantes al medirlas.
+## Pendientes (8/10)
+
+- primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
+- hal-define.py: LOTES_3 tiene emmabuntus y peppermint; añadir las 8 restantes al medirlas.

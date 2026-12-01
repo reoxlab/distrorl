@@ -108,6 +108,7 @@ CDROM_SATA |= set(LOTES_2)
 # trabajo compartido que el Lote 2; se van anadiendo segun se miden.
 LOTES_3 = {
     "emmabuntus": "emmabuntus-de6-full-amd64-13.7-1.03.iso",
+    "peppermint": "peppermint_debian-amd64.iso",
 }
 CDROM_SATA |= set(LOTES_3)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
