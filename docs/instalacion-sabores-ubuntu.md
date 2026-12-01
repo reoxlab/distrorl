@@ -257,3 +257,36 @@ benchmark); no habia carga ajena (curriculo terminado, sin
 entrenamiento). Medianas consistentes con los demas sabores
 (7zip-mt 28804, nbody 2.84, disk write 3764). Se da por valida y
 se deja la nota como caveat para la revision independiente.
+
+## 8. Rescate de ubuntukylin 26.10 (2026-12-01, madrugada)
+
+El seed 2610 con install NO interactivo TAMBIEN fallo en
+late-commands (salida 100, `AutoInstallUserSuppliedCmdError` en el
+`sh -c 'DEBIAN_FRONTEND=noninteractive apt-get install ...'`). El
+prompt debconf NO es la (unica) causa: en chroot el mismo install
+no interactivo corre limpio (UPDATE-EXIT:0, INSTALL-EXIT:0) con
+/dev/pts montado + resolv.conf estatico + cdrom.sources quitado.
+Causa probable restante: `curtin in-target` no monta /dev/pts y apt
+falla con `E: Can not write log (Is /dev/pts mounted?) -
+posix_openpt` (visto en el chroot de cinnamon, donde el apt se quedo
+parado en estado T). Hipotesis para probar en otro lote: montar
+/dev/pts en el target desde late-commands antes del install
+(`curtin in-target -- mount --bind /dev/pts /dev/pts`). Mientras
+tanto, el camino fiable para los sabores Subiquity es el rescate
+manual en chroot (con /dev/pts + DNS estatico + no interactivo) y,
+si no persiste, instalar openssh-server en el sistema arrancado.
+
+No persistencia del rescate chroot: 3/3 en 26.04.1/26.10 tras
+edubuntu (budgie, cinnamon, kylin: `dpkg -l` «un», sin sshd, host
+keys si persisten); solo edubuntu persistio. Regla confirmada:
+verificar SSH tras el arranque y, si falta, instalar en el sistema
+arrancado (probado 5/5: kubuntu, lubuntu, budgie, cinnamon, kylin).
+Kylin quedo verificada (hostname ubuntu-26.04, PRETTY_NAME «Ubuntu
+26.10», vda2 39G 14G, BootCurrent 0002, ssh active, kernel
+7.3.0-9-generic) y medida: 1392.05 (15/15, host en reposo).
+OJO: os-release de kylin SI distingue el sabor (name «Ubuntu
+Kylin», pretty «Ubuntu 26.10»); la tabla desambigua con vm_name
+(«Ubuntu 26.10 (edubuntu)» vs «(ubuntukylin)»). Arranque userspace
+9.51 s (1 observacion; budgie 11.98, cinnamon 10.45 — los sabores
+con escritorio pesado arrancan mas lento que edubuntu 3.55 y
+kubuntu 3.17; queda como caveat de la revision).
