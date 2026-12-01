@@ -559,6 +559,69 @@ Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
   (Package 48-51 °C, loadavg max. 2.66 = la propia VM; 13 muestras).
   Recalculada desde el JSON: 1256.53 identica.
 
+### 3.2 Bodhi 7.0 — instalada y verificada 2026-12-01 (Ubiquity AUTOMÁTICO por preseed)
+
+- Desviación mayor: Bodhi 7.0 arranca directo al asistente de primer uso
+  de Moksha/Enlightenment («Language», lista con banderas, botón «Next»),
+  sin escritorio. El asistente IGNORA todos los clics de ratón (QMP
+  absoluto y relativo, XTest/xdotool, con windowactivate/windowfocus, VT7
+  activa o no); solo el teclado mueve el resaltado (flechas Up/Down) pero
+  Enter/Space/Tab/Alt+N no avanzan. El asistente es el popup E_Popup
+  4194337 (1280x800, a pantalla completa); `enlightenment_remote
+  -window-close/-window-kill 4194337` no lo cierra (es modal propio de E).
+  El cursor QMP no mueve el puntero X (getmouselocation x:0 y:0); xdotool
+  sí lo mueve (XTest) pero los clics no activan nada. NO insistir con el
+  ratón en Moksha: ir directo al instalador automático.
+- Solución que funcionó: `ubiquity --automatic` con preseed debconf.
+  Preseed en `/home/rixuko/bodhi-preseed.cfg` (29 líneas: locale
+  en_US.UTF-8, teclado us, zona America/Mexico_City, partman-auto disk
+  /dev/vda method regular recipe atomic, confirmaciones partman, usuario
+  Reox/reox clave reoxlab1, allow-password-weak, grub /dev/vda,
+  download_updates false, use_nonfree false). Servido por HTTP desde HAL
+  (`python3 -m http.server 8000` en /home/rixuko; la VM lo alcanza en
+  192.168.122.1:8000) y descargado en el live con `curl -o
+  /tmp/preseed.cfg`; cargado con `debconf-set-selections
+  /tmp/preseed.cfg` (verificado en /var/cache/debconf/config.dat).
+  Lanzado en segundo plano: `DISPLAY=:0
+  XAUTHORITY=/home/bodhi/.Xauthority sudo -E ubiquity --automatic
+  gtk_ui` (el asistente sigue encima, no importa: no hace falta ver ni
+  tocar la ventana). Progreso por /var/log/installer/debug + /target
+  (6.5G copiados). Duración ~35 min (lento por la red del live). Al
+  terminar aparece el diálogo «Installation Complete» (ventana 6291466,
+  752x521) — no se puede clicar por el asistente encima; terminar desde
+  fuera: `virsh change-media bodhi sda --eject --config` + `virsh
+  shutdown` (apagado limpio) + `virsh start`. GRUB verificado antes:
+  /target/boot/efi/EFI/ubuntu/ con BOOTX64.CSV, grub.cfg, grubx64.efi,
+  mmx64.efi, shimx64.efi; /target/etc/passwd con reox (uid 1000); logs
+  copiados a /target/var/log/installer/.
+- Particionado resultante (receta atomic): ESP 512M vfat (vda1), / 39.5G
+  ext4 (vda2). Sin swap ni /home separados.
+- Post-instalación (desviación): el espejo elegido por el instalador,
+  mx.archive.ubuntu.com, es INALCANZABLE desde la VM (IPv6 «Network is
+  unreachable», IPv4 «connection timed out» 185.125.190.82); los PPAs de
+  Bodhi (kelebek333/nvidia-legacy, mozillateam/ppa) también fallan.
+  `apt-get install openssh-server` daba «no installation candidate».
+  Arreglo: `sed -i 's/mx.archive.ubuntu.com/archive.ubuntu.com/g'
+  /etc/apt/sources.list` + mover los .list de launchpad a /tmp (quedando
+  solo bodhi-repositories.list) + `apt-get update` (4.68 MB, 978 kB/s) +
+  install. La zona quedó bien desde el preseed (America/Mexico_City, sin
+  corrección).
+- Verificación: hostname `bodhi`, Ubuntu 22.04 LTS (os-release/lsb dicen
+  Ubuntu — Bodhi 7.0 es base Ubuntu 22.04; el kernel 5.15.0-78-generic y
+  el MOTD dicen Bodhi 7.0), gcc 11.4.0, glibc 2.35, python 3.10.12,
+  OpenSSL 3.0.2, DE Moksha (enlightenment.desktop; sesión gráfica no
+  iniciada al verificar), zona America/Mexico_City, ESP con grub+shim,
+  NET-OK, ssh active, IP 192.168.122.147. efibootmgr no instalado en el
+  live ni en el sistema (no se pudo leer BootCurrent; el arranque UEFI
+  desde disco quedó probado al reiniciar).
+- Medición: **media geométrica 1534.92**, 15/15 pruebas, host en reposo
+  (Package 46 °C, loadavg 0.06-0.08 antes; 13 muestras, nota `reposo`).
+  Recalculada desde el JSON: 1534.92 idéntica. 6.ª de 24 corridas.
+  Nota: el JSON se renombró a `bodhi-20261201-hal.json` (la suite lo
+  escribió como `ubuntu-20261201.json` porque el os-release del
+  invitado dice Ubuntu 22.04); la tabla lo muestra como «Ubuntu
+  22.04 LTS» — es la corrida de Bodhi (única 22.04 del lote).
+
 ## 4. Procedimiento Gazelle (mxlinux, antix)
 
 (Pendiente de documentar al instalar mxlinux: instalador propio con

@@ -18,7 +18,10 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
 ## En curso
 
 - **trisquel 12.0** (WP 1467): MEDIDA 2026-12-01 07:43, geomean 1256.53 (15/15).
-- Faltan: antix (WP 1037), bodhi (1321), bunsenlabs (1319), devuan (832), mxlinux (684).
+- **bodhi 7.0** (WP 1321): MEDIDA 2026-12-01 ~09:25, geomean 1534.92 (15/15).
+  Instalación por `ubiquity --automatic` + preseed (el asistente Moksha ignora el ratón);
+  espejo mx.archive.ubuntu.com inalcanzable → archive.ubuntu.com; os-release dice Ubuntu 22.04.
+- Faltan: antix (WP 1037), bunsenlabs (1319), devuan (832), mxlinux (684).
 
 ## Pendiente cierre del lote
 
