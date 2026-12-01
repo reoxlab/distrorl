@@ -31,7 +31,12 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
   comparable 1:1 (en las 12 comunes es 15.ª de 27). Instalación Refracta (live Xfce);
   GRUB EFI sin entrada NVRAM ni fallback: BOOTX64.EFI añadido por qemu-nbd;
   openssh-server instalado por chroot; hostname quedó «reox» (campo no editable en Refracta).
-- Faltan: mxlinux (684).
+- **mxlinux 25.3 (Xfce)** (WP 684): MEDIDA 2026-12-01 ~12:05, geomean 3407.65 (**12/15**).
+  Sin systemd (sysvinit, PID 1 = init): las 3 pruebas de arranque quedan missing; geomean 12/15 no
+  comparable 1:1. Instalación MX Installer (Gazelle) gráfico por teclado/ratón QMP; os-release
+  instalado = Debian puro (ID=debian, igual que antiX); openssh-server + regla UFW 22 añadidos
+  a mano (el live no trae SSH y UFW viene activo); hostname mxlinux, zona America/Mexico_City.
+- Lote 2 COMPLETO 12/12.
 
 ## Pendiente cierre del lote
 
