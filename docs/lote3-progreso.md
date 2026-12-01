@@ -4,12 +4,13 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (2/10)
+## Hechas y commiteadas (3/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
 | peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
+| primtux 9 | 1467.76 | 4cd02cc | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
 
 ## En curso
 
@@ -52,7 +53,54 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   (4) al elegir español en Calamares el teclado del live pasa a español: setxkbmap us
   antes de teclear en terminal; (5) la app Bienvenida roba el foco: matada por PID.
 
-## Pendientes (8/10)
 
-- primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
-- hal-define.py: LOTES_3 tiene emmabuntus y peppermint; añadir las 8 restantes al medirlas.
+- **primtux 9** (20261201): MEDIDA 2026-12-01 ~16:40, geomean 1467.76 (15/15).
+  Instalación Ubiquity (~25 min con incidencias): idioma es, zona America/Mexico_City,
+  teclado Spanish, Borrar disco /dev/vda (GPT: EFI 537 MiB FAT32 + ext4 42,4 GiB,
+  swapfile 2 GiB), sin página de usuario (usuarios preinstalados Jerry/Koda/Léon/Poe,
+  contraseña tuxprof); usuario reox creado en chroot (admin, contraseña reoxlab);
+  openssh-server instalado en chroot y activado, ssh OK. Hostname primtux.
+  Base Linux Mint 22.3 (zena, Ubuntu noble). Kernel 6.17.0-14-generic, gcc 13.3.0,
+  glibc 2.39, python 3.12.3, OpenSSL 3.0.13, DE xfce.
+  Medianas: 7zip-1t 5192 MIPS, 7zip-mt 22565 MIPS, build 0,062 s, openssl 12658,4 MB/s,
+  nbody 2,1978 s, mem-bw 29219,09 MiB/s, mem-lat 51,48 ns, seq-read 8325,2 MiB/s,
+  seq-write 3657,14 MiB/s, rand-read 289023 IOPS, rand-write 47097 IOPS, sqlite 0,134 s,
+  boot kernel 2,577 s, userspace 1,539 s, graphical 1,524 s. Host: Package 47-49 °C,
+  carga antes 0,40/0,18/0,15, máx durante 4,93 (nota «carga moderada»: el pico fue al
+  final de la corrida, tras las pruebas de CPU, que corrieron con carga 0,4-2,6).
+  7zip y mem-lat quedan en el grupo bajo de la campaña (~5200 MIPS, ~51 ns, como
+  Debian 12, Fedora, PureOS, Trisquel): variación real entre distros, no artefacto.
+  Incidencias: (1) os-release miente: ID=linuxmint (NAME PrimTux, VERSION 9): el JSON
+  salió como linuxmint-20261201.json; renombrado a primtux-20261201-hal.json y
+  distro.id corregido a primtux (install-deps.sh no necesitó cambios: ID_LIKE debian
+  cae al caso apt); (2) ubi-partman falló con exit 10 al volver atrás desde la página
+  de zona horaria y re-entrar al disco (segundo pase de partman): «Continue anyway»,
+  el primer pase ya había escrito las particiones; (3) grub-install falló al final
+  («no se puede encontrar el directorio EFI»): la ESP no estaba montada en
+  /target/boot/efi por el crash de partman. Reparado a mano: montaje de la ESP +
+  binds + grub-install --force --target x86_64-efi + update-grub en chroot desde
+  una segunda sesión live (la primera sesión quedó con /dev/pts roto: sudo
+  «impossible d'allouer le pty»; en sesión nueva sudo funcionó);
+  (4) chpasswd y passwd rechazan reoxlab (< 8 caracteres, PAM): contraseña puesta
+  con usermod -p y hash SHA-512 generado en el invitado (openssl passwd -6);
+  (5) /usr del sistema instalado pertenece a poe:poe con modo 2775 (herencia del
+  squashfs): cosmético, no afecta la medición; (6) el greeter instalado no responde
+  a clics QMP ni a teclado (ni flechas/Tab): el acceso fue por TTY3 (Ctrl+Alt+F3;
+  la GUI vive en tty7). El teclado de la consola es AZERTY con símbolos remapeados
+  (QEMU): '-' = tecla /, '/' = Mayús+7, '$' = Mayús+4, '(' = Mayús+8,
+  ')' = Mayús+9, letras/dígitos US; (7) el primer arranque desde disco quedó en
+  pantalla negra ~4 min (el greeter tardó en aparecer); tras reset+start arrancó
+  bien. El apagado ACPI abre el diálogo de sesión (hay que elegir
+  Éteindre/Redémarrer); virsh shutdown solo no apaga; (8) el CDROM seguía en la
+  config viva tras eject --config (solo afecta al próximo start): hace falta eject
+  sin --config o destroy+start. El orden NVRAM prioriza el disco tras grub-install:
+  con el ISO insertado ya no arranca el live solo.
+  Teclado del live AZERTY por defecto: setxkbmap us antes de teclear; los clics QMP
+  no funcionan en los botones inferiores de Ubiquity (Tab+Espacio/Enter), sí en
+  listas, radios y diálogos modales. Zona horaria: clic en el mapa para abrir el
+  desplegable y elegir Mexico City.
+
+## Pendientes (7/10)
+
+- voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
+- hal-define.py: LOTES_3 tiene emmabuntus, peppermint y primtux; añadir las 7 restantes al medirlas.
