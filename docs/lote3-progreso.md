@@ -10,7 +10,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 |---|---|---|---|
 | emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
 | peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
-| primtux 9 | 1467.76 | 4cd02cc | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
+| primtux 9 | 1467.76 | 97b464d | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
 
 ## En curso
 
