@@ -77,6 +77,31 @@ SABORES_UBUNTU = {
 }
 # Plantilla de referencia para los sabores (definicion de ubuntu-26.04 en Magi).
 PLANTILLA_SABOR = "ubuntu-26.04"
+
+# Lote 2 de la campana (2026-12-01): 12 distros de la familia Debian.
+# VM -> ISO en HAL (en DIR_ISOS, salvo spirallinux, cuya ISO ya estaba en
+# /var/lib/libvirt/images/ y se verifica por sha256 contra Skynet).
+# Todas se instalan desde el live con su propio instalador (Calamares,
+# Ubiquity, MX, antiX, Q4OS, refracta, debian-installer) y llevan el CDROM
+# en SATA, como los sabores de Ubuntu del lote 1. Se usa la misma plantilla
+# (ubuntu-26.04, pc-i440fx-resolute) para que el hardware virtual sea
+# identico al del lote 1; el disco es el DISCO_TRABAJO compartido.
+LOTES_2 = {
+    "antix": "antiX-26.1_x64-full.iso",
+    "bodhi": "bodhi-7.0.0-64.iso",
+    "bunsenlabs": "carbon-1-260211-amd64.hybrid.iso",
+    "devuan": "devuan_excalibur_6.1.1_amd64_desktop-live.iso",
+    "linuxlite": "linux-lite-8.2-64bit.iso",
+    "lmde": "lmde-7-cinnamon-64bit.iso",
+    "mxlinux": "MX-25.3_Xfce_x64.iso",
+    "pureos": "pureos-11-gnome-live-20260612_amd64.iso",
+    "q4os": "q4os-6.11-x64.r1.iso",
+    "sparky": "sparkylinux-8.4-x86_64-xfce.iso",
+    "spirallinux": "/var/lib/libvirt/images/SpiralLinux_XFCE_12.231120_x86-64.iso",
+    "trisquel": "trisquel_12.0_amd64.iso",
+}
+# Lote 2 (familia Debian): mismo motivo que los sabores de Ubuntu.
+CDROM_SATA |= set(LOTES_2)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
 # cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
 # discos de las 6 base.
@@ -193,9 +218,14 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    if vm not in SABORES_UBUNTU:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU): {vm}")
-    iso = DIR_ISOS / SABORES_UBUNTU[vm]
+    if vm in LOTES_2:
+        # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
+        _iso = LOTES_2[vm]
+        iso = Path(_iso) if _iso.startswith("/") else DIR_ISOS / _iso
+    elif vm in SABORES_UBUNTU:
+        iso = DIR_ISOS / SABORES_UBUNTU[vm]
+    else:
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU y LOTES_2): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -246,7 +276,17 @@ def definir_vm(vm, xml_path):
 
     Parametros: vm (str): nombre de la VM; xml_path (Path): XML a definir.
     Devuelve: None; aborta si `virsh define` falla.
+    Si el dominio ya existe, se indefinie antes con --nvram (en UEFI el
+    undefine sin --nvram falla con "cannot undefine domain with nvram").
+    OJO: el undefine --nvram borra las entradas EFI del dominio; solo se
+    usa aqui antes de una instalacion nueva, con el disco de trabajo ya
+    recreado vacio, nunca sobre un dominio con un sistema ya instalado.
     """
+    existe = subprocess.run(["virsh", "dominfo", vm],
+                            capture_output=True).returncode == 0
+    if existe:
+        print(f"{vm}: el dominio ya existe; se indefinie con --nvram antes de redefinir")
+        subprocess.run(["virsh", "undefine", vm, "--nvram"], check=True)
     subprocess.run(["virsh", "define", str(xml_path)], check=True)
     print(f"{vm}: definida en HAL")
 
@@ -265,12 +305,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU:
+        if vm in SABORES_UBUNTU or vm in LOTES_2:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
         else:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL y SABORES_UBUNTU): {vm}")
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU y LOTES_2): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)
