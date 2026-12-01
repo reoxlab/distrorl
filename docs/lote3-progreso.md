@@ -8,7 +8,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
-| emmabuntus DE 6 | 1616.24 | 910dac3 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
+| emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
 
 ## En curso
 
