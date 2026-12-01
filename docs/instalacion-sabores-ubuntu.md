@@ -129,8 +129,11 @@ En 26.10, curtin cambia las fuentes apt del target a solo-CDROM durante
 la instalación y restaura `ubuntu.sources` solo al final; `openssh-server`
 no está en el pool del CDROM de Edubuntu 26.10 y Subiquity aborta con
 «Something went wrong» (`system-install --download-only openssh-server`,
-salida 100). En 26.04 el paquete sí está en el pool (o el orden difiere)
-y no falla.
+salida 100). CORRECCION 2026-11-30: tampoco está en el pool de Ubuntu
+Budgie 26.04.1 (misma salida 100 en el mismo paso); el Ubuntu 26.04
+base sí lo trae, pero no se puede asumir que los sabores 26.04.1 lo
+tengan. El seed estándar falla en cualquier sabor cuyo pool no incluya
+openssh-server.
 
 Rescate aplicado en edubuntu (probado): restaurar las fuentes en el
 target (`ubuntu.sources.curtin.orig` → `ubuntu.sources`, quitar
@@ -143,10 +146,17 @@ resolv.conf → stub, `poweroff`.
 Prevención para ubuntukylin y ubuntumate (26.10): seed nuevo
 `driver/install/ubuntu-autoinstall-2610/` (copia del de 26.04 sin el
 `ssh: install-server` ni `packages: [openssh-server]`, con
-`late-commands` que hacen `apt-get update` + `apt-get install -y
-openssh-server` + `systemctl enable ssh` dentro del target, cuando las
-fuentes ya están restauradas). Si falla igual, aplicar el rescate de
-edubuntu.
+`late-commands` que instalan openssh-server dentro del target).
+CORRECCION 2026-11-30 (budgie): la primera versión del seed 2610
+también falló — los late-commands corren ANTES de que curtin restaure
+las fuentes, así que el target sigue con solo el CDROM y el
+`apt-get install -y openssh-server` de late-commands aborta igual
+(salida 100, `AutoInstallUserSuppliedCmdError`, sin
+subiquity-traceback.txt). El seed se parcheó para restaurar primero
+las fuentes dentro de late-commands (`cp
+ubuntu.sources.curtin.orig → ubuntu.sources` + `rm cdrom.sources`,
+luego update + install + enable ssh). Primera validación del seed
+parcheado: ubuntukylin.
 
 ## 4. Arreglo de run-distro.sh: doble lease DHCP (2026-11-30)
 
@@ -156,3 +166,45 @@ primera (`head -1`, la vieja) y abortaba «sin SSH» aunque el guest vivía
 en la otra. Corregido con `detectar_ip_ssh()`: prueba las candidatas de
 la más reciente a la más antigua (`tac`) y se queda con la primera que
 responde por SSH; reintenta hasta 36 veces.
+
+## 5. Rescate de ubuntubudgie 26.04.1 (2026-11-30, noche)
+
+Dos intentos de autoinstall fallaron con la misma salida 100 de
+openssh-server (seed estándar y seed 2610 sin parchear). El target
+quedó casi completo (usuario reox, kernel 7.0.0-30-generic, EFI
+BOOT+ubuntu en vda1) y se rescató como edubuntu, con dos diferencias:
+
+1. DNS en el chroot: `cp /etc/resolv.conf /mnt/etc/resolv.conf` es
+   un no-op («same file») porque el target enlaza resolv.conf al
+   stub de systemd-resolved y /run está bind-montado; el apt del
+   chroot fallaba con «Temporary failure resolving». Solución:
+   borrar el enlace y escribir un archivo estático (`nameserver
+   192.168.122.1`) en `/mnt/etc/resolv.conf`, y restaurar el enlace
+   al final. Además hay que borrar `/mnt/etc/apt/sources.list.d/
+   cdrom.sources` (su `URIs: file:///cdrom` deja un error de
+   Release en cada apt).
+2. El apt del chroot NO persistió: imprimió RESCUE-OK y los enlaces
+   de ssh.service, pero tras arrancar el sistema `dpkg -l` decía
+   «un» (paquete no instalado), sin binario sshd ni unidad
+   ssh.service (las host keys sí existían). Posible causa: el
+   prompt debconf de sshd_config («keep the local version») durante
+   el install del chroot + el apagado sucio (umount «target is
+   busy», poweroff colgado, `virsh destroy`). En edubuntu el mismo
+   rescate sí persistió. LECCIÓN: si el chroot no deja el paquete,
+   instalar openssh-server DIRECTO en el sistema arrancado (como
+   kubuntu/lubuntu: `apt-get update && apt-get install -y
+   openssh-server && systemctl enable --now ssh`) — en budgie
+   funcionó a la primera (1:10.2p1-2ubuntu3.8) y el sistema quedó
+   verificado (hostname ubuntu-26.04, PRETTY_NAME «Ubuntu 26.04.1
+   LTS», vda2 39G 12G usados, BootCurrent 0002, ssh active,
+   America/Mexico_City). Pendiente medir cuando el host esté en
+   reposo (el currículo escalonado estaba en etapa C).
+
+## 6. Lección de lubuntu: no recrear el disco antes de medir
+
+Lubuntu quedó instalada y verificada (SSH, EFI, disco) a las 21:40,
+pero el host estaba a 80 °C con el entrenamiento y la medición se
+pospuso; el disco de trabajo se recreó para budgie ANTES de medir
+lubuntu, así que lubuntu se perdió y hay que reinstalarla (Calamares,
+procedimiento de la sección 2). Regla: instalar → verificar → medir
+es atómico por sabor; el disco solo se recrea DESPUÉS de la medición.

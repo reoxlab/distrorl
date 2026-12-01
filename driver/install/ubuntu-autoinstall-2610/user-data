@@ -1,8 +1,13 @@
 #cloud-config
 # DistroRL — autoinstall Ubuntu 26.10 (Subiquity, user-data para nocloud-net)
-# Derivado del seed 26.04: sin ssh/packages (el postinstall falla en 26.10:
-# curtin instala openssh-server antes de restaurar ubuntu.sources y el
-# pool del CDROM no lo trae); openssh-server se instala con late-commands.
+# Derivado del seed 26.04: sin ssh/packages (el postinstall falla en 26.10
+# y en 26.04.1: curtin instala openssh-server antes de restaurar
+# ubuntu.sources y el pool del CDROM no lo trae); openssh-server se
+# instala con late-commands. OJO: curtin tampoco restaura las fuentes
+# antes de late-commands, asi que los late-commands restauran primero
+# ubuntu.sources desde ubuntu.sources.curtin.orig y borran cdrom.sources
+# (verificado en el rescate de ubuntubudgie 2026-11-30: sin esa copia el
+# apt-get install de late-commands falla con exit 100).
 # Servir por HTTP desde Magi y arrancar el kernel de casper con:
 #   autoinstall ds=nocloud-net;s=http://192.168.122.1:8000/ubuntu-autoinstall/ ip=dhcp ---
 # El password de reox es el hash SHA-512 de "reoxlab" (credencial demo);
@@ -28,6 +33,8 @@ autoinstall:
   timezone: America/Mexico_City
   updates: security
   late-commands:
+    - curtin in-target -- cp /etc/apt/sources.list.d/ubuntu.sources.curtin.orig /etc/apt/sources.list.d/ubuntu.sources
+    - curtin in-target -- rm -f /etc/apt/sources.list.d/cdrom.sources
     - curtin in-target -- apt-get update
     - curtin in-target -- apt-get install -y openssh-server
     - curtin in-target -- systemctl enable ssh
