@@ -9,7 +9,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
-| peppermint | 1473.09 | 0777945 | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
+| peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
 
 ## En curso
 
