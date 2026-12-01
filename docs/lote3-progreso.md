@@ -4,13 +4,14 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (3/10)
+## Hechas y commiteadas (4/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
 | peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
 | primtux 9 | 1467.76 | 97b464d | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
+| voyager 26.04.1 | 1311.69 | f48214f | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
 
 ## En curso
 
@@ -100,7 +101,47 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   listas, radios y diálogos modales. Zona horaria: clic en el mapa para abrir el
   desplegable y elegir Mexico City.
 
-## Pendientes (7/10)
 
-- voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
-- hal-define.py: LOTES_3 tiene emmabuntus, peppermint y primtux; añadir las 7 restantes al medirlas.
+- **voyager 26.04.1** (20261201): MEDIDA 2026-12-01 ~17:19, geomean 1311.69 (15/15).
+  Instalación Subiquity (~6 min de copia): idioma es, zona America/Mexico_City, teclado Spanish,
+  Borrar disco /dev/vda (GPT: EFI vda1 FAT32 + ext4 vda2 39G «Voyager 26.04.1 LTS», sin swap),
+  usuario Reox/reox, hostname voyager, contraseña reoxlab; openssh-server instalado a mano
+  y activado, ssh OK. Base Ubuntu 26.04 (resolute). Kernel 7.0.0-30-generic, gcc 15.2.0,
+  glibc 2.43, python 3.14.4, OpenSSL 3.5.5, DE gnome.
+  Medianas: 7zip-1t 6702 MIPS, 7zip-mt 27247,5 MIPS, build 0,072 s, openssl 11307,66 MB/s,
+  nbody 2,854 s, mem-bw 29150,95 MiB/s, mem-lat 59,69 ns, seq-read 8325,2 MiB/s,
+  seq-write 4031,5 MiB/s, rand-read 303759 IOPS, rand-write 87732 IOPS, sqlite 0,079 s,
+  boot kernel 0,282 s, userspace 18,368 s, graphical 18,323 s. Host: Package 52-53 °C,
+  carga antes 0,84/0,57/0,63, máx durante 2,43, reposo.
+  Caveats: geomean 1311.69, el más bajo del lote 3 (emmabuntus 1616, peppermint 1473,
+  primtux 1468); CPU ~10% bajo los hermanos y mem-lat la peor del lote (59,69 ns); nbody
+  con 1 rep atípica (5,3101 s frente a 2,8508/2,854); arranque userspace 18,37 s frente a
+  ~2 s en las demás (kernel 0,282 s, el más rápido): posible carga de primer arranque
+  (snap, update-notifier) durante la medición; no se re-midió (protocolo: 3 reps mediana,
+  n=1 en arranque).
+  Incidencias: (1) os-release miente: ID=ubuntu (NAME Ubuntu, PRETTY «Voyager 26.04.1 LTS»):
+  el JSON salió como ubuntu-20261201.json; renombrado a voyager-20261201-hal.json y
+  distro.id corregido a voyager (install-deps.sh no necesitó cambios: ID=ubuntu cae directo
+  al caso apt); (2) los clics QMP caen proporcionalmente cortos (land = aim x 0,96):
+  click3.sh (~/distros/voyager/click3.sh) compensa con factor 34132 en X/Y; el +29 px fijo
+  de peppermint NO sirve aquí; (3) el botón «Reiniciar ahora» del instalador no responde
+  ni a clics ni a Enter: destroy + start con el CDROM ya desprendido (--config) para
+  arrancar desde disco; (4) el teclado del live/instalado es español: type-in-guest.py (US)
+  sale mutilado (/ sale -, ; sale '); type-es.py (~/distros/voyager/type-es.py) mapea a la
+  distribución española; setxkbmap us no sirve en Wayland; (5) la página de zona horaria
+  no tiene desplegable: se elige pinchando en el mapa (Mexico City ~305,440); (6) «systemctl
+  enable --now ssh» en el GUI dispara un diálogo polkit de recarga de systemd que falla
+  («Reload daemon failed: Method call timed out») y la autenticación por GUI no prosperó:
+  ssh quedó activo pero no habilitado; habilitado después por SSH (systemctl enable ssh,
+  OK); (7) apt update: 2 PPAs de Voyager fallan (ppa.launchpadcontent.net,
+  canonical-desktop-team/myna y yannubuntu/boot-repair, «La red es inaccesible»): no fatal,
+  los archivos principales sí actualizan; (8) diálogo Apport «Ubuntu 26.04 ha experimentado
+  un error interno» tras instalar openssh-server: descartado con «No enviar»; (9) la ventana
+  de Accesibilidad se abrió sola durante la instalación (cerrada, sin efecto); (10) el
+  instalador ofreció actualizarse («Existe una actualización disponible para el instalador»):
+  omitido.
+
+## Pendientes (6/10)
+
+- linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
+- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux y voyager; añadir las 6 restantes al medirlas.
