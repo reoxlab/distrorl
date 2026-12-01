@@ -48,3 +48,20 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
   final + push verificado (git ls-remote).
 - NO tocar WP 1567. Decisiones abiertas (Fedora netinst vs Live,
   re-medir Manjaro, btrfs openSUSE) siguen esperando a Francisco.
+
+## Cierre del lote (2026-12-01 ~12:30)
+
+- Enlaces WP 12/12: seccion Resultados DistroRL + enlace WP 1567 en los posts
+  1037, 1321, 1319, 832, 1003, 1330, 684, 1453, 1429, 1030, 1446, 1467.
+  Borradores, autor reox; verificado por WP-CLI (geomean + reoxlab.com/?p=1567).
+  WP 1567 NO tocado.
+- Limpieza: devuan-20261201.json renombrado a devuan-20261201-hal.json;
+  tabla agregada regenerada, byte-identica (28 corridas).
+- Revision independiente: docs/revision-lote2.md, veredicto APROBADO CON
+  OBSERVACIONES. 12/12 geomeans recalculadas (dif. 0.00), 180/180 celdas
+  de la tabla verificadas. Caveat principal: las 12/15 no son comparables
+  1:1; en las 12 pruebas comunes antiX/Devuan/MX quedan en mitad de tabla.
+- Nota Obsidian: Proyectos/distrorl/Lote 2 - 12 distros Debian.md + espejo
+  Nextcloud (md5 + occ files:scan 2 pases) + Graphify en HAL.
+- Decisiones abiertas (esperan a Francisco): Fedora Everything netinst vs
+  Live; re-medir Manjaro; btrfs openSUSE. Chart de las 82: entregable final.
