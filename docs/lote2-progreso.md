@@ -1,0 +1,32 @@
+# Lote 2 — Progreso (Debian, 12 distros)
+
+Coordinador relevo 2026-12-01 ~07:15 CST (anterior: contexto desbordado tras 6/12).
+Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push desde Magi.
+
+## Hechas y commiteadas (7/12)
+
+| Distro | Geomean | Commit | Notas |
+|---|---|---|---|
+| sparky 8.4 | 1243.08 | d74b03b | Calamares <4 min |
+| lmde 7 | 1325.26 | 8c40a9a | live-installer propio |
+| spirallinux | 1395.32 | 84e0fb5 | + libc6-dev en install-deps.sh |
+| pureos 11 | 1084.28 | f2f4aab | eject CDROM con --config |
+| q4os 6.11 | 1467.11 | 95acd85 | |
+| linuxlite 8.2 | 1059.81 | 8e6ec70 | |
+| trisquel 12.0 | 1256.53 | (checkpoint 7) | Ubiquity; zona quedo en New_York, corregida a Mexico_City; raiz 14G + /home 24G |
+
+## En curso
+
+- **trisquel 12.0** (WP 1467): MEDIDA 2026-12-01 07:43, geomean 1256.53 (15/15).
+- Faltan: antix (WP 1037), bodhi (1321), bunsenlabs (1319), devuan (832), mxlinux (684).
+
+## Pendiente cierre del lote
+
+- Enlaces WP en los 12 posts (0/12 con ?p=1567 al inicio): sección
+  «Resultados DistroRL» desde los JSON + enlace WP 1567; verificar por
+  WP-CLI (geomean + reoxlab.com/?p=1567 en cada uno); borradores sin publicar.
+- Revisión independiente del lote; nota Obsidian Proyectos/distrorl/ +
+  espejo Nextcloud (md5 + occ files:scan 2 pases) + Graphify; commit
+  final + push verificado (git ls-remote).
+- NO tocar WP 1567. Decisiones abiertas (Fedora netinst vs Live,
+  re-medir Manjaro, btrfs openSUSE) siguen esperando a Francisco.

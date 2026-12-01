@@ -507,9 +507,57 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
 
 ## 3. Procedimiento Ubiquity (bodhi, trisquel)
 
-(Pendiente de documentar al instalar bodhi: Ubiquity en español,
-«Le damos la bienvenida», Español preseleccionado; páginas Teclado →
-Tipo de instalación → Discos → Zona horaria → Usuario → Instalando.)
+Documentado con Trisquel 12.0 (2026-12-01). Ubiquity 24.04.5trisquel49,
+en ingles («Welcome», «Try Trisquel»). Paginas: Welcome → Keyboard →
+Updates and other software → Installation type → Where are you? →
+Who are you? → Installing. Ventana 804x743 aprox. en pantalla
+1280x800; botones abajo a la derecha (Continue/Install Now ≈ 937,577).
+Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
+
+- Welcome: «Try Trisquel» (sesion live); el instalador se lanza desde
+  el icono del escritorio. La VM puede quedar parada en «Updates and
+  other software» esperando input (CPU time ~128 s, live en reposo):
+  NO es un cuelgue, es la pagina 4/7 esperando al usuario.
+- Updates: desmarcar «Download updates while installing Trisquel»;
+  «Install third-party software» no aparece en Trisquel (libre).
+- Installation type: «Erase disk and install Trisquel»
+  (preseleccionado); DESMARCAR «Encrypt the new Trisquel installation
+  for security» y «Use LVM with the new Trisquel installation»
+  (vienen marcadas). «Install Now» — en Trisquel NO pide confirmacion
+  de escritura de disco.
+- Where are you?: el GeoIP detecta New York. El clic en el mapa NO
+  mueve el pin. Teclear en el campo: Ctrl+A, escribir «Mexico» (NO
+  «Mexico City»: con el texto completo el autocompletado no ofrece la
+  entrada) y elegir «Mexico City Time (Mexico)» del desplegable. OJO:
+  tras la instalacion la zona quedo en America/New_York igualmente —
+  verificar con `timedatectl` y corregir con
+  `timedatectl set-timezone America/Mexico_City` (+ reescribir
+  /etc/timezone, que timedatectl no actualiza).
+- Who are you?: nombre `Reox`, usuario se autorrellena a `reox`,
+  nombre del equipo se autorrellena con el nombre de la VM live
+  (queda seleccionado: teclear encima lo reemplaza) → `trisquel`;
+  clave `reoxlab1` en ambos campos (avisa «Weak password», se ignora);
+  «Require my password to log in» marcado (sin autologin). Enter NO
+  avanza de campo: moverse con Tab.
+- Installing: copia archivos + descarga paquetes de idioma de la red
+  («Retrieving file N of 21», luego «Installing ...»); ~12 min en
+  total. Al terminar, dialogo «Installation Complete»: ANTES de
+  «Restart Now», `virsh change-media <vm> sda --eject --config`; la VM
+  queda en `shut off` (como Sparky) y se arranca con `virsh start`.
+- Particionado resultante (Ubiquity): EFI 513M (vda2), / 14.1G ext4
+  (vda3, 5.8G libres tras instalar), swap 1.2G (vda4), /home 24.2G
+  (vda5). La raiz es mas pequena que en Calamares (39G) pero suficiente
+  para la suite.
+
+### 3.1 Trisquel 12.0 Ecne — instalada, verificada y medida 2026-12-01
+
+- Verificacion: hostname `trisquel`, `Trisquel GNU/Linux 12.0 Ecne`,
+  kernel 6.8.0-107-generic, gcc 13.3.0, glibc 2.39, python 3.12.3,
+  OpenSSL 3.0.13, DE mate, zona America/Mexico_City (CST) tras la
+  correccion, BootCurrent 0005 `Trisquel GNU/Linux`, NET-OK, ssh active.
+- Medicion: **media geometrica 1256.53**, 15/15 pruebas, host en reposo
+  (Package 48-51 °C, loadavg max. 2.66 = la propia VM; 13 muestras).
+  Recalculada desde el JSON: 1256.53 identica.
 
 ## 4. Procedimiento Gazelle (mxlinux, antix)
 
