@@ -3,19 +3,22 @@
 # del guest. Detecta el gestor por /etc/os-release. Ejecutar con sudo
 # (el driver lo hace con la password del guest). Si un paquete no existe,
 # el script NO falla: la prueba correspondiente queda "missing" en el JSON.
+# libc6-dev va explicito: en Debian 12 (SpiralLinux, 2026-12-01) el
+# metapaquete gcc NO instalo las cabeceras (stdio.h ausente) y las
+# pruebas cpu-nbody, mem-latency y cpu-build quedaron missing/invalid.
 set -u
 ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
 ID_LIKE=$(grep ^ID_LIKE= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
 echo "distro: $ID (like: $ID_LIKE)"
 
 # Instala las dependencias en Debian/Ubuntu con apt.
-# Sin parametros. Hace apt-get update y luego instala gcc, make, p7zip-full,
-# fio, sysbench, openssl, git y python3. Usa sudo; si un paquete no existe
-# en esa version, apt falla y el script se detiene (set -u, sin set -e:
-# el fallo se ve en la salida y la prueba queda "missing" al correr).
+# Sin parametros. Hace apt-get update y luego instala gcc, libc6-dev, make,
+# p7zip-full, fio, sysbench, openssl, git y python3. Usa sudo; si un paquete
+# no existe en esa version, apt falla y el script se detiene (set -u, sin
+# set -e: el fallo se ve en la salida y la prueba queda "missing" al correr).
 install_apt() {
     sudo apt-get update -qq
-    sudo apt-get install -y gcc make p7zip-full fio sysbench openssl git python3
+    sudo apt-get install -y gcc libc6-dev make p7zip-full fio sysbench openssl git python3
 }
 # Instala las dependencias en Fedora con dnf.
 # Sin parametros. Paquetes: gcc, make, p7zip, fio, sysbench, openssl, git,

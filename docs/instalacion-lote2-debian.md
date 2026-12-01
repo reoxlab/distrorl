@@ -152,6 +152,67 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
 - Medición: **media geométrica 1325.26**, 15/15 pruebas, host en
   reposo; nbody 2.243 s; arranque userspace 10.675 s.
 
+### 2.3 SpiralLinux 12.231120 XFCE — Calamares clásico
+
+- Live XFCE: usuario `linux`, sudo sin contraseña. **Ctrl+Alt+T NO
+  abre terminal** en este XFCE: Menú (Super) → Favorites →
+  «Terminal Emulator».
+- Lanzador: `install-debian` (`install-debian.desktop` en el
+  escritorio); `sudo nohup install-debian >/tmp/installer.log
+  2>&1 &`. Es Calamares clásico (Welcome → Location → Keyboard →
+  Partitions → Users → Summary → Install → Finish) y **Alt+N sí
+  funciona** aquí (como en Sparky, a diferencia de LMDE).
+- Location: GeoIP pone New York; clic en el campo Zone, teclear
+  «Mexico City», Enter (el combo clásico sí acepta el texto).
+- Keyboard: English (US) / Default, Generic 105-key PC.
+- Partitions: disco «vda - 39.99 GiB (/dev/vda)» ya seleccionado.
+  El clic en el radio «Erase disk» NO lo selecciona; usar
+  **Tab×3 + Espacio** (procedimiento Lote 1). Al elegirlo aparecen
+  los desplegables «No Swap» y «btrfs» (la raíz es **btrfs** por
+  defecto en SpiralLinux, no ext4) y el preview «After: EFI system
+  300.00 MiB FAT32 + Debian (SpiralLinux XFCE) 39.70 GiB Btrfs».
+- Users: Reox / reox / spirallinux / reoxlab1 ×2; «Log in
+  automatically» desmarcado. Moverse con Tab.
+- Summary: America/Mexico_City, English (US), Generic 105-key PC,
+  Erase disk /dev/vda, GPT + fat32 300MiB /boot/efi (boot) +
+  btrfs 40652MiB root.
+- Instalación completa en ~5 min («All done», «Restart now»
+  desmarcado): desanexar sda ANTES de Done (Alt+D); Done solo
+  cierra el instalador y la sesión live sigue — apagar con
+  `virsh shutdown` (abre el diálogo de logout de XFCE; pulsar
+  «Shut Down») y luego `virsh start`.
+- Verificación post-instalación: hostname `spirallinux`,
+  `PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"` (os-release NO
+  dice SpiralLinux — la distinción viene de `host.vm_name` y del
+  nombre del JSON), kernel `6.5.0-0.deb12.1-amd64`, `/dev/vda2
+  40G 5.7G 15% /` (btrfs), `/boot/efi/EFI/` con `boot` y `debian`,
+  zona `America/Mexico_City (CST, -0600)`, ssh active, SSH
+  reox/reoxlab OK desde HAL.
+- **INCIDENCIA (medición 1, DESCARTADA):** el suite escribió
+  `debian-20261201.json` con geomean 2750.23 sobre 12 pruebas:
+  `cpu-nbody` y `mem-latency` missing y `cpu-build` invalid —
+  `stdio.h: No such file or directory`: en Debian 12 el
+  metapaquete `gcc` NO instaló `libc6-dev`. Además las pruebas
+  de CPU salieron ~20–45 % más lentas que en Sparky/LMDE
+  (7zip 1t 5619, openssl 6106) sin carga externa en el host
+  (load máx 2.71, nota reposo) — posible throttling térmico del
+  portátil tras tres mediciones seguidas, sin evidencia
+  registrada (el driver solo muestrea loadavg, no temperatura;
+  pendiente del Lote 1). Se instaló `libc6-dev` en el guest,
+  se añadió explícito a `suite/install-deps.sh` y se re-midió
+  desde cero; la corrida 1 queda documentada aquí y NO entra
+  en la tabla.
+- **Medición 2 (VÁLIDA): media geométrica 1395.32**, 15/15
+  pruebas, host en reposo (49 °C al inicio, load máx 2.44). Los
+  valores «lentos» de la corrida 1 se REPRODUCEN (7zip 1t 5635,
+  openssl 6093, nbody 2.5406, rand-read-4k 130096): NO era
+  throttling térmico — son diferencias reales del stack de
+  SpiralLinux/Debian 12: openssl 3.0.22 (vs 3.5.9 en trixie),
+  gcc 12.2.0 (vs 14.2.0), fio 3.33, p7zip 26.02 y raíz **btrfs**
+  (rand-read 4k ~130k vs ~316k en ext4; sqlite 0.137 s vs 0.086 s
+  por el fsync de btrfs). mem-bandwidth 29335 y mem-latency
+  41.82 ns idénticos a Sparky/LMDE; arranque userspace 1.666 s.
+
 ## 3. Procedimiento Ubiquity (bodhi, linuxlite, trisquel)
 
 (Pendiente de documentar al instalar bodhi: Ubiquity en español,
