@@ -24,7 +24,9 @@ Repo HAL /home/rixuko/distrorl, dev 8e6ec70. Push vía rsync HAL→Magi + push d
 - **antix 26.1** (WP 1037): MEDIDA 2026-12-01 ~10:11, geomean 3575.01 (**12/15**).
   Sin systemd: las 3 pruebas de arranque quedan missing; la geomean 12/15 no es
   comparable 1:1 (en las 12 comunes es 15.ª de 25). Instalación Gazelle/minstall.
-- Faltan: bunsenlabs (1319), devuan (832), mxlinux (684).
+- **bunsenlabs 13 (Carbon)** (WP 1319): MEDIDA 2026-12-01 ~10:40, geomean 1557.97 (15/15).
+  Instalación debian-installer gráfico (GTK) desde «Start installer» del GRUB live.
+- Faltan: devuan (832), mxlinux (684).
 
 ## Pendiente cierre del lote
 

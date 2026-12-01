@@ -694,9 +694,54 @@ Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
 
 ## 5. Procedimiento debian-installer (bunsenlabs)
 
-(Pendiente: d-i gráfico (newt) a pantalla completa; idioma Español;
-`Tab`/`Enter`/flechas. El ISO es live híbrido; verificar si arranca
-directo al instalador o a sesión live.)
+### 5.1 BunsenLabs 13 (Carbon) — instalada, verificada y medida 2026-12-01 (debian-installer gráfico)
+
+- ISO `carbon-1-260211-amd64.hybrid.iso` (sha256 verificado). Menú GRUB
+  del live: «Live system (amd64)», «Start installer», etc. Elegir
+  «Start installer» (Down x3 + Enter): arranca el debian-installer
+  GRÁFICO (GTK, a pantalla completa, 1280x800; NO es newt). Botón
+  Continue abajo a la derecha (~1213,780) en todas las páginas; los
+  clics QMP funcionan bien.
+- Páginas: Select a language (English) → Select your location (lista
+  corta; México no está: «other» → continente North America → país
+  Mexico) → Configure locales (no hay locale en_MX: base «United
+  States - en_US.UTF-8», ya seleccionado) → Configure the keyboard
+  (American English) → Detect network hardware (automático) →
+  Configure the network: Hostname («debian» preseleccionado → escribir
+  «bunsenlabs»; el texto viene seleccionado, teclear lo reemplaza) →
+  Domain name (vacío) → Set up users and passwords: Full name «Reox»
+  → Username «reox» (autocompletado) → Password «reoxlab1» en ambos
+  campos (Tab entre campos) → Configure the clock: zona «Central»
+  (= America/Mexico_City) → Partition disks: Guided - use entire disk
+  → disco vda 42.9 GB → esquema «All files in one partition» →
+  resumen: ESP 1.0 GB (#1), / 39.7 GB ext4 (#2), swap 2.2 GB (#3) →
+  «Finish partitioning and write changes to disk» → confirmar «Write
+  the changes to disks? Yes» → Install the system (copia) → Configure
+  the package manager: proxy HTTP (vacío) → «Installation complete»
+  → Continue para reiniciar. Sin preguntas de software ni de GRUB
+  (defectos del ISO).
+- Antes de Continue (reinicio): `virsh change-media <vm> sda --eject
+  --config`. Tras el reinicio la VM quedó apagada (como en antiX, el
+  primer arranque tras instalar no se sostuvo); `virsh start` arrancó
+  bien al login LightDM (usuario Reox).
+- Post-instalación: `apt-get update` limpio (deb.debian.org trixie +
+  pkg.bunsenlabs.org carbon, sin errores); openssh-server instalado
+  (no venía); `systemctl enable --now ssh` (active); clave cambiada a
+  `reoxlab`. Zona America/Mexico_City correcta desde el instalador.
+  IP 192.168.122.172 (ens3).
+- Verificación: hostname `bunsenlabs`, BunsenLabs GNU/Linux 13
+  (Carbon), kernel 6.12.69+deb13-amd64, gcc NO instalado de serie (lo
+  pone la suite: 14.2.0), glibc 2.41, python 3.13.5, OpenSSL 3.5.4
+  (3.5.9 tras las deps de la suite), DE Openbox (sesiones
+  bunsenlabs/lightdm-xsession/openbox), ESP con BOOT/debian, BootCurrent
+  0005, NET-OK, ssh active.
+- Medición: **media geométrica 1557.97**, 15/15 pruebas, host en reposo
+  (49 °C, 11 muestras, nota `reposo`). Recalculada desde el JSON:
+  1557.97 idéntica. JSON renombrado a
+  `bunsenlabs-20261201-hal.json` (la suite ya lo escribió con ese
+  nombre base; solo se añadió el sufijo `-hal`).
+
+
 
 ## 6. Procedimiento refractainstaller (devuan)
 
