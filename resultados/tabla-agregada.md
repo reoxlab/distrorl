@@ -5,23 +5,23 @@ No editar a mano.
 
 «Menos es mejor» en segundos y ns; «más es mejor» en MIPS, MB/s, MiB/s e IOPS.
 
-| Prueba | Arch Linux | Debian GNU/Linux 13 (trixie) | Fedora Linux 45 (Workstation Edition) | Manjaro Linux | openSUSE Tumbleweed | SparkyLinux 8.4 (Seven-Sisters) | Ubuntu 26.10 (edubuntu) | Ubuntu 26.04.1 LTS (kubuntu) | Ubuntu 26.04.1 LTS (ubuntu-26.04) | Ubuntu 26.04.1 LTS (ubuntubudgie) | Ubuntu 26.04.1 LTS (lubuntu) | Ubuntu 26.04.1 LTS (ubuntucinnamon) | Ubuntu 26.10 (ubuntukylin) | Ubuntu 26.10 (ubuntumate) | Ubuntu 26.04.1 LTS (ubuntustudio) | Ubuntu 26.04 LTS | Ubuntu 26.04.1 LTS (xubuntu) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 7-zip 1 hilo | 7115.0 MIPS | 7135.0 MIPS | 5568.5 MIPS | 7141.0 MIPS | 7133.5 MIPS | 7127.0 MIPS | 7061.5 MIPS | 6781.0 MIPS | 6824.0 MIPS | 6766.5 MIPS | 6765.0 MIPS | 6809.0 MIPS | 7022.5 MIPS | 7013.5 MIPS | 6819.5 MIPS | 6835.0 MIPS | 6779.0 MIPS |
-| 7-zip multi | 29855.5 MIPS | 29952.0 MIPS | 23628.0 MIPS | 29768.0 MIPS | 29940.0 MIPS | 29975.5 MIPS | 29530.0 MIPS | 28836.5 MIPS | 29081.5 MIPS | 28044.0 MIPS | 28190.5 MIPS | 28804.0 MIPS | 29609.0 MIPS | 29906.5 MIPS | 28551.5 MIPS | 29020.0 MIPS | 28708.0 MIPS |
-| Compilación C | 0.069 s | 0.063 s | 0.064 s | 0.069 s | 0.074 s | 0.063 s | 0.072 s | 0.069 s | 0.069 s | 0.07 s | 0.07 s | 0.069 s | 0.072 s | 0.072 s | 0.071 s | 0.07 s | 0.069 s |
-| OpenSSL AES-256-GCM | 11619.49 MB/s | 11373.97 MB/s | 11641.1 MB/s | 11640.65 MB/s | 11526.06 MB/s | 11362.07 MB/s | 11327.76 MB/s | 11327.03 MB/s | 11345.05 MB/s | 11315.68 MB/s | 11332.02 MB/s | 11299.39 MB/s | 11308.79 MB/s | 11333.52 MB/s | 11326.6 MB/s | 11303.98 MB/s | 11343.95 MB/s |
-| N-cuerpos C | 2.8329 s | 2.2493 s | 2.837 s | 2.8349 s | 2.8541 s | 2.2399 s | 2.8327 s | 2.8667 s | 2.8295 s | 2.8453 s | 2.8434 s | 2.8415 s | 2.8405 s | 2.8379 s | 2.8381 s | 2.8366 s | 2.8371 s |
-| Memoria BW | 29212.54 MiB/s | 29307.79 MiB/s | 29216.72 MiB/s | 29209.57 MiB/s | 29171.99 MiB/s | 29345.26 MiB/s | 29171.03 MiB/s | 28737.38 MiB/s | 29198.23 MiB/s | 29069.73 MiB/s | 29137.69 MiB/s | 29104.2 MiB/s | 29058.85 MiB/s | 29182.85 MiB/s | 29139.78 MiB/s | 29197.3 MiB/s | 29231.83 MiB/s |
-| Memoria latencia | 44.89 ns | 41.99 ns | 51.17 ns | 44.81 ns | 44.99 ns | 41.21 ns | 50.83 ns | 52.88 ns | 50.58 ns | 53.77 ns | 52.24 ns | 52.08 ns | 55.85 ns | 52.37 ns | 52.5 ns | 51.07 ns | 52.9 ns |
-| Disco seq lectura | 8677.97 MiB/s | 8605.04 MiB/s | 8393.44 MiB/s | 9394.5 MiB/s | 5785.31 MiB/s | 9309.09 MiB/s | 8677.97 MiB/s | 8533.33 MiB/s | 8533.33 MiB/s | 8062.99 MiB/s | 8062.99 MiB/s | 8393.44 MiB/s | 8393.44 MiB/s | 8192.0 MiB/s | 8325.2 MiB/s | 8393.44 MiB/s | 8062.99 MiB/s |
-| Disco seq escritura | 2737.97 MiB/s | 1701.0 MiB/s | 4284.52 MiB/s | 3968.99 MiB/s | 3065.87 MiB/s | 2553.62 MiB/s | 3723.64 MiB/s | 3737.23 MiB/s | 2701.85 MiB/s | 1139.04 MiB/s | 1226.35 MiB/s | 3764.71 MiB/s | 3141.1 MiB/s | 3820.9 MiB/s | 1812.39 MiB/s | 3893.54 MiB/s | 1302.8 MiB/s |
-| Disco rand 4k lectura | 297215.42 IOPS | 313194.74 IOPS | 299593.14 IOPS | 299593.14 IOPS | 142237.66 IOPS | 315836.14 IOPS | 306242.99 IOPS | 295873.59 IOPS | 304464.58 IOPS | 302357.55 IOPS | 295540.02 IOPS | 303407.41 IOPS | 297215.42 IOPS | 302009.22 IOPS | 262669.34 IOPS | 303758.98 IOPS | 300623.85 IOPS |
-| Disco rand 4k escritura | 78415.79 IOPS | 70298.74 IOPS | 111788.49 IOPS | 114473.36 IOPS | 41596.95 IOPS | 67597.73 IOPS | 66181.27 IOPS | 66873.47 IOPS | 85836.28 IOPS | 73224.58 IOPS | 86716.51 IOPS | 67948.16 IOPS | 74093.84 IOPS | 69003.42 IOPS | 67199.18 IOPS | 79413.51 IOPS | 66737.27 IOPS |
-| SQLite | 0.07 s | 0.085 s | 0.075 s | 0.07 s | 0.08 s | 0.086 s | 0.08 s | 0.078 s | 0.08 s | 0.078 s | 0.078 s | 0.078 s | 0.08 s | 0.08 s | 0.078 s | 0.078 s | 0.078 s |
-| Arranque kernel | 0.839 s | 1.486 s | 0.529 s | 0.85 s | 0.239 s | 1.843 s | 0.418 s | 2.162 s | 0.436 s | 0.423 s | 0.297 s | 0.414 s | 0.338 s | 0.351 s | 0.401 s | 2.142 s | 0.411 s |
-| Arranque userspace | 1.536 s | 3.81 s | 4.187 s | 1.605 s | 2.828 s | 12.247 s | 3.551 s | 3.167 s | 3.023 s | 11.976 s | 13.863 s | 10.445 s | 9.506 s | 12.066 s | 23.317 s | 8.552 s | 21.239 s |
-| Arranque gráfico | 1.536 s | 3.809 s | 4.175 s | 1.605 s | 2.828 s | 12.247 s | 3.452 s | 3.166 s | 2.949 s | 11.929 s | 13.863 s | 10.346 s | 9.46 s | 11.957 s | 23.259 s | 8.552 s | 21.122 s |
+| Prueba | Arch Linux | Debian GNU/Linux 13 (trixie) | Fedora Linux 45 (Workstation Edition) | LMDE 7 (gigi) | Manjaro Linux | openSUSE Tumbleweed | SparkyLinux 8.4 (Seven-Sisters) | Ubuntu 26.10 (edubuntu) | Ubuntu 26.04.1 LTS (kubuntu) | Ubuntu 26.04.1 LTS (ubuntu-26.04) | Ubuntu 26.04.1 LTS (ubuntubudgie) | Ubuntu 26.04.1 LTS (lubuntu) | Ubuntu 26.04.1 LTS (ubuntucinnamon) | Ubuntu 26.10 (ubuntukylin) | Ubuntu 26.10 (ubuntumate) | Ubuntu 26.04.1 LTS (ubuntustudio) | Ubuntu 26.04 LTS | Ubuntu 26.04.1 LTS (xubuntu) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 7-zip 1 hilo | 7115.0 MIPS | 7135.0 MIPS | 5568.5 MIPS | 7203.5 MIPS | 7141.0 MIPS | 7133.5 MIPS | 7127.0 MIPS | 7061.5 MIPS | 6781.0 MIPS | 6824.0 MIPS | 6766.5 MIPS | 6765.0 MIPS | 6809.0 MIPS | 7022.5 MIPS | 7013.5 MIPS | 6819.5 MIPS | 6835.0 MIPS | 6779.0 MIPS |
+| 7-zip multi | 29855.5 MIPS | 29952.0 MIPS | 23628.0 MIPS | 29626.0 MIPS | 29768.0 MIPS | 29940.0 MIPS | 29975.5 MIPS | 29530.0 MIPS | 28836.5 MIPS | 29081.5 MIPS | 28044.0 MIPS | 28190.5 MIPS | 28804.0 MIPS | 29609.0 MIPS | 29906.5 MIPS | 28551.5 MIPS | 29020.0 MIPS | 28708.0 MIPS |
+| Compilación C | 0.069 s | 0.063 s | 0.064 s | 0.061 s | 0.069 s | 0.074 s | 0.063 s | 0.072 s | 0.069 s | 0.069 s | 0.07 s | 0.07 s | 0.069 s | 0.072 s | 0.072 s | 0.071 s | 0.07 s | 0.069 s |
+| OpenSSL AES-256-GCM | 11619.49 MB/s | 11373.97 MB/s | 11641.1 MB/s | 11391.27 MB/s | 11640.65 MB/s | 11526.06 MB/s | 11362.07 MB/s | 11327.76 MB/s | 11327.03 MB/s | 11345.05 MB/s | 11315.68 MB/s | 11332.02 MB/s | 11299.39 MB/s | 11308.79 MB/s | 11333.52 MB/s | 11326.6 MB/s | 11303.98 MB/s | 11343.95 MB/s |
+| N-cuerpos C | 2.8329 s | 2.2493 s | 2.837 s | 2.243 s | 2.8349 s | 2.8541 s | 2.2399 s | 2.8327 s | 2.8667 s | 2.8295 s | 2.8453 s | 2.8434 s | 2.8415 s | 2.8405 s | 2.8379 s | 2.8381 s | 2.8366 s | 2.8371 s |
+| Memoria BW | 29212.54 MiB/s | 29307.79 MiB/s | 29216.72 MiB/s | 29315.36 MiB/s | 29209.57 MiB/s | 29171.99 MiB/s | 29345.26 MiB/s | 29171.03 MiB/s | 28737.38 MiB/s | 29198.23 MiB/s | 29069.73 MiB/s | 29137.69 MiB/s | 29104.2 MiB/s | 29058.85 MiB/s | 29182.85 MiB/s | 29139.78 MiB/s | 29197.3 MiB/s | 29231.83 MiB/s |
+| Memoria latencia | 44.89 ns | 41.99 ns | 51.17 ns | 41.54 ns | 44.81 ns | 44.99 ns | 41.21 ns | 50.83 ns | 52.88 ns | 50.58 ns | 53.77 ns | 52.24 ns | 52.08 ns | 55.85 ns | 52.37 ns | 52.5 ns | 51.07 ns | 52.9 ns |
+| Disco seq lectura | 8677.97 MiB/s | 8605.04 MiB/s | 8393.44 MiB/s | 8605.04 MiB/s | 9394.5 MiB/s | 5785.31 MiB/s | 9309.09 MiB/s | 8677.97 MiB/s | 8533.33 MiB/s | 8533.33 MiB/s | 8062.99 MiB/s | 8062.99 MiB/s | 8393.44 MiB/s | 8393.44 MiB/s | 8192.0 MiB/s | 8325.2 MiB/s | 8393.44 MiB/s | 8062.99 MiB/s |
+| Disco seq escritura | 2737.97 MiB/s | 1701.0 MiB/s | 4284.52 MiB/s | 5688.89 MiB/s | 3968.99 MiB/s | 3065.87 MiB/s | 2553.62 MiB/s | 3723.64 MiB/s | 3737.23 MiB/s | 2701.85 MiB/s | 1139.04 MiB/s | 1226.35 MiB/s | 3764.71 MiB/s | 3141.1 MiB/s | 3820.9 MiB/s | 1812.39 MiB/s | 3893.54 MiB/s | 1302.8 MiB/s |
+| Disco rand 4k lectura | 297215.42 IOPS | 313194.74 IOPS | 299593.14 IOPS | 310597.16 IOPS | 299593.14 IOPS | 142237.66 IOPS | 315836.14 IOPS | 306242.99 IOPS | 295873.59 IOPS | 304464.58 IOPS | 302357.55 IOPS | 295540.02 IOPS | 303407.41 IOPS | 297215.42 IOPS | 302009.22 IOPS | 262669.34 IOPS | 303758.98 IOPS | 300623.85 IOPS |
+| Disco rand 4k escritura | 78415.79 IOPS | 70298.74 IOPS | 111788.49 IOPS | 67702.48 IOPS | 114473.36 IOPS | 41596.95 IOPS | 67597.73 IOPS | 66181.27 IOPS | 66873.47 IOPS | 85836.28 IOPS | 73224.58 IOPS | 86716.51 IOPS | 67948.16 IOPS | 74093.84 IOPS | 69003.42 IOPS | 67199.18 IOPS | 79413.51 IOPS | 66737.27 IOPS |
+| SQLite | 0.07 s | 0.085 s | 0.075 s | 0.086 s | 0.07 s | 0.08 s | 0.086 s | 0.08 s | 0.078 s | 0.08 s | 0.078 s | 0.078 s | 0.078 s | 0.08 s | 0.08 s | 0.078 s | 0.078 s | 0.078 s |
+| Arranque kernel | 0.839 s | 1.486 s | 0.529 s | 1.928 s | 0.85 s | 0.239 s | 1.843 s | 0.418 s | 2.162 s | 0.436 s | 0.423 s | 0.297 s | 0.414 s | 0.338 s | 0.351 s | 0.401 s | 2.142 s | 0.411 s |
+| Arranque userspace | 1.536 s | 3.81 s | 4.187 s | 10.675 s | 1.605 s | 2.828 s | 12.247 s | 3.551 s | 3.167 s | 3.023 s | 11.976 s | 13.863 s | 10.445 s | 9.506 s | 12.066 s | 23.317 s | 8.552 s | 21.239 s |
+| Arranque gráfico | 1.536 s | 3.809 s | 4.175 s | 10.675 s | 1.605 s | 2.828 s | 12.247 s | 3.452 s | 3.166 s | 2.949 s | 11.929 s | 13.863 s | 10.346 s | 9.46 s | 11.957 s | 23.259 s | 8.552 s | 21.122 s |
 
 ## Media geométrica (resumen general)
 
@@ -32,6 +32,7 @@ Número único por distro: media geométrica de los puntajes de todas las prueba
 | Arch Linux | 1715.64 | 15/15 |
 | Debian GNU/Linux 13 (trixie) | 1428.51 | 15/15 |
 | Fedora Linux 45 (Workstation Edition) | 1566.13 | 15/15 |
+| LMDE 7 (gigi) | 1325.26 | 15/15 |
 | Manjaro Linux | 1802.35 | 15/15 |
 | openSUSE Tumbleweed | 1517.03 | 15/15 |
 | SparkyLinux 8.4 (Seven-Sisters) | 1243.08 | 15/15 |
@@ -52,6 +53,7 @@ Número único por distro: media geométrica de los puntajes de todas las prueba
 - **Arch Linux** (20261130): kernel 7.3.6-arch1-2, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.0, DE none. Host: reposo
 - **Debian GNU/Linux 13 (trixie)** (20261130): kernel 6.12.118+deb13-amd64, gcc 14.2.0, glibc 2.41, python 3.13.5, OpenSSL 3.5.9, DE gnome. Host: reposo
 - **Fedora Linux 45 (Workstation Edition)** (20261130): kernel 7.3.6-300.fc45.x86_64, gcc 16.2.1, glibc 2.44, python 3.15.2, OpenSSL 4.0.3, DE gnome-classic. Host: reposo
+- **LMDE 7 (gigi)** (20261201): kernel 6.12.48+deb13-amd64, gcc 14.2.0, glibc 2.41, python 3.13.5, OpenSSL 3.5.9, DE cinnamon-wayland. Host: reposo
 - **Manjaro Linux** (20261130): kernel 7.3.4-3-MANJARO, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.0, DE gnome. Host: carga moderada del host durante la corrida
 - **openSUSE Tumbleweed** (20261130): kernel 7.3.5-1-default, gcc 16.2.1, glibc 2.44, python 3.13.18, OpenSSL 3.5.3, DE plasmawayland. Host: reposo
 - **SparkyLinux 8.4 (Seven-Sisters)** (20261201): kernel 6.12.101+deb13-amd64, gcc 14.2.0, glibc 2.41, python 3.13.5, OpenSSL 3.5.9, DE xfce. Host: reposo

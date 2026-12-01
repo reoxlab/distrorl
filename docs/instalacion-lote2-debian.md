@@ -59,30 +59,33 @@ Zona horaria America/Mexico_City en todas.
 ## 2. Procedimiento Calamares (sparky, lmde, pureos, q4os, spirallinux)
 
 Arranque desde el CDROM (OVMF, menú del live → sesión live).
-La pantalla del live es 1280x800; el ratón QMP funciona pero todo se
-hace por teclado (`virsh send-key` + `type-in-guest.py`), como en el
-Lote 1.
+La pantalla del live es 1280x800; los scripts `click-*.sh` del
+26 nov asumen 1024x768 y NO valen. Nuevo helper
+`/home/rixuko/distros/lote2-click.sh <vm> <x> <y>` (ratón QMP,
+coordenadas 1280x800). Alt+N NO funciona en el Calamares de LMDE;
+el botón Next se pulsa con el ratón (abajo a la derecha, ≈995,707
+en la ventana 804x743; la geometría exacta se saca con
+`xwininfo -root -tree` en el live).
 
 1. `Ctrl+Alt+T` (terminal en la sesión live).
 2. `sudo nohup calamares >/tmp/calamares.log 2>&1 &` (sudo sin
    contraseña en el live; como root Calamares sí ve el disco).
+   En LMDE el lanzador es `live-installer` (ver §2.2).
 3. Welcome: idioma American English (o español en LMDE/Q4OS).
-   `Alt+N` (en la UI en español, `Siguiente`; si `Alt+N` no responde,
-   `Tab` hasta Siguiente + `Enter`).
 4. Location: Region America / Zone Mexico City (lo detecta solo por
-   GeoIP); `Alt+N`.
-5. Keyboard: English (US) / Default; `Alt+N`.
-6. Partitions: `Tab` ×3 hasta el radio «Erase disk», `Espacio`
-   (EFI 300 MiB + resto ext4, sin swap). `Alt+N`.
+   GeoIP); en LMDE hay que elegirla a mano (§2.2).
+5. Keyboard: English (US) / Default.
+6. Partitions: «Erase disk» (EFI 300 MiB + resto ext4, sin swap).
 7. Users: nombre `Reox` (el login se autorrellena a `reox`),
    Computer Name = nombre de la VM (`sparky`, `lmde`, …),
    contraseña `reoxlab1` en ambos campos; desmarcar «Log in
-   automatically» (`Tab` + `Espacio`). `Alt+N`.
-8. Summary: verificar (zona, teclado, erase /dev/vda). `Alt+I`
-   (Install); Calamares no pide confirmación aparte en Sparky.
+   automatically». OJO: en los campos de texto, **Enter NO avanza
+   de campo** (todo el texto se concatena en el campo activo);
+   moverse con **Tab**.
+8. Summary: verificar (zona, teclado, erase /dev/vda). Install.
 9. Al terminar («All done», «Restart now» marcado): ANTES de pulsar
    Done, `virsh detach-disk <vm> sda --config` (el CDROM es sda SATA).
-   Luego Done (`Alt+D`).
+   Luego Done.
 
 ### 2.1 Sparky 8.4 — instalada y verificada 2026-12-01
 
@@ -94,10 +97,60 @@ Lote 1.
   zona `America/Mexico_City (CST, -0600)`, kernel
   `6.12.101+deb13-amd64`, `PRETTY_NAME="SparkyLinux 8.4
   (Seven-Sisters)"`, ssh active, SSH reox/reoxlab OK desde HAL.
-- (Medición: **media geométrica 1243.08**, 15/15 pruebas, host en
+- Medición: **media geométrica 1243.08**, 15/15 pruebas, host en
   reposo; nbody 2.2399 s — como Debian base, más rápido que los
   sabores Ubuntu ~2.84 s; arranque userspace 12.247 s; escritura
-  secuencial con alta varianza entre reps como en el Lote 1.)
+  secuencial con alta varianza entre reps como en el Lote 1.
+
+### 2.2 LMDE 7 — procedimiento propio (live-installer)
+
+LMDE NO usa `calamares` directo: el icono «Install Linux Mint»
+ejecuta `sudo /usr/bin/live-installer`, un frontal propio sobre
+Calamares. Orden de páginas distinto: Welcome («Let's go!») →
+Language → Timezone → Keyboard → **User account → Installation
+Type → Advanced options → Summary** (Usuario ANTES de particiones).
+
+- Live: usuario `mint`, sudo sin contraseña. Lanzar con
+  `sudo nohup live-installer >/tmp/installer.log 2>&1 &`.
+- Language: English/United States (esta vez; el 26 nov venía
+  Spanish/Mexico — depende del arranque). Alt+N no responde;
+  Next con el ratón QMP (ventana 804x743+238+10).
+- Timezone: GeoIP pone America/New York; hay que elegir
+  Mexico City a mano: clic en el campo Zone → se abre el
+  desplegable (lista larga) → **PageDown ×2** hasta la sección M
+  → clic en la fila «Mexico City». La búsqueda por teclado NO
+  funciona en ese desplegable.
+- Keyboard: English (US) / Generic 105-key PC por defecto.
+- User account: Reox / lmde / reox / reoxlab1 ×2;
+  «Require my password to log in» ya marcado (sin autologin).
+  Moverse con Tab (Enter no cambia de campo).
+- Installation Type: «Automated Installation» (Erase a disk)
+  seleccionado; el desplegable Disk aparece vacío: clic en él,
+  luego **Enter** para confirmar «vda (42 GB) (/dev/vda)»
+  (sin el Enter, Next queda deshabilitado y un clic fuera
+  cierra el desplegable sin seleccionar).
+- Dos confirmaciones seguidas: «This will delete all the data on
+  vda…» (Yes con ratón) y «No partition table was found…»
+  (el clic en Yes NO la cierra; **Tab** hasta Yes — el foco pasa
+  de No a Yes — y **Enter**).
+- Advanced options: «Install the GRUB boot menu on: /dev/vda»
+  marcado.
+- Summary verificado: en_US, America/Mexico_City, Generic 105-key
+  PC - English (US), Reox/reox, autologin disabled, lmde,
+  bootloader en /dev/vda, Automated installation on vda (42 GB),
+  LVM y cifrado disabled.
+- Instalación completa en ~5 min (Copying files + slideshow);
+  diálogo «Installation finished» → desanexar sda ANTES de Yes
+  (el clic en Yes NO funciona en ese diálogo: Tab + Enter);
+  la VM queda en `shut off` tras el reinicio (igual que Sparky);
+  `virsh start` arranca del disco.
+- Verificación post-instalación: hostname `lmde`, `PRETTY_NAME="LMDE
+  7 (gigi)"`, kernel `6.12.48+deb13-amd64`, `/dev/vda3 31G 7.5G 26%
+  /` (el layout automático crea vda1 EFI + vda2 swap + vda3 root),
+  `/boot/efi/EFI/` con `debian`, zona `America/Mexico_City (CST,
+  -0600)`, ssh active, SSH reox/reoxlab OK desde HAL.
+- Medición: **media geométrica 1325.26**, 15/15 pruebas, host en
+  reposo; nbody 2.243 s; arranque userspace 10.675 s.
 
 ## 3. Procedimiento Ubiquity (bodhi, linuxlite, trisquel)
 
