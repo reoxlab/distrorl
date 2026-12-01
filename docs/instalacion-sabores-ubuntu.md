@@ -290,3 +290,37 @@ Kylin», pretty «Ubuntu 26.10»); la tabla desambigua con vm_name
 9.51 s (1 observacion; budgie 11.98, cinnamon 10.45 — los sabores
 con escritorio pesado arrancan mas lento que edubuntu 3.55 y
 kubuntu 3.17; queda como caveat de la revision).
+
+## 9. Reinstalacion de lubuntu 26.04.1 (2026-12-01, madrugada)
+
+La primera instalacion de lubuntu se perdio (disco recreado para
+budgie antes de medirla; ver seccion 6). Al reinstalarla, el arranque
+se quedo congelado en el logo UEFI 7+ min: el guest tenia IP (.85)
+pero nunca pidio el seed y la CPU estaba casi parada. Causa: el
+`virsh detach-disk sda --config` de la primera instalacion habia
+quitado el CDROM de la definicion persistente, y `hal-define.py`
+fallo con «domain lubuntu already exists with uuid ...» (no
+indefinia antes de definir), asi que la VM arranco con el
+kernel/initrd pero SIN la ISO: casper no encuentra el live y el
+arranque se para.
+
+Arreglos (para el futuro, en hal-define.py / kernel-boot.py):
+- `hal-define.py` debe indefinir el dominio antes de definirlo si
+  ya existe; en UEFI el undefine exige `--nvram` («cannot undefine
+  domain with nvram» sin el).
+- `kernel-boot.py --restore` define desde
+  `distrorl-backup/<vm>.xml` (UUID viejo); si el dominio se
+  redefinio con UUID nuevo, el restore falla con «already exists
+  with uuid». Usar en ese caso `distrorl-backup/hal/<vm>.xml` (el
+  XML base con el UUID vigente) y luego `detach-disk sda --config`.
+  OJO: undefine --nvram BORRA el NVRAM (entradas EFI del sistema
+  instalado); no usarlo en un dominio con el sistema ya instalado
+  sin respaldar el NVRAM.
+
+La reinstalacion por Calamares fue identica a la primera (Welcome
+> Mexico City > English US > Normal > Erase disk EFI 300 MiB +
+lubuntu_2604 39.71 GiB > reox/lubuntu/reoxlab1 > Install; cuelgue
+de reinicio, reset + start; openssh-server en sistema arrancado).
+Lubuntu quedo verificada (hostname lubuntu, «Ubuntu 26.04.1 LTS»,
+vda2 39G 7.9G, BootCurrent 0002, ssh active) y medida: 1266.18
+(15/15, host en reposo). LOTE 1 COMPLETO: 10/10 sabores medidos.
