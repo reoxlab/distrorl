@@ -9,7 +9,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | nobara 44 | 1142.65 | 6f65d9f | Calamares; os-release correcto (ID=nobara); raíz Btrfs (disco bajo, como openSUSE) |
-| ultramarine 44 | 678.02 | (este commit) | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
+| ultramarine 44 | 678.02 | 21a2149 | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
 
 ## En curso
 
