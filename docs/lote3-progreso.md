@@ -4,7 +4,7 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (7/10)
+## Hechas y commiteadas (8/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -14,7 +14,8 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | voyager 26.04.1 | 1311.69 | f48214f | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
 | linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
 | popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
-| zorinos 18.1 | 1266.98 | 8a05a49 | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
+| zorinos 18.1 | 1266.98 | 1734e3a | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
+| elementaryos 8.1 | 1473.36 | 170ba29 | Instalador propio; os-release ID=elementary (renombrado a elementaryos en el JSON); setup sin zona horaria (UTC->CST); LVM sin cifrado |
 
 ## En curso
 
@@ -271,7 +272,49 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   (os-release ID=zorin correcto): renombrado a zorinos-20261201-hal.json y
   distro.id corregido a zorinos, con nota en el JSON.
 
-## Pendientes (3/10)
+- **elementaryos 8.1** (20261201): MEDIDA 2026-12-01 ~20:00, geomean 1473.36 (15/15).
+  Instalación con el instalador propio de elementary OS 8 (io.elementary.installer):
+  idioma es, teclado Español (España), Borrar disco e instalar /dev/vda (LVM:
+  data-root ext4 36 GiB + EFI, sin swap), usuario Reox/reox, hostname elementaryos,
+  contraseña reoxlab; controladores propietarios de terceros NO incluidos; sin cifrado
+  (No cifrar); openssh-server instalado a mano y activado, ssh OK. Base Ubuntu 24.04.4
+  LTS (noble). Kernel 6.17.0-14-generic, gcc 13.3.0, glibc 2.39, python 3.12.3,
+  OpenSSL 3.0.13, DE pantheon-wayland.
+  ISO elementaryos-8.1-stable-amd64.20260219.iso (3.335.405.568 B) traída de Skynet
+  por LAN; sha256 bda93040d08c05911fb159f8150bf8f4ef2db6567ef6e2acd197cb6f395d3446
+  verificado en ambos lados (SHA oficial no verificado: la búsqueda no lo devolvió).
+  Host: Package 50 C antes, carga antes 0,85/0,48/0,61, máx durante 2,5/1,36/0,95,
+  nota reposo (14 muestras).
+  Medianas: 7zip-1t 5229,0 MIPS, 7zip-mt 22510,5 MIPS, build 0,064 s,
+  openssl 12641,85 MB/s, nbody 2,1964 s, mem-bw 29258,66 MiB/s, mem-lat 50,3 ns,
+  seq-read 8752,14 MiB/s, seq-write 3047,62 MiB/s (reps 3908/3048/1486: varianza
+  alta, caveat Lote 2), rand-read 258779,86 IOPS, rand-write 44161,73 IOPS
+  (reps 70242/44162/35411: varianza alta), sqlite 0,144 s (reps 0,552/0,134/0,144:
+  primera rep alta), boot kernel 2,126 s, userspace 1,36 s, graphical 1,347 s.
+  Caveats: geomean 1473,36, prácticamente empatada con peppermint 1473,09 (2.a del
+  lote tras emmabuntus 1616,24); userspace 1,36 s, el más rápido del lote (zorinos
+  6,48 s era el lento); seq-write y rand-write con varianza alta entre reps
+  (mediana robusta, protocolo 3 reps).
+  Incidencias: (1) el instalador NO responde a clics de puntero (ni QMP
+  input-send-event, ni xdotool click, ni eventos de ratón AT-SPI): pilotado por
+  AT-SPI (python3-gi, Atspi) + teclado QMP (qcodes minúsculos); (2) los clics QMP
+  caen ~7% arriba en Y (para pinchar en la coordenada de captura Y hay que apuntar
+  Y/0,925; p. ej. Seleccionar ~968,695); (3) el setup de primer arranque es el mismo
+  instalador (idioma/teclado/cuenta; sin pregunta de zona horaria): quedó UTC,
+  puesta a America/Mexico_City con timedatectl antes de medir; (4) el greeter
+  muestra «Cuenta desactivada» pero la cuenta funciona (login TTY y SSH OK);
+  (5) el mapa de teclado de la consola no era US (los caracteres |, =, $, - salían
+  mal en TTY3):  antes de teclear comandos; el layout X11 quedó
+  en es; (6) install-deps.sh: añadido elementary al caso apt (ID_LIKE trae ubuntu
+  debian, el fallback ya lo cubría; explícito por seguridad); (7) el botón de
+  reinicio del instalador no se usó: tras «retire el medio» la VM se apagó sola;
+  start con el CDROM ya expulsado; arranque desde disco al setup a la primera;
+  (8) el JSON salió como elementary-20261201.json (os-release ID=elementary
+  correcto): renombrado a elementaryos-20261201-hal.json y distro.id corregido a
+  elementaryos, con nota en el JSON; (9) el disco usa LVM (data-root) por defecto,
+  sin cifrado.
 
-- elementaryos, kdeneon, tuxedos.
-- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux, voyager, linuxmint, popos y zorinos; añadir las 3 restantes al medirlas.
+## Pendientes (2/10)
+
+- kdeneon, tuxedos.
+- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos y elementaryos; añadir kdeneon y tuxedos al medirlas.
