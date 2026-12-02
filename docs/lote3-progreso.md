@@ -4,7 +4,7 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (9/10)
+## Hechas y commiteadas (10/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | zorinos 18.1 | 1266.98 | 1734e3a | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
 | elementaryos 8.1 | 1473.36 | 170ba29 | Instalador propio; os-release ID=elementary (renombrado a elementaryos en el JSON); setup sin zona horaria (UTC->CST); LVM sin cifrado |
 | kdeneon User Edition | 1195.54 | 48b7b01 | Calamares; os-release ID=neon correcto (renombrado a kdeneon en el JSON); pilotado por xdotool vía SSH (sesión live Wayland) |
+| tuxedos 24.04.5 LTS | 1521.53 | 68b1816 | Calamares (tux-install.sh); os-release ID=tuxedo correcto (renombrado a tuxedos en el JSON); 1.er intento falló rsync 24 (apt en el live); 2.º intento con live en silencio OK |
 
 ## En curso
 
@@ -373,7 +374,51 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   (10) el teclado del live es español: type-es.py (mapa español); la consola TTY
   necesitó loadkeys us antes de teclear.
 
-## Pendientes (1/10)
+- **tuxedos 24.04.5 LTS** (20261201): MEDIDA 2026-12-01 ~21:28, geomean 1521.53 (15/15).
+  Instalación Calamares vía tux-install.sh (~3 min de copia): idioma español de España,
+  zona America/Mexico_City (clic en el mapa), teclado Spanish, Borrar disco /dev/vda
+  (GPT: EFI vda1 300 MiB FAT32 + ext4 vda2 39,71 GiB), sin cifrado (Standard installation,
+  diálogo LUKS2 rechazado); usuario Reox/reox, hostname tuxedos, contraseña reoxlab;
+  sesión Wayland (kwin-wayland). Base Ubuntu 24.04 (noble). Kernel 7.0.0-113038-tuxedo
+  (propio de TUXEDO), gcc 13.3.0, glibc 2.39, python 3.12.3, OpenSSL 3.0.13,
+  DE plasma (Plasma, Wayland).
+  ISO TUXEDO-OS-202610191505.iso (5.006.731.264 B) traída de Skynet por LAN;
+  sha256 25d5db9daceea96d332fea826f166890615abfd5f93b943019330e911bd19f26 verificado
+  en ambos lados. VM creada con hal-define.py (tuxedos añadido a LOTES_3; disco
+  compartido recreado vacío, CDROM SATA).
+  Host: Package 51 C antes, carga antes 0,79/0,36/0,39, máx durante 2,97/1,49/0,84,
+  nota reposo (13 muestras); 50 C tras apagar la VM.
+  Medianas: 7zip-1t 5204 MIPS, 7zip-mt 22517 MIPS, build 0,063 s,
+  openssl 12612 MB/s, nbody 2,2006 s, mem-bw 29234,73 MiB/s, mem-lat 49,15 ns,
+  seq-read 8982,46 MiB/s (reps 8982/9481/8904), seq-write 1635,78 MiB/s
+  (reps 1636/3737/284: varianza extrema, caveat Lote 2), rand-read 302706,7 IOPS,
+  rand-write 99636,64 IOPS (reps 106780/67355/99637: varianza alta), sqlite 0,084 s,
+  boot kernel 2,1 s, userspace 1,726 s, graphical 1,702 s.
+  Caveats: geomean 1521.53, 3.ª del lote 3 (solo emmabuntus 1616,24 y linuxmint 1538,08
+  por encima); seq-write con varianza extrema entre reps (mediana robusta, protocolo
+  3 reps); rand-write también con varianza alta.
+  Incidencias: (1) la primera corrida del instalador (autostart) se cerró tras la
+  página de teclado sin mensaje ni log (el progreso «Configurando locales / Instalar
+  paquetes» llegó al 50% y la ventana desapareció); se relanzó desde terminal con
+  sudo -H /usr/bin/tux-install.sh; (2) el primer intento de instalación falló en
+  unpackfs: «No se pudo desempaquetar la imagen /tmp/calamares — Falló la sincronización
+  mediante rsync con el código de error 24» (log /var/log/tux-install-log, job 12/39);
+  la causa más probable es el apt update que corría en la sesión live durante la copia
+  (los espejos de TUXEDO iban a ~200 kB/s y aún descargaban listas); reintento con la
+  sesión live en silencio (packagekitd y DiscoverNotifier matados, sin apt) completó
+  la instalación en ~3 min; (3) Calamares no responde a clics QMP en Siguiente/Instalar
+  (sí en radios, combos y diálogos): se avanzó con clic en Siguiente + Tab (foco en
+  Atrás) + Tab + Espacio; (4) el instalador no trae openssh-server: instalado a mano
+  en el sistema instalado y habilitado (ssh activo en :22) antes de medir;
+  DiscoverNotifier y packagekit detenidos antes de medir; (5) tras «Hemos terminado»
+  el instalador apagó la VM (no reinició): arranque desde disco con el CDROM ya
+  desprendido (virsh detach-disk + start); (6) install-deps.sh no necesitó cambios:
+  ID=tuxedo no está en el caso apt pero ID_LIKE trae «ubuntu debian» y el fallback
+  lo cubre; (7) el JSON salió como tuxedo-20261201.json (os-release ID=tuxedo
+  correcto): renombrado a tuxedos-20261201-hal.json y distro.id corregido a tuxedos,
+  con notas en el JSON.
 
-- tuxedos.
-- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos y kdeneon; añadir tuxedos al medirla.
+## Lote 3 cerrado (10/10)
+
+- Lote 3 cerrado 2026-12-01 ~21:30: 10/10 medidas (15/15 cada una).
+  Geomean: emmabuntus 1616.24, linuxmint 1538.08, tuxedos 1521.53, elementaryos 1473.36, peppermint 1473.09, primtux 1467.76, voyager 1311.69, zorinos 1266.98, kdeneon 1195.54, popos 1134.56.
