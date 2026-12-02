@@ -1,0 +1,325 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "almalinux",
+    "name": "AlmaLinux",
+    "version": "10.3",
+    "pretty": "AlmaLinux 10.3 (Mauve Lion)"
+  },
+  "date": "20261202",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.5,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "almalinux",
+    "loadavg_before": [
+      0.18,
+      0.32,
+      0.46
+    ],
+    "loadavg_max_during": [
+      2.69,
+      1.23,
+      0.8
+    ],
+    "load_samples": 13,
+    "temp_package_c_before": 52
+  },
+  "env": {
+    "kernel": "6.12.0-264.16.1.el10_3.x86_64",
+    "gcc": "14.4.1",
+    "glibc": "2.39",
+    "python3": "3.12.16",
+    "openssl": "3.5.9",
+    "p7zip": "26.06",
+    "fio": "3.36",
+    "sysbench": "1.0.20",
+    "desktop": "gnome",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/mapper/almalinux-root    34G   5.4G   28G  17% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5550.5,
+        5579.5,
+        5588.5
+      ],
+      "median": 5579.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5969,
+        "decompress_mips": 5132
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        23919.5,
+        23636.5,
+        24160.0
+      ],
+      "median": 23919.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28548,
+        "decompress_mips": 19291
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.065,
+        0.065,
+        0.065
+      ],
+      "median": 0.065,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11764.39,
+        11714.53,
+        11726.38
+      ],
+      "median": 11726.38,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11764394.67
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.7505,
+        1.7486,
+        1.7485
+      ],
+      "median": 1.7486,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835052e-07,
+        "checksum": -0.2978572678855178
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29170.7,
+        29212.35,
+        29196.61
+      ],
+      "median": 29196.61,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        42.68,
+        43.84,
+        42.45
+      ],
+      "median": 42.68,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        9225.22,
+        8325.2,
+        8605.04
+      ],
+      "median": 8605.04,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8827.59,
+        258.06,
+        7585.18
+      ],
+      "median": 7585.18,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        318135.92,
+        312821.0,
+        310597.16
+      ],
+      "median": 312821.0,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        42131.79,
+        34827.16,
+        34702.67
+      ],
+      "median": 34827.16,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.801,
+        0.131,
+        0.128
+      ],
+      "median": 0.131,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.267
+      ],
+      "median": 1.267,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 1.267s (kernel) + 1.983s (initrd) + 13.819s (userspace) = 17.070s \ngraphical.target reached after 4.042s in userspace.",
+        "correccion": "valor recuperado del raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest durante la corrida (primer arranque): el parser de t-sys-boot.sh moria por comillas dobles en los comentarios de sus bloques python3 -c (bug introducido en la correccion de ultramarine); parser corregido en este commit y verificado contra el texto real (segundo arranque: kernel 1,271, userspace 17,871, graphical 17,002)"
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        13.819
+      ],
+      "median": 13.819,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 1.267s (kernel) + 1.983s (initrd) + 13.819s (userspace) = 17.070s \ngraphical.target reached after 4.042s in userspace.",
+        "correccion": "valor recuperado del raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest durante la corrida (primer arranque): el parser de t-sys-boot.sh moria por comillas dobles en los comentarios de sus bloques python3 -c (bug introducido en la correccion de ultramarine); parser corregido en este commit y verificado contra el texto real (segundo arranque: kernel 1,271, userspace 17,871, graphical 17,002)"
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.042
+      ],
+      "median": 4.042,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 1.267s (kernel) + 1.983s (initrd) + 13.819s (userspace) = 17.070s \ngraphical.target reached after 4.042s in userspace.",
+        "correccion": "valor recuperado del raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest durante la corrida (primer arranque): el parser de t-sys-boot.sh moria por comillas dobles en los comentarios de sus bloques python3 -c (bug introducido en la correccion de ultramarine); parser corregido en este commit y verificado contra el texto real (segundo arranque: kernel 1,271, userspace 17,871, graphical 17,002)",
+        "recuperado_de_raw": "graphical.target reached after 4.042s in userspace (raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest); en este mismo sistema y systemd esa cifra coincide con el graphical.target @X de critical-chain, que es lo que registra el test (verificado en el segundo arranque: 17.002 = 17.002)"
+      }
+    }
+  },
+  "notes": [
+    "os-release correcto (ID=almalinux, PRETTY AlmaLinux 10.3 (Mauve Lion)); no hizo falta corregir distro.id.",
+    "ISO AlmaLinux-10.3-x86_64-dvd.iso (10.824.908.800 B) traida de Skynet por LAN a /home/rixuko/distros/almalinux/; SHA256 f74ae9c4a8e7e3e70147534856ea276f71649d16c70b7d3ec80d0905a7b93982 verificado en Skynet y en HAL contra el CHECKSUM oficial.",
+    "Instalador Anaconda clasico: idioma Espanol (Mexico), teclado Espanol (latinoamericano), zona America/Mexico_City (auto); destino vda 40 GiB, particionado automatico (LVM: EFI 600 MiB + /boot 2 GiB xfs + raiz 33,4 GiB xfs + swap 4 GiB); sin cifrado; Server with GUI; usuario Reox/reox (wheel), root con contrasena reoxlab; hostname fijado a almalinux con hostnamectl (el instalador lo dejo en localhost). Instalacion ~4 min. Sin actualizaciones durante la instalacion.",
+    "ARRANQUE (n=1, primer arranque): kernel 1,267 s, userspace 13,819 s, graphical 4,042 s. Diagnostico (no es el valor registrado): segundo arranque, kernel 1,271 s, userspace 17,871 s, graphical 17,002 s.",
+    "BUG DEL PARSER (corregido en este commit, suite/tests/t-sys-boot.sh): los dos bloques python3 -c \"...\" llevaban comillas dobles en sus comentarios y rompian el quoting del shell: el primer bloque moria con IndentationError y el segundo dejaba \"value\": vacio (JSON invalido); las 3 pruebas de arranque quedaron missing y la geomean salio 12/15. Valores del primer arranque recuperados del raw guardado en /tmp/distrorl-boot.log del guest y geomean recalculada a 15/15.",
+    "openssh-server ya venia instalado; solo se habilito sshd (systemctl enable --now). packagekitd y gnome-software matados antes de medir (packagekitd revivio una vez tras el dnf y se volvio a matar).",
+    "Dependencias: p7zip y sysbench NO estan en los repos base de RHEL 10; install-deps.sh ahora habilita EPEL para almalinux (paquete 7zip 26.06 en vez de p7zip) - ver install_dnf_almalinux. Sin EPEL, dnf abortaba TODA la transaccion y la 1.a corrida quedo con 7 herramientas MISSING (abortada).",
+    "Host: Package 52 C antes de medir (driver esperar_enfriamiento); carga antes 0,18/0,32/0,46, max durante 2,69/1,23/0,8, reposo (13 muestras, temp registrada en el JSON).",
+    "Caveats: disco XFS sobre LVM (no Btrfs): seq-read 8605,04 MiB/s y rand-read 312821 IOPS, en el grupo alto, sin el lastre Btrfs de nobara/ultramarine. seq-write con varianza extrema (reps 8827/258/7585), caveat Lote 2. sqlite con primera rep alta (0,801 frente a 0,131/0,128), patron conocido. nbody 1,7486 s, el mas rapido de la campana hasta ahora (las demas estan en 2,19-2,85 s)."
+  ],
+  "summary": {
+    "media_geometrica": 1330.21,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}

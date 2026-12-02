@@ -26,6 +26,17 @@ install_apt() {
 install_dnf() {
     sudo dnf install -y gcc make p7zip fio sysbench openssl git python3
 }
+# Instala las dependencias en AlmaLinux 10 con dnf + EPEL.
+# Sin parametros. AlmaLinux/RHEL 10 no trae p7zip ni sysbench en sus repos
+# base: p7zip no existe en EL10 (el paquete se llama 7zip y vive en EPEL) y
+# sysbench tambien es de EPEL. Sin EPEL, dnf aborta TODA la transaccion y
+# gcc/make/fio/git quedan MISSING (1.a corrida 2026-12-02, abortada).
+# EPEL solo anade configuracion de repos; las herramientas medidas son las
+# mismas que en las demas distros. Usa sudo.
+install_dnf_almalinux() {
+    sudo dnf install -y epel-release
+    sudo dnf install -y gcc make 7zip fio sysbench openssl git python3
+}
 # Instala las dependencias en openSUSE con zypper.
 # Sin parametros. Paquetes: gcc, make, p7zip, fio, sysbench, openssl, git,
 # python3. --non-interactive para no pedir confirmacion. Usa sudo.
@@ -47,7 +58,10 @@ case "$ID" in
     # la cubriria); explicita por seguridad, como se hizo en el lote 3 con
     # peppermint, linuxmint, zorin, elementary y neon.
     # Ultramarine 44: ID=ultramarine, ID_LIKE=rhel fedora (mismo caso).
+    # AlmaLinux 10.3: ID=almalinux, ID_LIKE=rhel centos fedora; NO cae a
+    # install_dnf: necesita EPEL (7zip/sysbench) — ver install_dnf_almalinux.
     fedora|nobara|ultramarine) install_dnf ;;
+    almalinux) install_dnf_almalinux ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
     *)

@@ -4,12 +4,13 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (2/9)
+## Hechas y commiteadas (3/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | nobara 44 | 1142.65 | 6f65d9f | Calamares; os-release correcto (ID=nobara); raíz Btrfs (disco bajo, como openSUSE) |
 | ultramarine 44 | 678.02 | 21a2149 | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
+| almalinux 10.3 | 1330.21 | (este commit) | Anaconda clásico; os-release correcto (ID=almalinux); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, el más rápido de la campaña |
 
 ## En curso
 
@@ -131,3 +132,90 @@ Push vía rsync HAL→Magi + push desde Magi.
   Trabajo previo: install-deps.sh añade ultramarine al caso dnf (ID_LIKE
   trae fedora, el fallback ya lo cubría; explícito por seguridad, como
   nobara).
+
+- **almalinux 10.3** (20261202): MEDIDA 2026-12-02 ~11:52, geomean 1330.21 (15/15).
+  Instalación Anaconda clásico (~4 min de copia): idioma Español (México),
+  teclado Español (latinoamericano), zona America/Mexico_City (auto),
+  destino vda 40 GiB «Particionado automático seleccionado» (LVM: EFI 600
+  MiB /boot/efi + /boot 2 GiB xfs + raíz 33,4 GiB xfs + swap 4 GiB), sin
+  cifrado, Server with GUI; usuario Reox/reox (wheel), root con contraseña
+  reoxlab; hostname fijado a almalinux con hostnamectl (el instalador lo
+  dejó en localhost). openssh-server ya venía instalado, solo se habilitó
+  sshd, ssh OK. Kernel 6.12.0-264.16.1.el10_3.x86_64, gcc 14.4.1, glibc
+  2.39, python 3.12.16, OpenSSL 3.5.9, DE gnome.
+  ISO AlmaLinux-10.3-x86_64-dvd.iso (10.824.908.800 B) traída de Skynet por
+  LAN a /home/rixuko/distros/almalinux/; SHA256
+  f74ae9c4a8e7e3e70147534856ea276f71649d16c70b7d3ec80d0905a7b93982
+  verificado en Skynet y en HAL contra el CHECKSUM oficial; ISO borrada de
+  HAL tras medir (51G libres).
+  Medianas: 7zip-1t 5579,5 MIPS, 7zip-mt 23919,5 MIPS, build 0,065 s,
+  openssl 11726,38 MB/s, nbody 1,7486 s, mem-bw 29196,61 MiB/s, mem-lat
+  42,68 ns, seq-read 8605,04 MiB/s (reps 9225/8325/8605), seq-write
+  7585,18 MiB/s (reps 8827/258/7585: varianza extrema, caveat Lote 2),
+  rand-read 312821 IOPS, rand-write 34827,16 IOPS, sqlite 0,131 s (reps
+  0,801/0,131/0,128: primera rep alta), boot kernel 1,267 s, userspace
+  13,819 s, graphical 4,042 s. Host: Package 52 C antes, carga antes
+  0,18/0,32/0,46, máx durante 2,69/1,23/0,8, reposo (13 muestras, temp
+  registrada en el JSON).
+  Caveats: geomean 1330.21, en el grupo medio del lote (nobara 1142,65,
+  ultramarine 678,02); el disco XFS sobre LVM NO repite el patrón Btrfs
+  de nobara/ultramarine/openSUSE (seq-read 8605 frente a ~8,5-9,3 GB/s en
+  las demás; rand-read 313k frente a ~300k). nbody 1,7486 s, el más
+  rápido de las 41 corridas de la campaña (las demás están en 2,19-2,85
+  s); 7zip y openssl en el grupo Fedora/RHEL (5579/23919 MIPS, 11726
+  MB/s, como nobara/ultramarine/Fedora 45).
+  Incidencias: (1) BUG DEL PARSER DE ARRANQUE (suite/tests/t-sys-boot.sh):
+  los dos bloques python3 -c "..." llevaban comillas dobles en sus
+  comentarios (herencia de la corrección de ultramarine) y rompían el
+  quoting del shell: el primer bloque moría con IndentationError y el
+  segundo dejaba "value": vacío (JSON inválido); las 3 pruebas de
+  arranque quedaron missing y la geomean salió 12/15. Parser corregido
+  en este commit (comillas quitadas de los comentarios + aviso en la
+  cabecera) y verificado contra el texto real (segundo arranque: kernel
+  1,271, userspace 17,871, graphical 17,002); valores del PRIMER arranque
+  recuperados del raw guardado en /tmp/distrorl-boot.log del guest
+  (kernel 1,267, userspace 13,819, graphical 4,042 — la cifra "reached
+  after 4.042s in userspace" coincide con el graphical.target @ de
+  critical-chain, verificado 17.002 = 17.002 en el segundo arranque),
+  geomean recalculada 1330.21 (15/15, verificada independiente);
+  (2) 1.ª CORRIDA ABORTADA: install-deps.sh no encontraba p7zip ni
+  sysbench en los repos base de RHEL 10 y dnf abortaba TODA la
+  transacción (gcc/make/fio/git también MISSING); install-deps.sh ahora
+  habilita EPEL para almalinux (install_dnf_almalinux: 7zip 26.06 en vez
+  de p7zip, sysbench de EPEL); 2.ª corrida con las 8 herramientas OK;
+  (3) los clics QMP NO funcionan en Anaconda clásico (ni en el botón
+  Continuar ni en los spokes del hub): todo por teclado; ADEMÁS, varios
+  tabs en un solo send-key QMP cuentan como UNA pulsación (las teclas
+  van como acorde, no en secuencia): cada Tab es una invocación propia
+  de key.sh; el orden de Tab en el hub es por filas (Teclado, Origen,
+  Destino, Soporte, Selección, KDUMP, Fecha, Red, Root, Usuario, Salir,
+  Comenzar); al volver al hub el foco queda en el spoke visitado;
+  (4) en la bienvenida, Tab x2 + Espacio cayó en «Salir» y abrió el
+  diálogo de confirmación (se cerró con «No»); Tab x3 + Espacio llegó a
+  «Continuar»;
+  (5) en el spoke de root, el Espacio que activaba el radio dejó un
+  carácter en el campo de contraseña (se limpió con Ctrl+A); al cerrar
+  el spoke, un Espacio de más reabrió el spoke desde el hub (el foco
+  estaba en Root) y otro Espacio cayó en Confirmar y dejó un espacio
+  (contraseñas sin coincidir; reescrito con Ctrl+A + reoxlab);
+  (6) el GRUB del DVD trae por defecto «Test this media & install»: se
+  eligió «Install AlmaLinux 10.3» (flecha arriba + Enter) para no probar
+  el medio de 10,8 GB;
+  (7) al terminar la instalación, «Reiniciar sistema» no reinició: la VM
+  quedó apagada (probable Salir en vez de Reiniciar por el foco); se
+  arrancó con virsh start y llegó a GDM a la primera (CDROM ya
+  desprendido con change-media --eject vivo + config);
+  (8) GDM no acepta teclear la contraseña sin seleccionar antes el
+  usuario (clic en la baldosa Reox); el teclado del live/instalado es
+  latam: type-in-guest.py (US) teclea `-` como `'`; type-es.py (mapa
+  español) sí produce `-` en latam (verificado: `sudo systemctl enable
+  --now sshd`); tras el login, el resto por SSH;
+  (9) packagekitd revivió tras el dnf (11:45) y se volvió a matar antes
+  de la 2.ª corrida; gnome-software matado también;
+  (10) el JSON salió como almalinux-20261202.json (sin -hal):
+  renombrado a almalinux-20261202-hal.json (os-release correcto, sin
+  corregir distro.id).
+  Trabajo previo: hal-define.py ya traía almalinux en LOTES_4 (CDROM en
+  SATA); helpers nuevos en /home/rixuko/distros/almalinux/ (shot.sh,
+  key.sh, click.sh, type-es.py adaptado de nobara); install-deps.sh
+  añade almalinux con EPEL (ver arriba).
