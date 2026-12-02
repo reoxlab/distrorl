@@ -8,7 +8,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
-| nobara 44 | 1142.65 | (este commit) | Calamares; os-release correcto (ID=nobara); raíz Btrfs (disco bajo, como openSUSE) |
+| nobara 44 | 1142.65 | 6f65d9f | Calamares; os-release correcto (ID=nobara); raíz Btrfs (disco bajo, como openSUSE) |
 
 ## En curso
 
