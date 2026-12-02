@@ -16,7 +16,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
 | zorinos 18.1 | 1266.98 | 1734e3a | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
 | elementaryos 8.1 | 1473.36 | 170ba29 | Instalador propio; os-release ID=elementary (renombrado a elementaryos en el JSON); setup sin zona horaria (UTC->CST); LVM sin cifrado |
-| kdeneon User Edition | 1195.54 | f1e3b33 | Calamares; os-release ID=neon correcto (renombrado a kdeneon en el JSON); pilotado por xdotool vía SSH (sesión live Wayland) |
+| kdeneon User Edition | 1195.54 | 48b7b01 | Calamares; os-release ID=neon correcto (renombrado a kdeneon en el JSON); pilotado por xdotool vía SSH (sesión live Wayland) |
 
 ## En curso
 
