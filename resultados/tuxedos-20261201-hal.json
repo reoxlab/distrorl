@@ -1,0 +1,317 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "tuxedos",
+    "name": "TUXEDO OS",
+    "version": "24.04",
+    "pretty": "TUXEDO OS"
+  },
+  "date": "20261201",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "tuxedos",
+    "loadavg_before": [
+      0.79,
+      0.36,
+      0.39
+    ],
+    "loadavg_max_during": [
+      2.97,
+      1.49,
+      0.84
+    ],
+    "load_samples": 13
+  },
+  "env": {
+    "kernel": "7.0.0-113038-tuxedo",
+    "gcc": "13.3.0",
+    "glibc": "2.39",
+    "python3": "3.12.3",
+    "openssl": "3.0.13",
+    "p7zip": "23.01",
+    "fio": "3.36",
+    "sysbench": "1.0.20",
+    "desktop": "plasma",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda2         39G    11G   27G  28% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5193.5,
+        5204.0,
+        5211.0
+      ],
+      "median": 5204.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5358,
+        "decompress_mips": 5029
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        22517.0,
+        22358.5,
+        22681.5
+      ],
+      "median": 22517.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 26113,
+        "decompress_mips": 18921
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.064,
+        0.061,
+        0.063
+      ],
+      "median": 0.063,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        12599.75,
+        12612.0,
+        12685.46
+      ],
+      "median": 12612.0,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 12599749.29
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.2003,
+        2.2006,
+        2.2025
+      ],
+      "median": 2.2006,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29208.8,
+        29234.73,
+        29236.39
+      ],
+      "median": 29234.73,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        49.42,
+        48.64,
+        49.15
+      ],
+      "median": 49.15,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8982.46,
+        9481.48,
+        8904.35
+      ],
+      "median": 8982.46,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        1635.78,
+        3737.23,
+        284.13
+      ],
+      "median": 1635.78,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        303758.98,
+        302357.55,
+        302706.7
+      ],
+      "median": 302706.7,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        106779.63,
+        67354.57,
+        99636.64
+      ],
+      "median": 99636.64,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.083,
+        0.084,
+        0.085
+      ],
+      "median": 0.084,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.1
+      ],
+      "median": 2.1,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.100s (kernel) + 1.726s (userspace) = 3.826s \ngraphical.target reached after 1.702s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.726
+      ],
+      "median": 1.726,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.100s (kernel) + 1.726s (userspace) = 3.826s \ngraphical.target reached after 1.702s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.702
+      ],
+      "median": 1.702,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "distro.id tuxedo->tuxedos (nombre de campana; os-release ID=tuxedo correcto, PRETTY TUXEDO OS).",
+    "Instalador Calamares (tux-install.sh); idioma espanol de Espana, teclado Spanish, zona America/Mexico_City (elegida en el mapa); fecha del JSON 20261201 correcta.",
+    "Disco: Borrar disco /dev/vda (GPT: EFI vda1 300 MiB FAT32 + ext4 vda2 39,71 GiB); sin cifrado (Standard installation); usuario Reox/reox, hostname tuxedos; sesion Wayland (kwin-wayland).",
+    "Primer intento de instalacion fallo: rsync (unpackfs) error 24 mientras apt update corria en la sesion live; reintento con la sesion live en silencio (sin apt, packagekit ni Discover) completo la instalacion.",
+    "La primera corrida del instalador (autostart) se cerro tras la pagina de teclado sin mensaje; se relanzo desde terminal con tux-install.sh.",
+    "Antes de medir: openssh-server instalado y habilitado (no venia en el sistema instalado); DiscoverNotifier y packagekit detenidos.",
+    "Tras la instalacion el instalador apago la VM (no reinicio); arranque desde disco con el CDROM desprendido."
+  ],
+  "summary": {
+    "media_geometrica": 1521.53,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}

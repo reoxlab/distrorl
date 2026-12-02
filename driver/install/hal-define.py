@@ -116,6 +116,7 @@ LOTES_3 = {
     "zorinos": "Zorin-OS-18.1-Core-64-bit.iso",
     "elementaryos": "elementaryos-8.1-stable-amd64.20260219.iso",
     "kdeneon": "neon-user-desk-20261025-1825.iso",
+    "tuxedos": "TUXEDO-OS-202610191505.iso",
 }
 CDROM_SATA |= set(LOTES_3)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
