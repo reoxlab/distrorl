@@ -13,7 +13,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | primtux 9 | 1467.76 | 4cd02cc | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
 | voyager 26.04.1 | 1311.69 | f48214f | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
 | linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
-| popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
+| popos 24.04 | 1134.56 | 3c2b83f | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
 
 ## En curso
 
