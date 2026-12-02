@@ -43,7 +43,10 @@ install_pacman() {
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
-    fedora) install_dnf ;;
+    # Nobara 44: ID=nobara, ID_LIKE trae rhel/centos/fedora (el fallback ya
+    # la cubriria); explicita por seguridad, como se hizo en el lote 3 con
+    # peppermint, linuxmint, zorin, elementary y neon.
+    fedora|nobara) install_dnf ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
     *)

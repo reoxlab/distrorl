@@ -119,6 +119,30 @@ LOTES_3 = {
     "tuxedos": "TUXEDO-OS-202610191505.iso",
 }
 CDROM_SATA |= set(LOTES_3)
+
+# Lote 4 de la campana (2026-12-02): 9 distros de la familia Fedora/RHEL.
+# VM -> ISO. A diferencia de los lotes 2 y 3, cada ISO vive en la carpeta
+# de trabajo de su distro en /home/rixuko/distros/<distro>/ (ahi quedan
+# tambien los helpers type*.py/click*.sh de cada instalacion), por eso las
+# rutas son absolutas (adaptar_sabor las acepta, como hizo con spirallinux
+# en el lote 2). Nombres de ISO verificados en Skynet el 2026-12-02
+# (/mnt/hdd1/distros/<distro>/); solo nobara esta ya en HAL, el resto lo
+# trae cada trabajador por LAN antes de medir. Misma plantilla y mismo
+# disco de trabajo compartido que los lotes 2 y 3.
+LOTES_4 = {
+    "nobara": "/home/rixuko/distros/nobara/Nobara-44-Official-2026-10-13.iso",
+    "ultramarine": "/home/rixuko/distros/ultramarine/ultramarine-budgie-44-live-anaconda-x86_64.iso",
+    "almalinux": "/home/rixuko/distros/almalinux/AlmaLinux-10.3-x86_64-dvd.iso",
+    "rockylinux": "/home/rixuko/distros/rockylinux/Rocky-10.3-x86_64-dvd1.iso",
+    "centosstream": "/home/rixuko/distros/centosstream/CentOS-Stream-10-20261124.0-x86_64-dvd1.iso",
+    "openmandriva": "/home/rixuko/distros/openmandriva/openmandriva-6.0-plasma6-x11.x86_64.iso",
+    "mageia": "/home/rixuko/distros/mageia/Mageia-10-x86_64.iso",
+    "pclinuxos": "/home/rixuko/distros/pclinuxos/pclinuxos64-kde-2026.11.iso",
+    "opensuseleap": "/home/rixuko/distros/opensuseleap/Leap-16.1-offline-installer-x86_64.install.iso",
+}
+# Lote 4 (familia Fedora/RHEL): mismo motivo que los lotes 2 y 3; nobara
+# usa Anaconda como fedora-45, que ya necesitaba el CDROM en SATA.
+CDROM_SATA |= set(LOTES_4)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
 # cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
 # discos de las 6 base.
@@ -235,7 +259,7 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    _lotes = LOTES_2 | LOTES_3
+    _lotes = LOTES_2 | LOTES_3 | LOTES_4
     if vm in _lotes:
         # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
         _iso = _lotes[vm]
@@ -243,7 +267,7 @@ def adaptar_sabor(vm):
     elif vm in SABORES_UBUNTU:
         iso = DIR_ISOS / SABORES_UBUNTU[vm]
     else:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2 y LOTES_3): {vm}")
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3 y LOTES_4): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -323,12 +347,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3:
+        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
         else:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU y LOTES_2): {vm}")
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3 y LOTES_4): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)
