@@ -12,7 +12,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
 | primtux 9 | 1467.76 | 97b464d | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
 | voyager 26.04.1 | 1311.69 | 074e06e | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
-| linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
+| linuxmint 22.3 | 1538.08 | 8d2cd74 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
 
 ## En curso
 
