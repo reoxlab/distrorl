@@ -14,7 +14,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | voyager 26.04.1 | 1311.69 | f48214f | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
 | linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
 | popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
-| zorinos 18.1 | 1266.98 | 1734e3a | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
+| zorinos 18.1 | 1266.98 | 8a05a49 | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
 
 ## En curso
 
