@@ -1,0 +1,311 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "zorinos",
+    "name": "Zorin OS",
+    "version": "18",
+    "pretty": "Zorin OS 18.1"
+  },
+  "date": "20261201",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "zorinos",
+    "loadavg_before": [
+      0.66,
+      1.2,
+      1.6
+    ],
+    "loadavg_max_during": [
+      2.89,
+      1.82,
+      1.75
+    ],
+    "load_samples": 13
+  },
+  "env": {
+    "kernel": "7.0.0-44-generic",
+    "gcc": "13.3.0",
+    "glibc": "2.39",
+    "python3": "3.12.3",
+    "openssl": "3.0.13",
+    "p7zip": "23.01",
+    "fio": "3.36",
+    "sysbench": "1.0.20",
+    "desktop": "gnome",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda2         39G    10G   27G  28% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5217.5,
+        5214.5,
+        5197.0
+      ],
+      "median": 5214.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5396,
+        "decompress_mips": 5039
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        22024.0,
+        22411.5,
+        22675.5
+      ],
+      "median": 22411.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 25887,
+        "decompress_mips": 18161
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.07,
+        0.062,
+        0.063
+      ],
+      "median": 0.063,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        12658.36,
+        12626.18,
+        12627.09
+      ],
+      "median": 12627.09,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 12658360.32
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.1928,
+        2.1943,
+        2.1919
+      ],
+      "median": 2.1928,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29299.64,
+        29262.13,
+        29213.24
+      ],
+      "median": 29262.13,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        49.29,
+        51.33,
+        53.35
+      ],
+      "median": 51.33,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8605.04,
+        8462.81,
+        9394.5
+      ],
+      "median": 8605.04,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4357.45,
+        382.52,
+        4571.43
+      ],
+      "median": 4357.45,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        302357.55,
+        309497.05,
+        308404.71
+      ],
+      "median": 308404.71,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        101645.6,
+        52240.73,
+        67337.27
+      ],
+      "median": 67337.27,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.054,
+        0.155,
+        0.139
+      ],
+      "median": 0.155,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.115
+      ],
+      "median": 2.115,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.115s (kernel) + 6.475s (userspace) = 8.591s \ngraphical.target reached after 6.420s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        6.475
+      ],
+      "median": 6.475,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.115s (kernel) + 6.475s (userspace) = 8.591s \ngraphical.target reached after 6.420s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        6.42
+      ],
+      "median": 6.42,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "distro.id zorin->zorinos (nombre de campana; os-release ID=zorin correcto, PRETTY Zorin OS 18.1)."
+  ],
+  "summary": {
+    "media_geometrica": 1266.98,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}

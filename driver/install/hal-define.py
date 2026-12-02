@@ -113,6 +113,7 @@ LOTES_3 = {
     "voyager": "Voyager-26.04.1-lts-amd64.iso",
     "linuxmint": "linuxmint-22.3-cinnamon-64bit.iso",
     "popos": "pop-os_24.04_amd64_generic_28.iso",
+    "zorinos": "Zorin-OS-18.1-Core-64-bit.iso",
 }
 CDROM_SATA |= set(LOTES_3)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de

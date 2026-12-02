@@ -4,7 +4,7 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (6/10)
+## Hechas y commiteadas (7/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -13,7 +13,8 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | primtux 9 | 1467.76 | 4cd02cc | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
 | voyager 26.04.1 | 1311.69 | f48214f | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
 | linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
-| popos 24.04 | 1134.56 | 3c2b83f | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
+| popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
+| zorinos 18.1 | 1266.98 | 1734e3a | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
 
 ## En curso
 
@@ -225,7 +226,52 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   bienvenida) se abrió al primer inicio de sesión: no roba el foco de
   la terminal, se ignoró.
 
-## Pendientes (4/10)
+- **zorinos 18.1** (20261201): MEDIDA 2026-12-01 ~19:05, geomean 1266.98 (15/15).
+  Instalación Ubiquity (~10 min de copia + terceros): idioma es, zona America/Mexico_City
+  (Mexico City), teclado Spanish, Borrar disco /dev/vda (GPT: EFI vda1 512 MiB FAT32 +
+  ext4 vda2 39 GiB, sin swap), usuario Reox/reox, hostname zorinos, contraseña reoxlab;
+  sin cifrado (Funcionalidades avanzadas: Ninguna seleccionada); Descargar
+  actualizaciones desmarcado, programas de terceros marcados; openssh-server instalado
+  a mano y activado, ssh OK. Base Ubuntu 24.04 (noble). Kernel 7.0.0-44-generic,
+  gcc 13.3.0, glibc 2.39, python 3.12.3, OpenSSL 3.0.13, DE gnome.
+  ISO Zorin-OS-18.1-Core-64-bit.iso (3.909.091.328 B) traída de Skynet por LAN;
+  sha256 44649b97bd307fc4c8529205d098ebbf98575a1e1ba2ee7d7005b697af1721d5 verificado
+  en ambos lados. Host: Package 56 C antes, 70 C máx durante la medición,
+  carga antes 0,66/1,2/1,6, máx durante 2,89/1,82/1,75, nota reposo (13 muestras).
+  Medianas: 7zip-1t 5214,5 MIPS, 7zip-mt 22411,5 MIPS, build 0,063 s,
+  openssl 12627,09 MB/s, nbody 2,1928 s, mem-bw 29262,13 MiB/s, mem-lat 51,33 ns,
+  seq-read 8605,04 MiB/s, seq-write 4357,45 MiB/s (reps 4357/382/4571: varianza
+  extrema, caveat Lote 2), rand-read 308404,71 IOPS, rand-write 67337,27 IOPS
+  (reps 101645/52240/67337: varianza alta), sqlite 0,155 s (reps 1,054/0,155/0,139:
+  primera rep alta), boot kernel 2,115 s, userspace 6,475 s, graphical 6,42 s.
+  Caveats: geomean 1266.98, 2.o más bajo del lote 3 (solo popos 1134,56 por debajo;
+  voyager 1311,69 era el mínimo); 7zip y mem-lat en el grupo bajo del lote
+  (como primtux/linuxmint/popos, misma base noble); userspace 6,48 s frente a ~2 s
+  en las demás (posible carga de primer arranque GNOME durante la medición;
+  no se re-midió, protocolo: 3 reps mediana, n=1 en arranque).
+  Incidencias: (1) key.sh heredado de popos usa qcodes QMP en MAYUSCULAS
+  (KEY_TAB, KEY_ENTER...): QMP los ignora en silencio (devuelve {} sin error);
+  los qcodes válidos son minúsculos (tab, spc, ret, shift, ctrl, alt): con ellos
+  el teclado funciona y los botones inferiores se alcanzan por Tab/Espacio;
+  (2) los clics QMP caen ~23 px a la izquierda y ~25 px arriba (Tijuana en vez
+  de Mexico City en el mapa): compensar +23/+25 al pinchar (Mexico City ~335,417);
+  (3) un Espacio cayó en el campo de hostname y lo invalidó (Ubiquity lo vació
+  con Solo puede contener letras...): reescrito tras Ctrl+A+Supr;
+  (4) el botón Reiniciar ahora del instalador no responde: destroy + start con
+  el CDROM ya desprendido (--config); arranque desde disco al greeter a la primera;
+  (5) GNOME Software empezó a instalar actualizaciones en segundo plano tras el
+  primer inicio y su diálogo polkit robó el foco del terminal (la contraseña
+  tecleada falló ahí): cancelado, packagekit detenido y gnome-software matado
+  antes de medir (ojo: pkill -f con el patrón en la propia línea de comandos se
+  mata a sí mismo y corta el SSH, usar pkill -x); (6) install-deps.sh: añadido
+  zorin al caso apt (ID_LIKE trae ubuntu debian, el fallback ya lo cubría;
+  explícito por seguridad); (7) la zona horaria se elige pinchando en el mapa;
+  (8) el reloj del invitado quedó en CST tras elegir la zona (fecha del JSON
+  20261201 correcta, sin corrección); (9) el JSON salió como zorin-20261201.json
+  (os-release ID=zorin correcto): renombrado a zorinos-20261201-hal.json y
+  distro.id corregido a zorinos, con nota en el JSON.
 
-- zorinos, elementaryos, kdeneon, tuxedos.
-- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux y voyager; añadir las 6 restantes al medirlas.
+## Pendientes (3/10)
+
+- elementaryos, kdeneon, tuxedos.
+- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux, voyager, linuxmint, popos y zorinos; añadir las 3 restantes al medirlas.
