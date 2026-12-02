@@ -4,15 +4,16 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (5/10)
+## Hechas y commiteadas (6/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | emmabuntus DE 6 | 1616.24 | 92b5df7 | Calamares; os-release dice Debian 13 (corregido a emmabuntus en el JSON) |
-| peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
-| primtux 9 | 1467.76 | 97b464d | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
-| voyager 26.04.1 | 1311.69 | 074e06e | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
-| linuxmint 22.3 | 1538.08 | 8d2cd74 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
+| peppermint | 1473.09 | 0777945 | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
+| primtux 9 | 1467.76 | 4cd02cc | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
+| voyager 26.04.1 | 1311.69 | f48214f | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
+| linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
+| popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
 
 ## En curso
 
@@ -177,7 +178,54 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3f1a1b88097c459bd4 verificado;
   ISO movida al catálogo /home/rixuko/isos/.
 
-## Pendientes (5/10)
+- **popos 24.04** (20261201): MEDIDA 2026-12-01 ~18:26, geomean 1134.56 (15/15).
+  Instalación con el instalador COSMIC (~4 min: particionado + copia + acabado):
+  idioma es (Español/México), teclado Spanish, Clean Install /dev/vda 40 GiB
+  (root /dev/vda3 31 GiB), usuario Reox/reox, hostname pop-os (el instalador
+  NO pregunta hostname), contraseña reoxlab (avisa <8 caracteres pero la
+  acepta); sin cifrado de disco; openssh-server instalado a mano y activado,
+  ssh OK. Base Ubuntu 24.04 (noble). Kernel 7.0.11-76070011-generic,
+  gcc 13.3.0, glibc 2.39, python 3.12.3, OpenSSL 3.0.13, DE cosmic.
+  ISO pop-os_24.04_amd64_generic_28.iso (3.526.164.480 B) traída de Skynet
+  por LAN (/mnt/hdd1/distros/popos/); sha256
+  8d78e500fc95da765a91cddcf2ab7ba71ce4e7997e4f008456d4d872ee8f8221 verificado
+  en ambos lados. Host: Package 54 °C antes, carga antes 0,85/0,79/0,83,
+  máx durante 2,67, reposo; 49 °C tras apagar la VM.
+  Medianas: 7zip-1t 5194 MIPS, 7zip-mt 21974,5 MIPS, build 0,062 s,
+  openssl 12653,59 MB/s, nbody 2,2028 s, mem-bw 29203,77 MiB/s,
+  mem-lat 51,62 ns, seq-read 8752,14 MiB/s, seq-write 615,38 MiB/s
+  (reps 615/3938/308: varianza extrema, caveat Lote 2),
+  rand-read 236592,06 IOPS, rand-write 59308,6 IOPS, sqlite 0,133 s
+  (reps 0,795/0,133/0,133: primera rep alta), boot kernel 2,268 s,
+  userspace 4,861 s, graphical 4,641 s.
+  Caveats: geomean 1134.56, el más bajo del lote 3 (voyager 1311.69 era el
+  mínimo) y 3.º más bajo de las 34 corridas de la campaña (Ubuntu 1059,81
+  y PureOS 1084,28 por debajo); 7zip y mem-lat en el grupo bajo del lote
+  (como primtux/linuxmint, misma base noble); rand-read también bajo
+  (236k frente a ~285-310k en las demás); userspace 4,86 s frente a ~2 s
+  en las demás (posible carga de primer arranque COSMIC durante la
+  medición; no se re-midió, protocolo: 3 reps mediana, n=1 en arranque).
+  Incidencias: (1) el instalador COSMIC no responde a clics QMP en los
+  botones (Select en idioma no avanzaba) pero SÍ en filas de lista y
+  tarjetas: navegación por teclado (flechas/Enter); Tab cicla por las
+  filas de la lista en vez de saltar al botón; (2) teclado del
+  live/instalado en español: type.py (US) mutila el guion (apt'get):
+  usar type-es.py (mapa español, ~/distros/popos/type-es.py); key.sh con
+  c-c NO es Ctrl+C válido (qcode inexistente): el Ctrl+C real es
+  virsh send-key popos KEY_LEFTCTRL KEY_C; (3) la suite selló fecha
+  20261202 (reloj del invitado en UTC, pasada la medianoche): JSON
+  renombrado a popos-20261201-hal.json, date corregido a 20261201 y
+  distro.id pop->popos, con nota en el JSON; (4) el instalador ofrece
+  cifrado de disco con Encrypt destacado: elegido Don't Encrypt (el
+  cifrado afectaría los benchmarks de disco); (5) install-deps.sh no
+  necesitó cambios: ID=pop con ID_LIKE ubuntu debian cae al caso apt;
+  (6) el botón de reinicio del instalador no se usó: destroy + start con
+  el CDROM ya desprendido (--config); arranque desde disco al greeter
+  COSMIC a la primera; (7) la bienvenida de COSMIC (Le damos la
+  bienvenida) se abrió al primer inicio de sesión: no roba el foco de
+  la terminal, se ignoró.
 
-- popos, zorinos, elementaryos, kdeneon, tuxedos.
+## Pendientes (4/10)
+
+- zorinos, elementaryos, kdeneon, tuxedos.
 - hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux y voyager; añadir las 6 restantes al medirlas.

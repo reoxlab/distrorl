@@ -1,0 +1,311 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "popos",
+    "name": "Pop!_OS",
+    "version": "24.04",
+    "pretty": "Pop!_OS 24.04 LTS"
+  },
+  "date": "20261201",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "popos",
+    "loadavg_before": [
+      0.85,
+      0.79,
+      0.83
+    ],
+    "loadavg_max_during": [
+      2.67,
+      1.45,
+      1.08
+    ],
+    "load_samples": 13
+  },
+  "env": {
+    "kernel": "7.0.11-76070011-generic",
+    "gcc": "13.3.0",
+    "glibc": "2.39",
+    "python3": "3.12.3",
+    "openssl": "3.0.13",
+    "p7zip": "23.01",
+    "fio": "3.36",
+    "sysbench": "1.0.20",
+    "desktop": "cosmic",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda3         31G   9.2G   20G  32% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5193.0,
+        5204.5,
+        5194.0
+      ],
+      "median": 5194.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5357,
+        "decompress_mips": 5029
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        21974.5,
+        22133.0,
+        21967.5
+      ],
+      "median": 21974.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 25328,
+        "decompress_mips": 18621
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.062,
+        0.062,
+        0.062
+      ],
+      "median": 0.062,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        12657.04,
+        12653.59,
+        12559.17
+      ],
+      "median": 12653.59,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 12657038.68
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.1987,
+        2.2028,
+        2.2044
+      ],
+      "median": 2.2028,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29150.44,
+        29203.77,
+        29214.99
+      ],
+      "median": 29203.77,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        51.62,
+        51.46,
+        56.28
+      ],
+      "median": 51.62,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8904.35,
+        8677.97,
+        8752.14
+      ],
+      "median": 8752.14,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        615.38,
+        3938.46,
+        308.81
+      ],
+      "median": 615.38,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        241607.37,
+        236592.06,
+        231575.97
+      ],
+      "median": 236592.06,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        82930.72,
+        57538.19,
+        59308.6
+      ],
+      "median": 59308.6,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.795,
+        0.133,
+        0.133
+      ],
+      "median": 0.133,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.268
+      ],
+      "median": 2.268,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.268s (kernel) + 4.861s (userspace) = 7.129s \ngraphical.target reached after 4.641s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.861
+      ],
+      "median": 4.861,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.268s (kernel) + 4.861s (userspace) = 7.129s \ngraphical.target reached after 4.641s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.641
+      ],
+      "median": 4.641,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "Fecha 20261201 CST (inicio de la corrida); el reloj del invitado (UTC) sello 20261202 en la suite."
+  ],
+  "summary": {
+    "media_geometrica": 1134.56,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}

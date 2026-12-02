@@ -112,6 +112,7 @@ LOTES_3 = {
     "primtux": "PrimTux9-M22.3-64bit-2026-02-27.iso",
     "voyager": "Voyager-26.04.1-lts-amd64.iso",
     "linuxmint": "linuxmint-22.3-cinnamon-64bit.iso",
+    "popos": "pop-os_24.04_amd64_generic_28.iso",
 }
 CDROM_SATA |= set(LOTES_3)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
