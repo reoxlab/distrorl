@@ -4,7 +4,7 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (4/10)
+## Hechas y commiteadas (5/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | peppermint | 1473.09 | 154e12a | Calamares; os-release correcto (PeppermintOS Debian, ID=peppermint) |
 | primtux 9 | 1467.76 | 97b464d | Ubiquity; os-release dice linuxmint (corregido a primtux en el JSON); grub reparado a mano |
 | voyager 26.04.1 | 1311.69 | 074e06e | Subiquity; os-release dice ubuntu (corregido a voyager en el JSON) |
+| linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
 
 ## En curso
 
@@ -141,7 +142,42 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   instalador ofreció actualizarse («Existe una actualización disponible para el instalador»):
   omitido.
 
-## Pendientes (6/10)
+- **linuxmint 22.3** (20261201): MEDIDA 2026-12-01 ~18:04, geomean 1538.08 (15/15).
+  Instalación Ubiquity (~6 min de copia + reparación GRUB): idioma es, zona America/Mexico_City,
+  teclado Spanish, Borrar disco /dev/vda (GPT: EFI vda1 512 MiB FAT32 + ext4 vda2 39,5 GiB,
+  swapfile 2 GiB), usuario Reox/reox, hostname linuxmint, contraseña reoxlab;
+  openssh-server instalado a mano y activado, ssh OK. Base Ubuntu 24.04 (noble).
+  Kernel 6.14.0-37-generic, gcc 13.3.0, glibc 2.39, python 3.12.3, OpenSSL 3.0.13,
+  DE cinnamon-wayland.
+  Medianas: 7zip-1t 5228 MIPS, 7zip-mt 22759 MIPS, build 0,07 s, openssl 12653,89 MB/s,
+  nbody 2,1981 s, mem-bw 29281,89 MiB/s, mem-lat 49,65 ns, seq-read 8677,97 MiB/s,
+  seq-write 3792,59 MiB/s (reps 3792/407/3835: una rep baja, varianza conocida),
+  rand-read 285559,91 IOPS, rand-write 72575,86 IOPS, sqlite 0,131 s
+  (reps 0,678/0,131/0,13: primera rep alta), boot kernel 2,49 s, userspace 1,38 s,
+  graphical 1,371 s. Host: Package 48-50 °C, carga antes 0,49/0,38/0,44,
+  máx durante 2,38, reposo.
+  7zip y mem-lat en el grupo bajo del lote (como primtux, misma base Mint 22.3/noble).
+  Incidencias: (1) os-release CORRECTO (ID=linuxmint, ID_LIKE ubuntu debian): el JSON
+  salió bien a la primera; install-deps.sh necesitó añadir linuxmint al caso apt
+  (ID_LIKE ubuntu no contiene debian, el fallback no lo detectaba); (2) los clics no
+  seleccionan filas en las listas de Ubiquity (caen ~una fila arriba): idioma y teclado
+  se eligieron por teclado (flechas / tecleo con type-ahead); (3) Escape en la página de
+  zona horaria retrocede dos páginas y el segundo pase de ubi-partman falló con exit 10
+  (igual que primtux): «Continue anyway», el primer pase ya había escrito las
+  particiones; la zona horaria se reseteó a Madrid y hubo que reelegirla;
+  (4) grub-install falló al final («no se puede encontrar el directorio EFI»): la ESP
+  no estaba montada en /target/boot/efi por el crash de partman. Reparado en la misma
+  sesión live: montaje ESP + binds + grub-install --force --target x86_64-efi +
+  update-grub en chroot; entrada EFI «Ubuntu» (shimx64.efi) primera en BootOrder;
+  (5) la zona horaria se elige pinchando en el mapa (Mexico City ~362,358; el campo de
+  texto no acepta tecleo); (6) el icono «Install Linux Mint» no responde a doble clic
+  QMP: instalador lanzado por SSH desde el live (openssh-server + xdotool instalados
+  en el live) con el comando del .desktop; (7) la descarga HTTP del ISO desde
+  kernel.org iba a ~0,4 MiB/s: se completó por torrent oficial a 22 MiB/s; sha256
+  a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3f1a1b88097c459bd4 verificado;
+  ISO movida al catálogo /home/rixuko/isos/.
 
-- linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
+## Pendientes (5/10)
+
+- popos, zorinos, elementaryos, kdeneon, tuxedos.
 - hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux y voyager; añadir las 6 restantes al medirlas.

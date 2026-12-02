@@ -111,6 +111,7 @@ LOTES_3 = {
     "peppermint": "peppermint_debian-amd64.iso",
     "primtux": "PrimTux9-M22.3-64bit-2026-02-27.iso",
     "voyager": "Voyager-26.04.1-lts-amd64.iso",
+    "linuxmint": "linuxmint-22.3-cinnamon-64bit.iso",
 }
 CDROM_SATA |= set(LOTES_3)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
