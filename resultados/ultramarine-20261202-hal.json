@@ -1,0 +1,323 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "ultramarine",
+    "name": "Ultramarine Linux",
+    "version": "44",
+    "pretty": "Ultramarine Linux 44 (Budgie Edition)"
+  },
+  "date": "20261202",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "ultramarine",
+    "loadavg_before": [
+      0.06,
+      0.24,
+      0.54
+    ],
+    "loadavg_max_during": [
+      2.6,
+      1.21,
+      0.88
+    ],
+    "load_samples": 14,
+    "temp_package_c_before": 51
+  },
+  "env": {
+    "kernel": "7.3.3-200.fc44.x86_64",
+    "gcc": "16.2.1",
+    "glibc": "2.43",
+    "python3": "3.14.10",
+    "openssl": "3.5.9",
+    "p7zip": "26.04",
+    "fio": "3.40",
+    "sysbench": "1.0.20",
+    "desktop": "budgie-desktop",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda3        38G  4.8G   33G  13% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5579.0,
+        5586.0,
+        5565.0
+      ],
+      "median": 5579.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 6047,
+        "decompress_mips": 5111
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        23646.0,
+        23874.0,
+        23852.0
+      ],
+      "median": 23852.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28086,
+        "decompress_mips": 19206
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.064,
+        0.064,
+        0.064
+      ],
+      "median": 0.064,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11571.85,
+        11615.95,
+        11613.72
+      ],
+      "median": 11613.72,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11571849.9
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8384,
+        2.8328,
+        2.8366
+      ],
+      "median": 2.8366,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29234.88,
+        29203.68,
+        29194.04
+      ],
+      "median": 29203.68,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        48.18,
+        48.84,
+        50.49
+      ],
+      "median": 48.84,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4923.08,
+        4923.08,
+        4946.86
+      ],
+      "median": 4923.08,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        1424.2,
+        3893.54,
+        227.45
+      ],
+      "median": 1424.2,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        128944.42,
+        126946.25,
+        122956.85
+      ],
+      "median": 126946.25,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        42764.11,
+        42687.51,
+        41916.21
+      ],
+      "median": 42687.51,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.081,
+        0.077,
+        0.077
+      ],
+      "median": 0.077,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.557
+      ],
+      "median": 0.557,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 557ms (kernel) + 1.288s (initrd) + 6min 31.521s (userspace) = 6min 33.367s \ngraphical.target reached after 6min 31.521s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        391.521
+      ],
+      "median": 391.521,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 557ms (kernel) + 1.288s (initrd) + 6min 31.521s (userspace) = 6min 33.367s \ngraphical.target reached after 6min 31.521s in userspace.",
+        "correccion": "valor corregido 31.521 -> 391.521: el parser de t-sys-boot.sh no entendia minutos y perdia el '6min' del raw de systemd-analyze; parser corregido en este commit"
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        391.521
+      ],
+      "median": 391.521,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "recuperado_de_raw": "graphical.target reached after 6min 31.521s in userspace (raw de systemd-analyze guardado en sys-boot-userspace); el parser anterior no casaba el formato con minutos y lo marcaba missing; parser corregido en este commit",
+        "raw": "Startup finished in 557ms (kernel) + 1.288s (initrd) + 6min 31.521s (userspace) = 6min 33.367s \ngraphical.target reached after 6min 31.521s in userspace."
+      }
+    }
+  },
+  "notes": [
+    "os-release correcto (ID=ultramarine, PRETTY Ultramarine Linux 44 (Budgie Edition)); no hizo falta corregir distro.id.",
+    "ISO ultramarine-budgie-44-live-anaconda-x86_64.iso (3.729.817.600 B) traida de Skynet por LAN a /home/rixuko/distros/ultramarine/; SHA256 2274bf4615d9f22a81a5b3adfdea73af3d04bec7e418de8ca22031840019879f verificado en Skynet y en HAL contra el .sha256sum oficial.",
+    "Instalador Anaconda web (nuevo): idioma Espanol (Mexico), teclado es; destino vda 42,9 GB, Utilizar todo el disco; sin cifrado; EFI 629 MB /boot/efi + /boot ext4 2,15 GB + raiz Btrfs 40,2 GB (subvolumenes / y /home); instalacion ~3 min. Sin actualizaciones durante la instalacion.",
+    "Primer arranque: asistente Taidan (idioma, teclado, nombre de equipo, usuario Reox Lab/reox, contrasena reoxlab, tweaks, codecs, metodo de entrada). Kernel CachyOS y codecs venian activados por defecto: ambos desactivados (toggles OFF verificados) para medir el sistema stock. Taidan descargo las apps de usuario al confirmar.",
+    "ARRANQUE (n=1, primer arranque): userspace 391,521 s y graphical 391,521 s. NO es un arranque normal: en el primer arranque Taidan bloquea graphical.target hasta completar el asistente, asi que el tiempo incluye el asistente y el tiempo del operador recorriendolo (journal del arranque: huecos de 23-169 s entre pasos de Taidan). Diagnostico (no es el valor registrado): segundo arranque, userspace 3,398 s y graphical 3,366 s.",
+    "BUG DEL PARSER (corregido en este commit, suite/tests/t-sys-boot.sh): systemd-analyze emitio '6min 31.521s' y el parser leia 31,521 s (perdia los minutos) y marcaba graphical como missing; valores corregidos a 391,521 s a partir del raw guardado en el JSON y geomean recalculada.",
+    "openssh-server 10.2p1-16.fc44 ya venia instalado; solo se habilito sshd. Teclado fijado a es con localectl (set-keymap + set-x11-keymap) tras Taidan, que lo habia dejado en us.",
+    "Host: Package 51 C antes, carga antes 0,06/0,24/0,54, max durante 2,60/1,21/0,88, reposo (14 muestras, temp registrada en el JSON).",
+    "Caveats: geomean 678,02, 15/15 con el arranque de primer arranque incluido (lo arrastran userspace y graphical a 391,5 s); sin ese efecto el sistema estaria en el grupo alto. Disco Btrfs como nobara/openSUSE: seq-read 4923 frente a ~8,5-9,3 GB/s en las demas; rand-read 127k frente a ~300k; rand-write 42,7k frente a ~60-110k. seq-write con varianza extrema (reps 1424/3893/227), caveat Lote 2."
+  ],
+  "summary": {
+    "media_geometrica": 678.02,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}

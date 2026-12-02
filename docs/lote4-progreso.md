@@ -4,11 +4,12 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (1/9)
+## Hechas y commiteadas (2/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | nobara 44 | 1142.65 | 6f65d9f | Calamares; os-release correcto (ID=nobara); raíz Btrfs (disco bajo, como openSUSE) |
+| ultramarine 44 | 678.02 | (este commit) | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
 
 ## En curso
 
@@ -69,3 +70,64 @@ Push vía rsync HAL→Magi + push desde Magi.
   el resto lo trae cada trabajador por LAN a /home/rixuko/distros/<distro>/);
   install-deps.sh añade nobara al caso dnf (ID_LIKE trae rhel/centos/fedora,
   el fallback ya lo cubría; explícito por seguridad).
+
+- **ultramarine 44** (20261202): MEDIDA 2026-12-02 ~11:16, geomean 678.02 (15/15).
+  Instalación Anaconda web (~3 min de copia): idioma Español (México),
+  teclado es, destino vda 42,9 GB «Utilizar todo el disco», sin cifrado
+  (EFI 629 MB /boot/efi + /boot ext4 2,15 GB + raíz Btrfs 40,2 GB con
+  subvolúmenes / y /home). Primer arranque: asistente Taidan (idioma,
+  teclado, nombre de equipo Ultramarine/ultramarine, usuario Reox Lab/reox,
+  contraseña reoxlab, tweaks, codecs, método de entrada); CachyOS Kernel y
+  códecs venían activados por defecto y se desactivaron (toggles OFF
+  verificados) para medir el sistema stock. openssh-server ya venía
+  instalado (10.2p1-16.fc44), solo se habilitó sshd, ssh OK. Base Fedora 44.
+  Kernel 7.3.3-200.fc44.x86_64, gcc 16.2.1, glibc 2.43, python 3.14.10,
+  OpenSSL 3.5.9, DE budgie-desktop.
+  ISO ultramarine-budgie-44-live-anaconda-x86_64.iso (3.729.817.600 B)
+  traída de Skynet por LAN a /home/rixuko/distros/ultramarine/;
+  SHA256 2274bf4615d9f22a81a5b3adfdea73af3d04bec7e418de8ca22031840019879f
+  verificado en Skynet y en HAL contra el .sha256sum oficial; ISO borrada
+  de HAL tras medir (47G libres).
+  Medianas: 7zip-1t 5579 MIPS, 7zip-mt 23852 MIPS, build 0,064 s,
+  openssl 11613,72 MB/s, nbody 2,8366 s, mem-bw 29203,68 MiB/s, mem-lat
+  48,84 ns, seq-read 4923,08 MiB/s (reps 4923/4923/4946), seq-write
+  1424,2 MiB/s (reps 1424/3893/227: varianza extrema, caveat Lote 2),
+  rand-read 126946,25 IOPS (reps 128944/126946/122956), rand-write
+  42687,51 IOPS (reps 42764/42687/41916), sqlite 0,077 s, boot kernel
+  0,557 s, userspace 391,521 s, graphical 391,521 s. Host: Package 51 C
+  antes, carga antes 0,06/0,24/0,54, máx durante 2,60/1,21/0,88, reposo
+  (14 muestras, temp registrada en el JSON).
+  Caveats: geomean 678,02, la más baja de las 40 corridas de la campaña, y
+  la arrastran SOLO las dos pruebas de arranque de primer arranque
+  (userspace y graphical a 391,5 s: puntaje (1/391,5)*100 = 0,26 cada una);
+  sin ese efecto el sistema estaría en el grupo alto (7zip y nbody como
+  Fedora 45/nobara). El disco Btrfs repite el patrón nobara/openSUSE
+  (seq-read 4923 frente a ~8,5-9,3 GB/s en las demás; rand-read 127k
+  frente a ~300k; rand-write 42,7k frente a ~60-110k).
+  Incidencias: (1) BUG DEL PARSER DE ARRANQUE (suite/tests/t-sys-boot.sh):
+  systemd-analyze emitió «6min 31.521s» y el parser leía 31,521 s
+  (perdía los minutos) y marcaba graphical como missing; parser corregido
+  en este commit (acepta «Xmin Ys» en kernel/userspace y en
+  critical-chain) y valores corregidos a 391,521 s a partir del raw
+  guardado en el JSON, geomean recalculada (1425,49 -> 678,02);
+  (2) en el primer arranque Taidan BLOQUEA graphical.target hasta
+  completar el asistente: los 391,5 s incluyen el asistente y el tiempo
+  del operador recorriéndolo (huecos de 23-169 s entre pasos en el
+  journal); diagnóstico (no es el valor registrado, protocolo n=1):
+  segundo arranque userspace 3,398 s, graphical 3,366 s;
+  (3) los clics QMP no mueven toggles en Taidan (códecs) ni el botón
+  «Sale al escritorio vivo» de Anaconda (ni Tab+Enter en ese botón):
+  toggles por teclado (Tab + Espacio), instalador cerrado con Alt+F4;
+  los botones «Siguiente» sí responden a clic;
+  (4) type-in-guest.py lleva mapa US: tras `localectl set-keymap es` los
+  guiones se teclean como apóstrofo y `;` como ñ — el resto del trabajo
+  se hizo por SSH;
+  (5) Taidan deja el teclado en us aunque Anaconda puso es: corregido con
+  localectl set-keymap/set-x11-keymap es;
+  (6) el botón «Sale al escritorio vivo» no respondía: Alt+F4, apagado
+  ACPI limpio (sin diálogo) y CDROM desprendido con change-media --eject;
+  (7) el primer arranque desde disco va directo a Taidan (sin SDDM
+  previo); SDDM aparece solo al terminar Taidan.
+  Trabajo previo: install-deps.sh añade ultramarine al caso dnf (ID_LIKE
+  trae fedora, el fallback ya lo cubría; explícito por seguridad, como
+  nobara).

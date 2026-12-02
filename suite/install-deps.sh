@@ -46,7 +46,8 @@ case "$ID" in
     # Nobara 44: ID=nobara, ID_LIKE trae rhel/centos/fedora (el fallback ya
     # la cubriria); explicita por seguridad, como se hizo en el lote 3 con
     # peppermint, linuxmint, zorin, elementary y neon.
-    fedora|nobara) install_dnf ;;
+    # Ultramarine 44: ID=ultramarine, ID_LIKE=rhel fedora (mismo caso).
+    fedora|nobara|ultramarine) install_dnf ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
     *)

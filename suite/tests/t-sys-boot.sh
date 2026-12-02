@@ -14,6 +14,12 @@ python3 -c "
 import json, re, sys
 text = open('/tmp/distrorl-boot.log').read()
 def secs(s):
+    # Acepta "31.521s", "557ms" y "6min 31.521s" (systemd-analyze emite
+    # minutos cuando el arranque supera 60 s; sin esto se perdian los
+    # minutos y 6min 31.521s se leia como 31.521s).
+    if 'min' in s:
+        m, resto = s.split('min')
+        return round(float(m.strip()) * 60.0 + float(resto.strip()[:-1]), 3)
     if s.endswith('ms'): return round(float(s[:-2]) / 1000.0, 3)
     if s.endswith('s'): return round(float(s[:-1]), 3)
     return None
@@ -21,7 +27,7 @@ def secs(s):
  # Y (initrd) + Z (userspace), pero no todas las distros emiten todos los
 # segmentos (Debian 13 no emite (initrd)). Se leen los segmentos por
 # etiqueta y se toman kernel y userspace, existan o no los demas.
-parts = {label: value for value, label in re.findall(r'([0-9.]+m?s) \((kernel|initrd|userspace|firmware|loader)\)', text)}
+parts = {label: value for value, label in re.findall(r'((?:[0-9.]+min )?[0-9.]+m?s) \((kernel|initrd|userspace|firmware|loader)\)', text)}
 kernel = secs(parts['kernel']) if 'kernel' in parts else None
 userspace = secs(parts['userspace']) if 'userspace' in parts else None
 for tid, v in (('sys-boot-kernel', kernel), ('sys-boot-userspace', userspace)):
@@ -31,11 +37,16 @@ for tid, v in (('sys-boot-kernel', kernel), ('sys-boot-userspace', userspace)):
           'detail': {'note': 'una observacion por arranque', 'raw': text.strip()[:200]}}))
 "
 G=$(systemd-analyze critical-chain graphical.target 2>/dev/null | grep -m1 "graphical.target @")
-GV=$(echo "$G" | grep -oE "graphical.target @[0-9.]+m?s" | grep -oE "[0-9.]+m?s$")
+GV=$(echo "$G" | grep -oE "graphical.target @([0-9.]+min )?[0-9.]+m?s" | grep -oE "([0-9.]+min )?[0-9.]+m?s$")
 if [ -n "$GV" ]; then
     GVS=$(python3 -c "
 s = '$GV'
-print(round(float(s[:-2]) / 1000.0, 3) if s.endswith('ms') else round(float(s[:-1]), 3))
+# Igual que secs(): acepta minutos ("6min 31.521s").
+if 'min' in s:
+    m, r = s.split('min')
+    print(round(float(m.strip()) * 60.0 + float(r.strip()[:-1]), 3))
+else:
+    print(round(float(s[:-2]) / 1000.0, 3) if s.endswith('ms') else round(float(s[:-1]), 3))
 ")
     echo "{\"id\": \"sys-boot-graphical\", \"unit\": \"s\", \"higher_is_better\": false, \"value\": $GVS, \"status\": \"ok\", \"detail\": {\"note\": \"una observacion por arranque\"}}"
 else
