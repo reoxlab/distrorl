@@ -4,7 +4,7 @@ Coordinador 2026-12-01 ~12:24 CST. Repo HAL /home/rixuko/distrorl, dev 04eaa89 (
 Lote 3: emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos, kdeneon, tuxedos.
 Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 
-## Hechas y commiteadas (8/10)
+## Hechas y commiteadas (9/10)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -15,7 +15,8 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
 | linuxmint 22.3 | 1538.08 | e509067 | Ubiquity; os-release correcto (ID=linuxmint); grub reparado a mano |
 | popos 24.04 | 1134.56 | ebcde08 | Instalador COSMIC; os-release ID=pop (corregido a popos en el JSON); fecha de la suite 20261202 por reloj UTC (corregida a 20261201) |
 | zorinos 18.1 | 1266.98 | 1734e3a | Ubiquity; os-release ID=zorin correcto (renombrado a zorinos en el JSON); fecha 20261201 correcta |
-| elementaryos 8.1 | 1473.36 | 83cfe3b | Instalador propio; os-release ID=elementary (renombrado a elementaryos en el JSON); setup sin zona horaria (UTC->CST); LVM sin cifrado |
+| elementaryos 8.1 | 1473.36 | 170ba29 | Instalador propio; os-release ID=elementary (renombrado a elementaryos en el JSON); setup sin zona horaria (UTC->CST); LVM sin cifrado |
+| kdeneon User Edition | 1195.54 | f1e3b33 | Calamares; os-release ID=neon correcto (renombrado a kdeneon en el JSON); pilotado por xdotool vía SSH (sesión live Wayland) |
 
 ## En curso
 
@@ -314,7 +315,65 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   elementaryos, con nota en el JSON; (9) el disco usa LVM (data-root) por defecto,
   sin cifrado.
 
-## Pendientes (2/10)
+- **kdeneon User Edition** (20261201): MEDIDA 2026-12-01 ~20:36, geomean 1195.54 (15/15).
+  Instalación Calamares 3.4.2 (~3 min de copia): idioma español de México (México),
+  zona America/Mexico_City (auto por es_MX), teclado Spanish, Borrar disco /dev/vda
+  (GPT: EFI vda1 300 MiB FAT32 + ext4 vda2 39,71 GiB, swapfile 512 MiB), sin cifrado;
+  usuario Reox/reox, hostname kdeneon, contraseña reoxlab (con Require strong passwords
+  desmarcado); openssh-server instalado a mano y activado, ssh OK. Base Ubuntu 24.04
+  (noble). Kernel 7.0.0-38-generic, gcc 13.3.0, glibc 2.39, python 3.12.3,
+  OpenSSL 3.0.13, DE plasma (Plasma 6.8.1, Wayland).
+  ISO neon-user-desk-20261025-1825.iso (3.377.463.296 B) traída de Skynet por LAN;
+  sha256 0ed36989556a7a27bb88296c198f305d5629a294d38f5f1b704047265be31015 verificado
+  en ambos lados. VM creada con hal-define.py (kdeneon añadido a LOTES_3; disco
+  compartido recreado vacío, CDROM SATA).
+  Host: Package 51-52 C antes, carga antes 0,82/0,77/0,61, máx durante 2,83/1,48/0,95,
+  nota reposo (14 muestras); 51 C tras apagar la VM.
+  Medianas: 7zip-1t 5207,5 MIPS, 7zip-mt 22657,5 MIPS, build 0,066 s,
+  openssl 12636,38 MB/s, nbody 2,1906 s, mem-bw 29175,35 MiB/s, mem-lat 50,33 ns,
+  seq-read 8462,81 MiB/s (reps 8463/9062/7474), seq-write 342,82 MiB/s
+  (reps 343/2775/173: varianza extrema, caveat Lote 2), rand-read 302009,22 IOPS,
+  rand-write 90801,52 IOPS (reps 91339/42542/90802: varianza alta), sqlite 0,137 s
+  (reps 1,738/0,136/0,137: primera rep alta), boot kernel 2,03 s, userspace 3,433 s,
+  graphical 3,419 s.
+  Caveats: geomean 1195.54, 2.o más bajo del lote 3 (solo popos 1134,56 por debajo);
+  7zip y mem-lat en el grupo bajo del lote (como primtux/linuxmint/popos, misma base
+  noble); userspace 3,43 s frente a ~2 s en las demás (posible carga de primer arranque
+  Plasma durante la medición; no se re-midió, protocolo: 3 reps mediana, n=1 en
+  arranque); seq-write con varianza extrema entre reps (mediana robusta, protocolo
+  3 reps).
+  Incidencias: (1) Calamares no responde a clics QMP en Siguiente/Instalar (sí en
+  combos, listas, radios y diálogos): Bienvenido y Ubicación se avanzaron por teclado
+  (Mayús+Tab x2 + Espacio); en Teclado esa receta abrió el diálogo About (el foco
+  cae distinto por página): se avanzó con Tab hasta Atrás + Tab + Espacio;
+  (2) la sesión live es Wayland (kwin_wayland + XWayland :0): se instaló
+  xdotool + openssh-server en el live por TTY2 (usuario neon sin contraseña,
+  loadkeys us, contraseña neon:neon para SSH) y se pilotó Calamares por SSH con
+  xdotool; el puntero XWayland mapea a pantalla con X = (sx+694)/1,59, Y = sy
+  (calibrado en Atrás/Siguiente/Cancelar; script ~/distros/kdeneon/xclick.sh);
+  los dos primeros clics sin calibrar cayeron en Atrás y retrocedieron dos páginas
+  (Ubicación y Teclado; sin pérdida, las selecciones se conservaron);
+  (3) el desplegable de idioma se maneja por type-ahead («e»/«s» + flechas): el
+  primer clic cayó en español (Argentina); corregido a español de México (México)
+  por teclado (Abajo + Enter); (4) los clics xdotool en los campos de Usuarios no
+  enfocaban (el tecleo se acumuló en Nombre y las contraseñas no coincidían):
+  campos rellenados con clics QMP + Ctrl+A + type.py (QMP) o type-es.py (teclado
+  español); (5) «Require strong passwords» bloqueaba reoxlab (7 caracteres):
+  desmarcado, Instalar se habilitó con aviso amarillo; (6) el botón «Hecho» sí
+  respondió al clic xdotool; tras «Please remove the installation medium» se
+  expulsó el CDROM en vivo y con --config y Enter apagó la VM; arranque desde
+  disco al greeter a la primera; (7) install-deps.sh: añadido neon al caso apt
+  (ID_LIKE trae ubuntu debian, el fallback ya lo cubría; explícito por seguridad);
+  (8) el JSON salió como neon-20261201.json (os-release ID=neon correcto):
+  renombrado a kdeneon-20261201-hal.json y distro.id corregido a kdeneon, con
+  notas en el JSON; (9) la Bienvenida (plasma-welcome) y la notificación de
+  actualización a KDE neon 26.04.1 LTS se descartaron sin actualizar;
+  DiscoverNotifier y packagekit detenidos antes de medir (pkill -x no caza
+  nombres de más de 15 caracteres: DiscoverNotifier se mató por PID 1848);
+  (10) el teclado del live es español: type-es.py (mapa español); la consola TTY
+  necesitó loadkeys us antes de teclear.
 
-- kdeneon, tuxedos.
-- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos y elementaryos; añadir kdeneon y tuxedos al medirlas.
+## Pendientes (1/10)
+
+- tuxedos.
+- hal-define.py: LOTES_3 tiene emmabuntus, peppermint, primtux, voyager, linuxmint, popos, zorinos, elementaryos y kdeneon; añadir tuxedos al medirla.
