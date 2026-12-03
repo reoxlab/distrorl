@@ -13,7 +13,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | almalinux 10.3 | 1330.21 | b43046e | Anaconda clásico; os-release correcto (ID=almalinux); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, el más rápido de la campaña |
 | rockylinux 10.3 | 1385.96 | 136e32f | Anaconda clásico; os-release correcto (ID=rocky); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux, entre los más rápidos de la campaña |
 | centosstream 10 | 1429.09 | 275b964 | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
-| openmandriva 6.0 | 1306.62 | (este commit) | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
+| openmandriva 6.0 | 1306.62 | 17dcb69 | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
 
 ## En curso
 
