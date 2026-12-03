@@ -60,8 +60,10 @@ case "$ID" in
     # Ultramarine 44: ID=ultramarine, ID_LIKE=rhel fedora (mismo caso).
     # AlmaLinux 10.3: ID=almalinux, ID_LIKE=rhel centos fedora; NO cae a
     # install_dnf: necesita EPEL (7zip/sysbench) — ver install_dnf_almalinux.
+    # Rocky Linux 10.3: ID=rocky, ID_LIKE=rhel centos fedora (mismo caso:
+    # RHEL 10 base sin p7zip ni sysbench; EPEL para 7zip/sysbench).
     fedora|nobara|ultramarine) install_dnf ;;
-    almalinux) install_dnf_almalinux ;;
+    almalinux|rocky) install_dnf_almalinux ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
     *)

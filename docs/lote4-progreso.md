@@ -4,13 +4,14 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (3/9)
+## Hechas y commiteadas (4/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | nobara 44 | 1142.65 | 6f65d9f | Calamares; os-release correcto (ID=nobara); raíz Btrfs (disco bajo, como openSUSE) |
 | ultramarine 44 | 678.02 | 21a2149 | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
 | almalinux 10.3 | 1330.21 | b43046e | Anaconda clásico; os-release correcto (ID=almalinux); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, el más rápido de la campaña |
+| rockylinux 10.3 | 1385.96 | (este commit) | Anaconda clásico; os-release correcto (ID=rocky); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux, entre los más rápidos de la campaña |
 
 ## En curso
 
@@ -219,3 +220,50 @@ Push vía rsync HAL→Magi + push desde Magi.
   SATA); helpers nuevos en /home/rixuko/distros/almalinux/ (shot.sh,
   key.sh, click.sh, type-es.py adaptado de nobara); install-deps.sh
   añade almalinux con EPEL (ver arriba).
+
+- **rockylinux 10.3** (20261202): MEDIDA 2026-12-02 ~12:25, geomean 1385.96 (15/15).
+  Instalación Anaconda clásico (~4 min de copia): idioma Español (México),
+  teclado latam (según el indicador del instalador), zona America/Mexico_City
+  (elegida en el mapa), destino vda 40 GiB «Automática», sin cifrado (LVM:
+  raíz /dev/mapper/rl-root 34 GiB XFS, predeterminado de Rocky 10);
+  usuario Reox/reox (wheel), root con contraseña reoxlab; ssh OK (la suite
+  corrió por SSH). Kernel 6.12.0-264.16.1.el10_3.x86_64, gcc 14.4.1, glibc
+  2.39, python 3.12.16, OpenSSL 3.5.9, DE gnome.
+  ISO Rocky-10.3-x86_64-dvd1.iso (10.823.598.080 B) en
+  /home/rixuko/distros/rockylinux/ (copia idéntica en Skynet); SHA256
+  de2e4426cd5177ff9f4760bfa2b5b4dea44f771dfef5daeffde1680d6223e1d0
+  verificado en HAL contra el .SHA256 oficial; ISO borrada de HAL tras
+  medir (51G libres).
+  Medianas: 7zip-1t 5623 MIPS, 7zip-mt 24101,5 MIPS, build 0,065 s,
+  openssl 11771,78 MB/s, nbody 1,7498 s, mem-bw 29253,46 MiB/s, mem-lat
+  44,2 ns, seq-read 8462,81 MiB/s (reps 8462/9570/8462), seq-write
+  8258,06 MiB/s (reps 9142/3482/8258: varianza extrema, caveat Lote 2),
+  rand-read 316981,86 IOPS, rand-write 35496,82 IOPS (reps 35496/41943/
+  31659), sqlite 0,093 s (reps 0,226/0,091/0,093: primera rep alta),
+  boot kernel 1,254 s, userspace 13,354 s, graphical 3,505 s. Host:
+  Package 54 C antes, carga antes 0,16/0,46/0,51, máx durante 2,62/1,22/
+  0,82, reposo (13 muestras, temp registrada en el JSON).
+  Caveats: geomean 1385.96, la más alta del lote hasta ahora (almalinux
+  1330.21, nobara 1142,65, ultramarine 678,02); el disco XFS sobre LVM NO
+  repite el patrón Btrfs de nobara/ultramarine/openSUSE (seq-read 8462
+  frente a ~8,5-9,3 GB/s en las demás; rand-read 317k frente a ~300k).
+  nbody 1,7498 s, como almalinux 1,7486 s (ambas RHEL 10, las más rápidas
+  de las 42 corridas de la campaña; las demás están en 2,19-2,85 s);
+  7zip y openssl en el grupo Fedora/RHEL (5623/24101 MIPS, 11771 MB/s,
+  como nobara/ultramarine/Fedora 45).
+  Incidencias: (1) el JSON salió como rocky-20261202.json (sin -hal):
+  renombrado a rocky-20261202-hal.json; distro.id traía «rocky» y se
+  corrigió a «rockylinux» (convención del lote: el id es el nombre de la
+  VM); faltaba host.temp_package_c_before y se añadió 54 (temperatura
+  registrada en la medición); geomean sin cambios (1385.96, 15/15);
+  (2) a diferencia de almalinux, aquí SÍ funcionaron los clics QMP en
+  Anaconda (Continuar, mapa de México); el resto por teclado (Tab) en
+  hub, destino, root y usuario (la secuencia de capturas muestra Tab xN
+  + Espacio en cada spoke); (3) el reinicio tras la instalación funcionó
+  a la primera (a diferencia de almalinux, que quedó apagada): arranque,
+  GDM y escritorio GNOME 12:18-12:20; la bienvenida de Rocky 10.3 se
+  omitió.
+  Trabajo previo: hal-define.py ya traía rockylinux en LOTES_4 (CDROM en
+  SATA); helpers nuevos en /home/rixuko/distros/rockylinux/ (shot.sh,
+  key.sh, click.sh, type-es.py adaptado de nobara); install-deps.sh
+  añade rocky al caso EPEL (ver arriba).
