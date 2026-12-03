@@ -62,8 +62,11 @@ case "$ID" in
     # install_dnf: necesita EPEL (7zip/sysbench) — ver install_dnf_almalinux.
     # Rocky Linux 10.3: ID=rocky, ID_LIKE=rhel centos fedora (mismo caso:
     # RHEL 10 base sin p7zip ni sysbench; EPEL para 7zip/sysbench).
+    # CentOS Stream 10: ID=centos, ID_LIKE=rhel fedora (mismo caso RHEL 10;
+    # sin el caso explicito caeria al fallback ID_LIKE -> install_dnf y
+    # dnf abortaria toda la transaccion, como la 1.a corrida de almalinux).
     fedora|nobara|ultramarine) install_dnf ;;
-    almalinux|rocky) install_dnf_almalinux ;;
+    almalinux|rocky|centos) install_dnf_almalinux ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
     *)

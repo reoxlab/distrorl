@@ -4,7 +4,7 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (4/9)
+## Hechas y commiteadas (5/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | ultramarine 44 | 678.02 | 21a2149 | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
 | almalinux 10.3 | 1330.21 | b43046e | Anaconda clásico; os-release correcto (ID=almalinux); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, el más rápido de la campaña |
 | rockylinux 10.3 | 1385.96 | 136e32f | Anaconda clásico; os-release correcto (ID=rocky); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux, entre los más rápidos de la campaña |
+| centosstream 10 | 1429.09 | (este commit) | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
 
 ## En curso
 
@@ -267,3 +268,62 @@ Push vía rsync HAL→Magi + push desde Magi.
   SATA); helpers nuevos en /home/rixuko/distros/rockylinux/ (shot.sh,
   key.sh, click.sh, type-es.py adaptado de nobara); install-deps.sh
   añade rocky al caso EPEL (ver arriba).
+
+- **centosstream 10** (20261203): MEDIDA 2026-12-03 ~16:40, geomean 1429.09 (15/15).
+  Instalación Anaconda clásico (~4 min de copia): idioma Español (México),
+  teclado latam (según el indicador del instalador), zona America/Mexico_City
+  (auto), destino vda 40 GiB «Automática», sin cifrado (LVM: raíz
+  /dev/mapper/cs-root 34 GiB XFS, predeterminado de CentOS Stream 10);
+  usuario Reox/reox (wheel), root con contraseña reoxlab; hostname fijado a
+  centosstream con hostnamectl (el instalador lo dejó en
+  localhost.localdomain). openssh-server 9.9p1-34.el10 ya venía instalado,
+  solo se habilitó sshd, ssh OK. Kernel 6.12.0-284.el10.x86_64, gcc 14.4.1,
+  glibc 2.39, python 3.12.16, OpenSSL 3.5.9, DE gnome.
+  ISO CentOS-Stream-10-20261124.0-x86_64-dvd1.iso (10.950.148.096 B) traída
+  de Skynet por LAN a /home/rixuko/distros/centosstream/; SHA256
+  17cec1c482bafca469dba52ab1d5df5bc48be30c3798de83606deab70c06237e
+  verificado en Skynet y en HAL contra el .SHA256SUM oficial; ISO borrada
+  de HAL tras medir (48G libres).
+  Medianas: 7zip-1t 5613 MIPS, 7zip-mt 24819,5 MIPS, build 0,065 s,
+  openssl 11786,55 MB/s, nbody 1,7513 s, mem-bw 29226,28 MiB/s, mem-lat
+  42,3 ns, seq-read 9941,75 MiB/s (reps 10138/9941/4675: varianza alta),
+  seq-write 8325,2 MiB/s (reps 9846/169/8325: varianza extrema, caveat
+  Lote 2), rand-read 314321,34 IOPS, rand-write 45119,45 IOPS, sqlite
+  0,14 s (reps 0,416/0,131/0,14: primera rep alta), boot kernel 0,844 s,
+  userspace 13,737 s, graphical 3,403 s. Host: Package 48 C antes, carga
+  antes 0,39/0,35/0,37, máx durante 2,73/1,16/0,71, reposo (13 muestras,
+  temp registrada en el JSON).
+  Caveats: geomean 1429.09, la más alta del lote hasta ahora (rocky
+  1385.96, almalinux 1330.21, nobara 1142,65, ultramarine 678,02); el disco
+  XFS sobre LVM NO repite el patrón Btrfs de nobara/ultramarine/openSUSE
+  (seq-read 9941, el más alto de las 43 corridas de la campaña; rand-read
+  314k frente a ~300k). nbody 1,7513 s, como almalinux 1,7486 s y rocky
+  1,7498 s (las tres RHEL 10, las más rápidas de la campaña; las demás
+  están en 2,19-2,85 s); 7zip y openssl en el grupo Fedora/RHEL
+  (5613/24819 MIPS, 11786 MB/s, como nobara/ultramarine/Fedora 45).
+  Incidencias: (1) el JSON salió como centos-20261203.json (sin -hal):
+  renombrado a centos-20261203-hal.json; distro.id traía «centos» y se
+  corrigió a «centosstream» (convención del lote: el id es el nombre de
+  la VM); faltaba host.temp_package_c_before y se añadió 48 (la que
+  reportó el driver al arrancar: «Host frio: Package id 0 a 48 C»);
+  geomean sin cambios (1429.09, 15/15); (2) los clics QMP NO seleccionan
+  radios en Anaconda (como almalinux/nobara): el radio «Activar la cuenta
+  de root» se seleccionó por teclado (Tab + flecha abajo + Espacio); el
+  Espacio dejó un carácter en el campo de contraseña (limpiado con Ctrl+A,
+  como almalinux); (3) el clic en «Creación de usuario» no abrió el spoke
+  (dos intentos): se abrió por teclado (Tab desde Root + Espacio);
+  (4) el clic en «Comenzar la instalación» tampoco arrancó la instalación:
+  por teclado (Tab x2 + Espacio); (5) «Reiniciar sistema» apagó la VM en
+  vez de reiniciar (como almalinux): CDROM desprendido con change-media
+  --eject --config y virsh start; llegó a GDM a la primera; (6) la
+  contraseña contiene el nombre de usuario («reoxlab» contiene «reox»):
+  Anaconda exigió pulsar Hecho dos veces en el spoke de usuario;
+  (7) el GRUB del DVD trae por defecto «Test this media & install»: se
+  eligió «Install CentOS Stream 10» (flecha arriba + Enter) para no
+  probar el medio de 10,2 GB; (8) packagekitd y gnome-software matados
+  por SSH antes de la corrida (como almalinux).
+  Trabajo previo: hal-define.py ya traía centosstream en LOTES_4 (CDROM
+  en SATA); helpers nuevos en /home/rixuko/distros/centosstream/ (shot.sh,
+  key.sh, click.sh, type-es.py adaptado de rockylinux); install-deps.sh
+  añade centos al caso EPEL (aplicado ANTES de medir, lección de
+  almalinux: corrida única con las 8 herramientas OK).
