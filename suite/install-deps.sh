@@ -24,7 +24,11 @@ install_apt() {
 # Sin parametros. Paquetes: gcc, make, p7zip, fio, sysbench, openssl, git,
 # python3. Usa sudo.
 install_dnf() {
-    sudo dnf install -y gcc make p7zip fio sysbench openssl git python3
+    # glibc-devel: en OpenMandriva 6.0 el paquete gcc NO trae las cabeceras
+    # de la libc (stdio.h ausente) y fallan las compilaciones de la suite
+    # (nbody, latmem, c-build); en Fedora/RHEL ya es dependencia de gcc,
+    # asi que ahi es un no-op.
+    sudo dnf install -y gcc glibc-devel make p7zip fio sysbench openssl git python3
 }
 # Instala las dependencias en AlmaLinux 10 con dnf + EPEL.
 # Sin parametros. AlmaLinux/RHEL 10 no trae p7zip ni sysbench en sus repos
@@ -65,7 +69,10 @@ case "$ID" in
     # CentOS Stream 10: ID=centos, ID_LIKE=rhel fedora (mismo caso RHEL 10;
     # sin el caso explicito caeria al fallback ID_LIKE -> install_dnf y
     # dnf abortaria toda la transaccion, como la 1.a corrida de almalinux).
-    fedora|nobara|ultramarine) install_dnf ;;
+    # OpenMandriva 6.0: ID=openmandriva, ID_LIKE=mandriva (no cae al
+    # fallback *rhel*/*fedora*; sin caso explicito saldria «gestor
+    # desconocido»). Gestor dnf (RPM), mismos paquetes que Fedora.
+    fedora|nobara|ultramarine|openmandriva) install_dnf ;;
     almalinux|rocky|centos) install_dnf_almalinux ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;

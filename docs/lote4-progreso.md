@@ -4,7 +4,7 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (5/9)
+## Hechas y commiteadas (6/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | almalinux 10.3 | 1330.21 | b43046e | Anaconda clásico; os-release correcto (ID=almalinux); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, el más rápido de la campaña |
 | rockylinux 10.3 | 1385.96 | 136e32f | Anaconda clásico; os-release correcto (ID=rocky); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux, entre los más rápidos de la campaña |
 | centosstream 10 | 1429.09 | 275b964 | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
+| openmandriva 6.0 | 1306.62 | (este commit) | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
 
 ## En curso
 
@@ -327,3 +328,75 @@ Push vía rsync HAL→Magi + push desde Magi.
   key.sh, click.sh, type-es.py adaptado de rockylinux); install-deps.sh
   añade centos al caso EPEL (aplicado ANTES de medir, lección de
   almalinux: corrida única con las 8 herramientas OK).
+
+- **openmandriva 6.0** (20261203): MEDIDA 2026-12-03 ~17:25 (re-medición;
+  primera corrida ~17:10 descartada, ver incidencias), geomean 1306.62 (15/15).
+  Instalación Calamares (~2,5 min de copia): idioma español de México
+  (México), teclado Spanish (Latin American)/Default, zona America/Mexico
+  City, destino vda 40 GiB «Borrar disco» (GPT: Sistema EFI 300 MiB FAT32
+  + raíz openmandriva 39,71 GiB ext4, sin swap, sin cifrado); usuario
+  Reox/reox, «misma contraseña para la cuenta de administrador» (reoxlab),
+  hostname openmandriva (puesto en el instalador). Kernel
+  6.14.2-desktop-3omv2590, gcc 14.2.1, glibc 2.41, python 3.11.11, OpenSSL
+  3.5.0, DE Plasma 6 (X11).
+  ISO openmandriva-6.0-plasma6-x11.x86_64.iso (3.227.226.112 B) traída de
+  Skynet por LAN a /home/rixuko/distros/openmandriva/; SHA256
+  05acf723de074768512af81a8280a79ecfa8b0979a611700d8fb3cd3f7a1388c
+  verificado en HAL contra el hash oficial; ISO borrada de HAL tras medir
+  (32G libres; el qcow2 de trabajo ocupa ~13G y se recrea por distro).
+  Medianas: 7zip-1t 5281,5 MIPS, 7zip-mt 21713,5 MIPS, build 0,068 s,
+  openssl 119,6 MB/s, nbody 2,2525 s, mem-bw 19733,43 MiB/s, mem-lat
+  41,3 ns, seq-read 8462,81 MiB/s (reps 8462/9394/7937), seq-write 4145,75
+  MiB/s (reps 4015/4145/4196), rand-read 301314,94 IOPS, rand-write
+  103125,1 IOPS (reps 103125/59932/103328), sqlite 0,082 s, boot kernel
+  0,288 s, userspace 1,899 s, graphical 1,883 s. Host: Package 54 C antes,
+  carga antes 0,33/0,74/0,69, máx durante 4,21/2,04/1,2, nota «carga
+  moderada del host durante la corrida» (13 muestras, temp registrada en
+  el JSON).
+  Caveats: openssl 119,6 MB/s es REAL (no artefacto del test): el OpenSSL
+  3.5.0 de OpenMandriva viene sin optimizaciones de ensamblador — su
+  libcrypto NO tiene símbolos aesni (nm -D = 0; el build es Clang/LLVM +
+  Polly, «CPUINFO: N/A») — así que AES-256-GCM corre en software puro,
+  ~100x más lento que el resto de la campaña (~11800 MB/s). Boot userspace
+  1,899 s y gráfico 1,883 s: el arranque más rápido de la campaña (los
+  demás 13-17 s userspace); verificado en dos boots (1,463 s y 1,899 s).
+  mem-bw 19733 MiB/s, ~32 % por debajo del grupo RHEL/Fedora (~29200);
+  reproducido en spot check (19668). rand-write 103125 IOPS, ~2,5-3x el
+  resto (35-45k); seq-write 4145 MB/s, la más baja del lote (los demás
+  8200+), estable en la re-medición. 7zip en el grupo bajo (5281/21713,
+  como nobara). nbody 2,2525 s, en el grupo no-RHEL (2,19-2,85 s).
+  sqlite 0,082 s, el más rápido del lote. Disco ext4 sobre GPT (sin
+  lastre Btrfs).
+  Incidencias: (1) PRIMERA corrida inválida (geomean 2993,57 con 12/15):
+  el gcc de OpenMandriva NO trae las cabeceras de la libc (stdio.h
+  ausente) — nbody y latmem no compilaron (missing) y cpu-build quedó
+  invalid; se añadió glibc-devel a install_dnf (en Fedora/RHEL es no-op,
+  ya es dependencia de gcc) y se re-midió completa; la primera corrida
+  queda descartada (JSON sobrescrito, nunca commiteado); (2) env.desktop
+  salió «failsafe» en la re-medición porque la suite corrió sin sesión
+  gráfica activa (la VM estaba en SDDM, sin login): corregido a «plasma»
+  (el DE instalado, verificado: SDDM «Sesión de escritorio: Plasma
+  (X11)»); faltaba también host.temp_package_c_before y se añadió 54 (la
+  que reportó el driver al arrancar); geomean sin cambios por estos dos
+  arreglos (1306,62, 15/15); (3) la IP del guest es 192.168.122.201
+  (domifaddr + ARP + SSH coinciden; el .255 que se leyó en una captura
+  era el broadcast de la red, no la IP del guest); (4) clics QMP en
+  Calamares: el desplegable de idioma NO se abre con clic (hubo que usar
+  type-ahead «espa» + flechas; la lista solo trae 3 variantes de español:
+  España, Argentina, México); el botón Siguiente no respondía a clics ni
+  a Espacio hasta medir su posición real por análisis de imagen (la
+  pantalla es 1280x800, no 1024x768: las coordenadas de click.sh llevan
+  factor x0,8 / y0,96); el clic en la flecha de Región cambió la región
+  a Antarctica (Troll) — se corrigió con flecha arriba a America y
+  type-ahead «mexico» a Mexico City; (5) «Reiniciar ahora» apagó la VM en
+  vez de reiniciar (como almalinux/centos): CDROM desprendido con
+  change-media --eject --config y virsh start; SDDM a la primera;
+  (6) packagekitd/Discover no estaban corriendo (pkill sin efecto antes
+  de cada corrida); (7) el instalador trae por defecto «No swap» y ext4;
+  el live arranca en OM Welcome y hay que cerrar la ventana para ver el
+  escritorio; el GRUB del live no muestra menú (arranca directo al live).
+  Trabajo previo: hal-define.py ya traía openmandriva en LOTES_4;
+  helpers en /home/rixuko/distros/openmandriva/ (shot.sh, key.sh,
+  click.sh, ctrlkey.sh del 2026-11-26 + type-es.py y altkey.sh creados en
+  esta sesión); install-deps.sh añade openmandriva al caso dnf y
+  glibc-devel (ambos aplicados ANTES de la re-medición).
