@@ -12,7 +12,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | ultramarine 44 | 678.02 | 21a2149 | Anaconda web + Taidan; os-release correcto (ID=ultramarine); raíz Btrfs (disco bajo, como nobara); arranque de primer arranque 391,5 s (Taidan bloquea graphical.target) |
 | almalinux 10.3 | 1330.21 | b43046e | Anaconda clásico; os-release correcto (ID=almalinux); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, el más rápido de la campaña |
 | rockylinux 10.3 | 1385.96 | 136e32f | Anaconda clásico; os-release correcto (ID=rocky); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux, entre los más rápidos de la campaña |
-| centosstream 10 | 1429.09 | (este commit) | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
+| centosstream 10 | 1429.09 | 275b964 | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
 
 ## En curso
 
