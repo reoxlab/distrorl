@@ -43,12 +43,13 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (2/9)
+## Hechas y commiteadas (3/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | endeavouros Titan-Nova 2026.08.15 | 1713.34 | 78c036b | Calamares offline; Arch puro + KDE Plasma; ext4 sin swap; geomean casi idéntica a Arch (1715.64); seq-read 10893 y rand-read 301k IOPS, los más altos de la campaña |
 | archcraft 2026.08.01 | 1019.85 | 02c965f | Calamares; Arch + Openbox; ext4 sin swap; geomean muy por debajo de EndeavourOS (1713.34) por el arranque (userspace 37,5 s) y seq-write 520; seq-read 10039 y rand-read 296k IOPS en el grupo alto |
+| cachyos 261122 | 1346.33 | ccbae98 | Calamares; Arch optimizado + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean por debajo de EndeavourOS (1713.34) por el disco (seq-read 5224, rand-read 160k IOPS) y el arranque (userspace 6,08 s); CPU/memoria en el grupo normal |
 
 ## En curso
 
@@ -164,3 +165,57 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   type-es.py copiados de endeavouros con el dominio cambiado; nuevos key2.sh, drag.sh,
   rclick.sh, chord.sh); install-deps.sh NO necesitó cambios (el caso pacman ya cubre
   Arch/ID_LIKE arch; pacman instaló gcc/make/p7zip/fio/sysbench/openssl/git/python).
+
+- **cachyos 261122** (20261203): MEDIDA 2026-12-03 ~22:25, geomean 1346.33 (15/15).
+  Instalación Calamares (~9 min, descarga paquetes de los espejos): idioma español de
+  México (México), zona America/Mexico City (auto-detectada), teclado Spanish (Latin
+  American)/Default, bootloader Limine (predeterminado), Desktop Plasma Desktop,
+  paquetes por defecto (CachyOS Packages, shell config, Base-devel + Common,
+  KDE-Desktop), Borrar disco /dev/vda (GPT: Boot 4.00 GiB FAT32 + CachyOS 36.00 GiB
+  Btrfs, sin swap, sin cifrar), usuario reox/reox, hostname cachyos, contraseña reoxlab
+  (misma para admin), sin inicio automático.
+  Kernel 7.3.7-2-cachyos, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.1, p7zip 26.06,
+  fio 3.43, sysbench 1.0.20, DE Plasma 6.8.3 (KWin Wayland), shell fish 4.9.3.
+  ISO cachyos-desktop-linux-261122.iso (3.230.695.424 B) traída de Skynet por LAN a
+  /home/rixuko/distros/cachyos/ (rsync --checksum); sha256
+  d9472167efbfa45a0600aa03e6e60c3a919092d6ee7a0f256c8b92ae6a767376 verificado en HAL;
+  ISO borrada de HAL tras medir.
+  Medianas: 7zip-1t 7044,5 MIPS, 7zip-mt 29493,5 MIPS, build 0,064 s, openssl 11659,62 MB/s,
+  nbody 2,8417 s, mem-bw 29068,19 MiB/s, mem-lat 46,54 ns, seq-read 5224,49 MiB/s (reps
+  4718/5535/5224), seq-write 3424,75 MiB/s (reps 3953/531/3424: rep 2 anómala 531,12),
+  rand-read 160725,94 IOPS, rand-write 47932,71 IOPS, sqlite 0,067 s, boot kernel 0,535 s,
+  userspace 6,081 s, graphical 6,079 s. Host: Package 47 C antes, carga antes 0,08/0,18/0,36,
+  máx durante 2,37/1,06/0,68, reposo (12 muestras, temp registrada en el JSON).
+  Caveats: geomean 1346.33 por debajo de EndeavourOS 1713.34 (−21,4%) y de Arch
+  1715.64; el lastre es el disco: seq-read 5224,49 (frente a 10893 en EndeavourOS),
+  rand-read 160725 IOPS (frente a 301661) y rand-write 47932 (frente a 120139) — la
+  diferencia coincide con el cambio de ext4 (EndeavourOS) a Btrfs (CachyOS, por defecto
+  con snapper); el arranque total 14,291 s (firmware 1,284 + loader Limine 5,160 +
+  kernel 0,535 + initrd 1,229 + userspace 6,081) con userspace 6,081 s; el resto en el
+  grupo normal: 7zip-1t 7044, 7zip-mt 29493, openssl 11659, mem-bw 29068, nbody 2,8417,
+  sqlite 0,067.
+  Incidencias: (1) al lanzar el instalador, Calamares avisa «You are using an older
+  version of CachyOS ISO, please consider using latest version for installations»
+  (diálogo «Calamares install type», OK para seguir); la ISO es la fijada por el lote;
+  (2) el clic en «Instalar» del resumen no avanzó a la primera (estimación visual ~40 px
+  alta en Y, lección conocida): calibrado con visual_grounding (Instalar en 1032,709;
+  «Install Now» en 736,437); (3) UFW viene ACTIVO por defecto (deny incoming, solo KDE
+  Connect 1714:1764 permitido): sshd instalado pero disabled/inactivo y, tras
+  `systemctl enable --now sshd`, el puerto 22 seguía sin responder (ping OK, TCP/22
+  timeout, sin firewalld); se abrió con `sudo ufw allow ssh` — en CachyOS, habilitar
+  sshd NO basta, hay que abrir el puerto en UFW; (4) el driver falló al traer el JSON:
+  el `ls` de fish en CachyOS devuelve salida con colores e iconos incluso por SSH no
+  interactivo, así que `ls ~/distrorl/resultados/*.json` contaminó la ruta con escapes
+  ANSI y el scp falló («ERROR: scp del JSON»); el JSON existía en el guest con las 15
+  pruebas; se trajo por ruta explícita, se mergeó el host a mano (`merge-host.py`, 12
+  muestras, reposo) y se apagó la VM por SSH; el driver NO llegó a apagar la VM ni a
+  correr aggregate.py (se hizo a mano); (5) el driver escribió el JSON como
+  `cachyos-20261203.json`; se renombró a `cachyos-20261203-hal.json` (convenio del lote)
+  y se regeneró la tabla (50 corridas); geomean verificada por aggregate.py (1346.33);
+  (6) `git pull` en HAL falla (llave no registrada en Gitea); remoto verificado desde
+  Magi (dev en 22062ba) y repo local ya en ese commit; push por rsync HAL→Magi.
+  Trabajo previo: hal-define.py ya traía cachyos en LOTES_5 (ISO y CDROM SATA); helpers
+  en /home/rixuko/distros/cachyos/ (shot.sh, key.sh, click.sh, drag.sh, type-es.py
+  copiados de archcraft con el dominio cambiado); install-deps.sh NO necesitó cambios
+  (el caso pacman ya cubre Arch/ID_LIKE arch; pacman instaló
+  gcc/make/p7zip/fio/sysbench/openssl/git/python).
