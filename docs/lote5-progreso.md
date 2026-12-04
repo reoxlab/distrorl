@@ -43,7 +43,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (4/9)
+## Hechas y commiteadas (5/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -51,6 +51,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 | archcraft 2026.08.01 | 1019.85 | 02c965f | Calamares; Arch + Openbox; ext4 sin swap; geomean muy por debajo de EndeavourOS (1713.34) por el arranque (userspace 37,5 s) y seq-write 520; seq-read 10039 y rand-read 296k IOPS en el grupo alto |
 | cachyos 261122 | 1346.33 | ccbae98 | Calamares; Arch optimizado + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean por debajo de EndeavourOS (1713.34) por el disco (seq-read 5224, rand-read 160k IOPS) y el arranque (userspace 6,08 s); CPU/memoria en el grupo normal |
 | garuda Dr460nized 260819 | 811.5 | 27ceb13 | Calamares; Arch + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean la más baja del lote 5 por el arranque (userspace 90,6 s: el target garuda-virtualmachine-guest-config espera al guest-agent 90 s) y el disco (rand-write 17,5k IOPS); CPU/memoria en el grupo normal |
+| artix xfce-openrc 20261102 | 3551.99 | 93c6e25 | Calamares; Arch sin systemd (OpenRC); geomean 12/15 NO comparable 1:1 con las n=15 (sin las 3 de arranque); en las 12 pruebas comunes 3551.99, 3.ª del lote 5 (tras EndeavourOS 4004.33 y Arch 3696.12); seq-read 9225 y rand-read 300969 IOPS en el grupo alto; fio 3.43 compilado desde fuentes (no está en sus repos) |
 
 ## En curso
 
@@ -287,3 +288,66 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   necesitó cambios (el caso pacman ya cubre Arch/ID_LIKE arch; pacman instaló
   gcc/make/p7zip/fio/sysbench/openssl/git/python); la sesión del 26 nov dejó
   capturas de referencia en ~/distros/garuda/ (01-29) y post/.
+
+- **artix xfce-openrc 20261102** (20261203): MEDIDA 2026-12-03 ~23:23, geomean 3551.99 (12/15).
+  Instalación Calamares (~4 min de copia): idioma español de México (México),
+  zona America/Mexico City (auto-detectada), teclado Spanish (Latin American)/Default,
+  Borrar disco /dev/vda (MSDOS: EFI 300 MiB FAT32 /boot/efi + Artix 30.91 GiB ext4
+  + swap 8.80 GiB, sin cifrar), usuario reox/reox, hostname artix, contraseña
+  reoxlab (misma para admin), sin actualizaciones durante la instalación.
+  Kernel 7.2.11-artix1-1, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.1,
+  p7zip 26.06, fio 3.43 (compilado desde fuentes, ver incidencias), sysbench 1.0.20,
+  DE Xfce (xfce-wayland según env), shell bash por defecto.
+  ISO artix-xfce-openrc-20261102-x86_64.iso (2.232.604.672 B) traída de Skynet por
+  LAN a /home/rixuko/distros/artix/ (rsync --checksum); sha256
+  876e3389b64ef8e801316adf9e41e9ced22c74865d4662c204f269cae1a3691a verificado en
+  HAL; ISO borrada de HAL tras medir.
+  Medianas: 7zip-1t 7132,0 MIPS, 7zip-mt 29933,5 MIPS, build 0,069 s, openssl
+  11651,85 MB/s, nbody 2,8336 s, mem-bw 29258,47 MiB/s, mem-lat 48,6 ns,
+  seq-read 9225,22 MiB/s, seq-write 3835,21 MiB/s (reps 4338/3835/290: rep 3
+  anómala 290,83), rand-read 300969,0 IOPS, rand-write 70715,94 IOPS (reps
+  124652/50753/70715: dispersión alta entre reps), sqlite 0,143 s (rep 1 anómala
+  0,976); arranque missing (sin systemd). Host: Package 50 C antes, carga antes
+  0,52/0,55/0,65, máx durante 2,43/1,18/0,9, reposo (12 muestras).
+  Caveats: geomean 3551.99 es 12/15 y NO es comparable 1:1 con las n=15: al
+  excluir las 3 pruebas de arranque la geomean sube mecánicamente (mismo caveat
+  que antiX/Devuan/MX Linux/PCLinuxOS del lote 2); en las 12 pruebas comunes la
+  geomean recalculada es 3551.99, 3.ª de 6 entre las Arch del lote 5 + Arch
+  (EndeavourOS 4004.33, Arch 3696.12, Artix 3551.99, Archcraft 3379.81, CachyOS
+  3307.13, Garuda 2754.89); CPU/memoria en el grupo normal-alto; disco en el
+  grupo alto (seq-read 9225, rand-read 300969 IOPS, cerca de EndeavourOS);
+  seq-write y rand-write con dispersión alta entre reps (medianas robustas);
+  sqlite 0,143 normal-alto.
+  Incidencias: (1) 1.ª corrida INVÁLIDA (2/15, solo openssl y sqlite):
+  install-deps.sh no reconocía Artix (ID=artix SIN ID_LIKE) y salía con
+  «gestor desconocido»; (2) 2.ª corrida INVÁLIDA (2/15): fio no existe en
+  ningún repo de Artix (system/world/galaxy/lib32, verificado con pacman -Ss
+  fio) y el pacman -Sy conjunto abortó TODA la transacción (gcc/make/7z/
+  sysbench quedaron MISSING); (3) arreglo en install-deps.sh (commits 8a7ab63
+  y 76f5435): caso artix explícito a pacman + fio 3.43 compilado desde el
+  tarball oficial de brick.kernel.dk con --disable-native (para no sesgar el
+  harness con -march=native); libaio ya viene en el sistema base y da el
+  motor que usa la suite (verificado motor libaio y JSON de una prueba
+  randread); la 3.ª corrida salió completa (12/15); (4) el doble clic en el
+  icono «Install Artix» con dos click.sh no abre el instalador (intervalo
+  entre clics demasiado largo); Calamares se lanzó desde terminal («sudo
+  calamares»); (5) el desplegable de idioma no se abre con clic normal; se
+  abrió con Alt+Abajo (chord.sh) y se eligió «español de México (México)»
+  con clic calibrado por visual_grounding; (6) en Usuarios el primer
+  rellenado salió mal (nombre «artix», login «artix», hostname
+  «artix-ubuntu2604pc», contraseñas sin coincidir): se corrigió campo a campo
+  con coordenadas de visual_grounding y Ctrl+A antes de teclear; (7) la
+  sesión live arranca con teclado US: «setxkbmap es» en terminal antes de
+  instalar; (8) openssh-server SÍ viene instalado pero sshd inactivo:
+  «sudo rc-update add sshd default; sudo rc-service sshd start» (OpenRC, no
+  systemctl: systemctl no existe en Artix); UFW no instalado; IP del guest
+  192.168.122.220; shell bash por defecto (sin el problema fish de
+  Garuda/CachyOS); (9) el driver escribió el JSON como «artix-20261203.json»;
+  se renombró a «artix-20261203-hal.json» (convenio del lote) y se regeneró
+  la tabla (52 corridas); geomean verificada a mano con la fórmula (3551.99).
+  Trabajo previo: hal-define.py ya traía artix en LOTES_5 (ISO y CDROM SATA);
+  helpers en /home/rixuko/distros/artix/ (shot.sh, key.sh, click.sh, drag.sh,
+  chord.sh, type-es.py adaptados de garuda a 1024x768); install-deps.sh SÍ
+  necesitó cambios (ver incidencias); la sesión del 26 nov dejó capturas de
+  referencia en capturas/ y post/ (instalación completa de prueba; la VM de
+  entonces ya no existía).
