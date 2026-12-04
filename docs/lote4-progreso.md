@@ -4,7 +4,7 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (6/9)
+## Hechas y commiteadas (7/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | rockylinux 10.3 | 1385.96 | 136e32f | Anaconda clásico; os-release correcto (ID=rocky); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux, entre los más rápidos de la campaña |
 | centosstream 10 | 1429.09 | 275b964 | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
 | openmandriva 6.0 | 1306.62 | 17dcb69 | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
+| mageia 10 | 1320.11 | (este commit) | DrakX; ext4 + swap 4 GiB; 7zip se llama 7zip; radio «No» de actualizaciones no responde (instalador abortado); shorewall bloquea SSH (regla SSH añadida) |
 
 ## En curso
 
@@ -400,3 +401,94 @@ Push vía rsync HAL→Magi + push desde Magi.
   click.sh, ctrlkey.sh del 2026-11-26 + type-es.py y altkey.sh creados en
   esta sesión); install-deps.sh añade openmandriva al caso dnf y
   glibc-devel (ambos aplicados ANTES de la re-medición).
+
+- **mageia 10** (20261203): MEDIDA 2026-12-03 ~18:23 (re-medición; primera
+  corrida ~18:03 descartada, ver incidencias), geomean 1320.11 (15/15).
+  Instalación DrakX (~4 min de copia): idioma Español (el único «Español»
+  de la lista; la región quedó en España — es_ES), teclado Latinoamericano,
+  zona America/Mexico_City (árbol por continente, type-ahead «mexico»),
+  reloj RTC en UTC (opción por defecto), particionado «Usar el espacio
+  libre» (GPT: EFI 299 MiB vfat /boot/EFI + raíz vda2 35,7 GiB ext4 + swap
+  4 GiB), escritorio Plasma (por defecto), monitor PlugnPlay, usuario
+  Reox/reox (wheel marcado en «Avanzado» para sudo), root con contraseña
+  reoxlab, hostname mageia (fijado con hostnamectl; el instalador lo dejó
+  en localhost), servicios 27 activados de 111. Kernel
+  6.18.35-desktop-1.mga10, gcc 15.2.0, glibc 2.42, python 3.13.17, OpenSSL
+  3.5.9, DE Plasma 6 (Wayland por defecto en SDDM).
+  ISO Mageia-10-x86_64.iso (5.697.957.888 B) traída de Skynet por LAN a
+  /home/rixuko/distros/mageia/; SHA256
+  ba494179b78f4e703ba7cf7d3e177e891b225126d3d1e36158322c57dd730881
+  verificado en HAL contra el SHA256SUMS oficial (el archivo lista además
+  un SHA512 e02d5930… para el mismo nombre); ISO borrada de HAL tras medir
+  (36G libres).
+  Medianas (re-medición): 7zip-1t 5562,5 MIPS, 7zip-mt 23903,0 MIPS, build
+  0,074 s, openssl 11346,9 MB/s, nbody 2,8356 s, mem-bw 29008,97 MiB/s,
+  mem-lat 51,12 ns, seq-read 8827,59 MiB/s, seq-write 6965,99 MiB/s (reps
+  7211/6965/441), rand-read 277694,92 IOPS, rand-write 72959,64 IOPS (reps
+  87498/66686/72959), sqlite 0,079 s, boot kernel 1,232 s, userspace 9,155
+  s, graphical 8,853 s. Host: Package 43 C antes, carga antes 0,19/0,17/
+  0,28, máx durante 2,59/1,14/0,67, reposo (13 muestras, temp registrada
+  en el JSON).
+  Caveats: nbody 2,8356 s y mem-lat 51,12 ns, los más lentos de la campaña
+  (el grupo no-RHEL está en 2,19-2,85 s y 41-44 ns); build 0,074 s,
+  también el más lento (los demás 0,065-0,068 s); rand-write 72959 IOPS,
+  ~2x el resto (35-45k) con varianza alta; seq-write con varianza extrema
+  en ambas corridas (primera: mediana 540 con reps 540/3210/178;
+  re-medición: mediana 6965 con reps 7211/6965/441) — una rep por corrida
+  cae a ~200-450 MB/s sin explicación; 7zip 5562/23903 y openssl 11346 en
+  el grupo normal; mem-bw 29008 en el grupo ~29200; sqlite 0,079 s entre
+  los más rápidos; boot 9,155/8,853 s en el rango normal (11-17 s
+  userspace). Disco ext4 sobre GPT con swap 4 GiB (sin lastre Btrfs).
+  openssl 3.5.9 y glibc 2.42: el install-deps actualizó openssl 3.5.6 →
+  3.5.9 y glibc 2.42-9 → 2.42-10 desde el repo de actualizaciones (el
+  instalador configuró los repos en línea); la versión medida es la
+  actualizada, no la del DVD — desviación menor del estado «tal como viene
+  del ISO», anotada aquí.
+  Incidencias: (1) PRIMERA corrida inválida (geomean 735,34 con 13/15):
+  en Mageia 10 el paquete se llama 7zip (p7zip no existe); dnf5 instala
+  el resto y deja 7z ausente sin abortar la transacción; se instaló 7zip
+  26.02-1 (de updates; el DVD trae 25.01-2) y se añadió a install_dnf un
+  fallback («si 7z sigue ausente, instalar 7zip», no-op en las demás);
+  se re-midió completa; la primera corrida queda descartada (JSON
+  sobrescrito, nunca commiteado); (2) el radio «No» de «¿Desea instalar
+  las actualizaciones?» NO responde a ningún método (clic corto/largo,
+  doble clic, etiqueta, flechas, Tab, Espacio, Alt+N) — DrakX quedó
+  atascado en ese paso con «Sí» preseleccionado; instalar las
+  actualizaciones habría cambiado el sistema del estado del DVD (kernel,
+  openssl…), así que se ABORTÓ el instalador (virsh destroy) tras la
+  copia de paquetes y la configuración del cargador (el resumen ya
+  mostraba grub2-graphic en ESP); el sistema arrancó a SDDM a la primera
+  (17:51) y quedó íntegro: sin actualizaciones instaladas, solo los repos
+  en línea configurados; (3) openssh-server NO viene instalado en el
+  perfil Plasma: se instaló con dnf (10.0p1-4.1.mga10, de updates) y se
+  habilitó sshd; (4) shorewall (cortafuegos por defecto de Mageia)
+  bloquea SSH y ping (INPUT DROP): «shorewall stop» deja una política
+  DROP mínima (solo ESTABLISHED+lo); la solución fue abrir el puerto en
+  el cortafuegos con la regla SSH(ACCEPT) net fw en
+  /etc/shorewall/rules.drakx + shorewall restart (persistente, verificado
+  tras reinicio: SSH OK sin tocar la GUI); (5) «reboot» apaga la VM en
+  vez de reiniciar (como almalinux/centos/openmandriva): virsh start tras
+  cada apagado; (6) el instalador pone la región en España (es_ES)
+  aunque la zona sea America/Mexico_City: el «Español» de DrakX es es_ES,
+  sin variante mexicana; (7) el campo «Nombre de conexión» se
+  autorrellena con el nombre: al teclear «reox» quedó «reoxreox» y hubo
+  que limpiarlo con Ctrl+A (como el espacio en la contraseña de
+  Anaconda); (8) la contraseña contiene el nombre de usuario («reoxlab»
+  contiene «reox»): DrakX muestra un escudo rojo de advertencia pero la
+  acepta; (9) en KRunner, Enter NO lanza Konsole (como en OpenMandriva):
+  hay que clicar la fila; (10) type-es.py NO tiene mapa para `$`, `*` ni
+  `|` (además del ya conocido): el `$a` de sed llegó vacío y los pipes
+  se omiten — para ediciones con `$` o pipes, usar SSH desde HAL;
+  (11) la IP del guest es 192.168.122.142 (domifaddr + ARP + SSH
+  coinciden; el .255 de las capturas es el broadcast); (12)
+  packagekitd/Discover/mgaapplet: no estaban corriendo (pkill sin efecto
+  antes de cada corrida); (13) el botón Siguiente de DrakX a veces
+  necesita clic largo (~1 s) — los cortos fallan en el particionado y en
+  «Anterior»; (14) la barra lateral de DrakX no es navegación clicable;
+  (15) el reloj del live/instalador: RTC en UTC, local = UTC-6 (17:33
+  local = 23:33 UTC); SDDM muestra la hora correcta de Ciudad de México.
+  Trabajo previo: hal-define.py ya traía mageia en LOTES_4; helpers en
+  /home/rixuko/distros/mageia/ (shot.sh, key.sh, click.sh, ctrlkey.sh,
+  type-es.py, altkey.sh adaptados de openmandriva); install-deps.sh añade
+  mageia al caso dnf + fallback 7zip (ambos aplicados ANTES de la
+  re-medición).
