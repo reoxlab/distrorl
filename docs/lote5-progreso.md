@@ -43,7 +43,63 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (0/9)
+## Hechas y commiteadas (1/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
+| endeavouros Titan-Nova 2026.08.15 | 1713.34 | 78c036b | Calamares offline; Arch puro + KDE Plasma; ext4 sin swap; geomean casi idéntica a Arch (1715.64); seq-read 10893 y rand-read 301k IOPS, los más altos de la campaña |
+
+## En curso
+
+- **endeavouros Titan-Nova 2026.08.15** (20261203): MEDIDA 2026-12-03 ~21:10, geomean 1713.34 (15/15).
+  Instalación Calamares offline (~5 min de copia): idioma español de México (México), zona
+  America/Mexico City (auto-detectada, Mexico City), teclado Spanish (Latin American)/Default,
+  bootloader systemd-boot (predeterminado), Borrar disco /dev/vda (GPT: EFI 2.00 GiB FAT32 +
+  endeavouros 38.00 GiB ext4, No swap, sin cifrar), usuario reox/reox, hostname endeavouros,
+  contraseña reoxlab (con «Reuse user password as root password»), sin inicio automático.
+  Kernel 7.1.8-arch1-3, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.1, p7zip 26.06,
+  fio 3.43, sysbench 1.0.20, DE Plasma (Wayland en SDDM).
+  ISO EndeavourOS_Titan-Nova-2026.08.15.iso (3.898.638.336 B) traída de Skynet por LAN a
+  /home/rixuko/distros/endeavouros/ (rsync --checksum); sha256
+  0487f46fe29e0ab2ed153ba874568cc542a0507fb6029f29ad552b36ba447393 verificado en HAL;
+  ISO borrada de HAL tras medir (40G libres).
+  Medianas: 7zip-1t 7146,0 MIPS, 7zip-mt 30435,0 MIPS, build 0,07 s, openssl 11672,79 MB/s,
+  nbody 2,8349 s, mem-bw 29207,65 MiB/s, mem-lat 45,26 ns, seq-read 10893,62 MiB/s (reps
+  10893/11130/7876), seq-write 3806,69 MiB/s (reps 3806/229/4000: rep 2 anómala 229,08),
+  rand-read 301661,68 IOPS, rand-write 120139,32 IOPS, sqlite 0,073 s, boot kernel 0,531 s,
+  userspace 3,205 s, graphical 3,103 s. Host: Package 49 C antes, carga antes 0,14/0,57/0,49,
+  máx durante 2,09/1,07/0,72, reposo (11 muestras, temp registrada en el JSON).
+  Caveats: geomean 1713.34 prácticamente idéntica a Arch Linux 1715.64 (−0,13%) y por debajo de
+  Manjaro 1802.35; seq-read 10893,62 el más alto de la campaña (supera a centosstream 9941);
+  rand-read 301661,68 IOPS el más alto de la campaña; rand-write 120139,32 en el grupo alto;
+  disco en el grupo alto (ext4 sin lastre CoW, como las XFS de RHEL); boot kernel 0,531 s,
+  userspace 3,205 s (initrd 1,618 s, total 5,355 s); openssl 11672 con AES-NI; mem-bw 29207 y
+  mem-lat 45,26 en el grupo normal; sqlite 0,073 normal; nbody 2,8349 normal.
+  Incidencias: (1) los clics QMP con la fórmula directa (divisor 800) caen en la Y pedida, pero
+  las estimaciones visuales salían ~40 px altas: calibrado con visual_grounding (cursor real y
+  botón Siguiente en 1056,734); el primer clic en «Start the Installer» abrió el diálogo de
+  resolución por error de puntería; (2) «Start the Installer» abre «Choose installation
+  method»: Offline (KDE, sin internet, sin actualizaciones durante la instalación); (3) los
+  campos de usuario venían pre-rellenados (login «reox», hostname «reox-ubuntu2604pc»): hay que
+  borrar con Ctrl+A + Supr antes de teclear (primer intento: login «reoxreox» y hostname
+  «reox-ubuntu2604pcendeavouros»); (4) «virsh detach-disk endeavouros sda --config» falla
+  («disk device type cdrom cannot be detached»): se expulsó el medio con «virsh change-media
+  endeavouros sda --eject --live --config»; OJO: expulsar el CD en caliente rompe la sesión
+  live (squashfs ilegible: errores SQUASHFS en TTY3, atajos globales y ACPI dejan de
+  responder) — no expulsar hasta terminar con la sesión live; (5) «Hecho» con «Reiniciar
+  ahora» marcado cerró Calamares sin reiniciar; tampoco respondieron «virsh shutdown», «virsh
+  reboot», Ctrl+Alt+Supr, Alt+F2, Alt+Espacio ni Super (sesión live degradada por el eject);
+  SysRq REISUB no reinició; se apagó con «virsh destroy» + «virsh start» y arrancó el sistema
+  instalado (systemd-boot, SDDM Plasma Wayland); (6) openssh-server SÍ viene instalado pero
+  sshd inactivo: «sudo systemctl enable --now sshd» (sudo pide contraseña; el driver usa
+  «echo reoxlab | sudo -S»); (7) la IP del guest es 192.168.122.213; (8) SDDM muestra
+  «Sesión de escritorio: Plasma (Wayland)»; (9) type-es.py ampliado con mapa latam verificado
+  en symbols/latam (+, *, ^ tecla muerta, | AltGr+1, backslash, ¡, ¿, ñ, ç); el tecleo de
+  «reoxlab» y de comandos con «-» funcionó; para pipes seguir usando SSH desde HAL; (10)
+  seq-write rep 2 anómala (229,08 MiB/s frente a 3806/4000): mediana robusta 3806,69.
+  Trabajo previo: hal-define.py ya traía endeavouros en LOTES_5 (ISO y CDROM SATA); helpers en
+  /home/rixuko/distros/endeavouros/ (shot.sh, key.sh, click.sh, type-es.py nuevos; click.sh con
+  calibración por visual_grounding; type.sh y click.sh viejos del 26 nov sustituidos);
+  install-deps.sh NO necesitó cambios (el caso pacman ya cubre Arch/ID_LIKE arch; pacman
+  instaló gcc/make/p7zip/fio/sysbench/openssl/git/python); la sesión del 26 nov dejó capturas
+  de referencia en capturas/ y capturas/post/ (instalación completa de prueba).
