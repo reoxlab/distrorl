@@ -16,7 +16,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | openmandriva 6.0 | 1306.62 | 17dcb69 | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
 | mageia 10 | 1320.11 | 2d1b9d0 | DrakX; ext4 + swap 4 GiB; 7zip se llama 7zip; radio «No» de actualizaciones no responde (instalador abortado); shorewall bloquea SSH (regla SSH añadida) |
 | pclinuxos 2026 | 3257.4 | 1cfc6bf | live-installer; sin systemd (SysV) ni apt (DNF5); geomean 12/15, no comparable (sin boot); sqlite 0,158 s, el más lento; openssl 11643 MB/s con AES-NI |
-| opensuseleap 16.1 | 1292.76 | (este commit) | Agama; Btrfs (disco lento, lastre CoW); 7zip 7125/30151 y nbody 2,22 s, los más rápidos; boot kernel 0,403 s; KDE Plasma |
+| opensuseleap 16.1 | 1292.76 | 48b6742 | Agama; Btrfs (disco lento, lastre CoW); 7zip 7125/30151 y nbody 2,22 s, los más rápidos; boot kernel 0,403 s; KDE Plasma |
 
 ## En curso
 
