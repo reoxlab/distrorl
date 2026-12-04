@@ -96,7 +96,10 @@ case "$ID" in
     fedora|nobara|ultramarine|openmandriva|mageia|pclinuxos) install_dnf ;;
     almalinux|rocky|centos) install_dnf_almalinux ;;
     opensuse*|sles) install_zypper ;;
-    arch|manjaro) install_pacman ;;
+    # Artix Linux: ID=artix SIN ID_LIKE (1.a corrida 2026-12-03:
+    # sin caso explicito salia "gestor desconocido" y las
+    # dependencias quedaban sin instalar). Gestor pacman.
+    arch|manjaro|artix) install_pacman ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;
