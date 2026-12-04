@@ -4,7 +4,7 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (7/9)
+## Hechas y commiteadas (8/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | centosstream 10 | 1429.09 | 275b964 | Anaconda clásico; os-release correcto (ID=centos); raíz XFS sobre LVM (disco en el grupo alto, sin lastre Btrfs); nbody 1,75 s, como almalinux/rocky; seq-read 9941 MB/s, el más alto de la campaña |
 | openmandriva 6.0 | 1306.62 | 17dcb69 | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
 | mageia 10 | 1320.11 | 2d1b9d0 | DrakX; ext4 + swap 4 GiB; 7zip se llama 7zip; radio «No» de actualizaciones no responde (instalador abortado); shorewall bloquea SSH (regla SSH añadida) |
+| pclinuxos 2026 | 3257.4 | (este commit) | live-installer; sin systemd (SysV) ni apt (DNF5); geomean 12/15, no comparable (sin boot); sqlite 0,158 s, el más lento; openssl 11643 MB/s con AES-NI |
 
 ## En curso
 
@@ -492,3 +493,84 @@ Push vía rsync HAL→Magi + push desde Magi.
   type-es.py, altkey.sh adaptados de openmandriva); install-deps.sh añade
   mageia al caso dnf + fallback 7zip (ambos aplicados ANTES de la
   re-medición).
+
+- **pclinuxos 2026** (20261203): MEDIDA 2026-12-03 ~19:27, geomean 3257.4 (12/15).
+  Instalación live-installer (~3 min, 100 %): idioma MX/es, teclado Spanish
+  (Latin American), zona America/Mexico_City (clic en el mapa), tipo
+  automática en /dev/vda (42 GB, sin swap ni /home separados), hostname
+  pclinuxos, root y usuario Reox/reox; contraseña reoxlab1 (el instalador
+  exige mínimo 8 caracteres; luego se cambió la de reox a reoxlab, la del
+  driver, con passwd; root quedó en reoxlab1). Kernel 6.18.64-pclos1,
+  gcc 16.2.0, glibc 2.44, python 3.13.18, OpenSSL 3.5.9, p7zip 17.05
+  (RPM 17.06), fio 3.25, sysbench 1.0.20, DE Plasma 6.7.
+  ISO pclinuxos64-kde-2026.11.iso (4.309.647.360 B) traída de Skynet por LAN
+  a /home/rixuko/distros/pclinuxos/; SHA256
+  8844514243f1923dd4f03a4e8bff89f52c4c0998aa4bd910eb0b836a91a85dbb
+  verificado en HAL; ISO borrada de HAL tras medir (34G libres). El ISO
+  quedó montado en /mnt/pclinuxos-iso (loop, ro) para el arranque live;
+  desmontado tras medir; vmlinuz/initrd.gz del bypass borrados tras medir.
+  Medianas: 7zip-1t 4943,0 MIPS, 7zip-mt 20495,0 MIPS, build 0,069 s,
+  openssl 11643,23 MB/s, nbody 2,8396 s, mem-bw 29300,9 MiB/s, mem-lat
+  50,22 ns, seq-read 9225,22 MiB/s, seq-write 3908,4 MiB/s (reps
+  3953/373/3908), rand-read 302706,7 IOPS, rand-write 58816,24 IOPS (reps
+  88412/48644/58816), sqlite 0,158 s (reps 1,586/0,158/0,152). Boot:
+  ausente (3/3 missing, sin systemd-analyze). Host: Package 49 C antes,
+  carga antes 0,96/0,93/0,53, máx durante 2,7/1,55/0,88, reposo
+  (13 muestras, temp registrada en el JSON).
+  Geomean 3257.4 (12/15): NO comparable con las demás (n=15) — los 3 boot
+  (puntajes bajos, menos-es-mejor invertido con (1/x)*100) arrastran la
+  geomean hacia abajo en las demás; en base 12 sin boot: centos 3774,27,
+  rocky 3754,66, mageia 3692,97, almalinux 3622,90, pclinuxos 3257,40,
+  openmandriva 2490,28. PCLinuxOS queda por debajo del grupo RHEL/Mageia
+  y por encima de OpenMandriva. Verificado recalculando la geomean desde
+  las medianas (3257.4 exacto) y la de mageia/openmandriva (1320.11 y
+  1306.62 exactos): la fórmula se aplica bien; la diferencia es solo el
+  n=12 vs n=15.
+  Caveats: sqlite 0,158 s, ~2x más lento que el resto (0,079-0,082 s) y
+  el más lento de la campaña; seq-write y rand-write con varianza alta
+  (una rep por prueba cae mucho: seq-write 373 MB/s, rand-write 48644
+  IOPS); 7zip-1t/mt los más bajos del lote (4943/20495 vs 5562/23903 de
+  mageia); openssl 11643 MB/s CON AES-NI (a diferencia de OpenMandriva,
+  119,6 sin ensamblador); mem-bw 29300,9 y mem-lat 50,22 en el grupo
+  normal; nbody 2,8396 s en el grupo 2,83-2,85; disco raíz /dev/root 39G
+  11G 26G 30% /.
+  Incidencias: (1) PRIMERA corrida inválida (fio y sysbench MISSING, sin
+  geomean): el driver ejecuta install-deps.sh con sudo -S (ya como root)
+  y el script volvía a llamar a sudo; en PCLinuxOS root NO está en
+  sudoers («root is not in the sudoers file») y el dnf falló; se añadió
+  a install-deps.sh un no-op de sudo cuando EUID=0 (válido para todas
+  las distros) y se re-midió completa; la primera corrida queda
+  descartada (JSON nunca commiteado); (2) el instalador exige
+  contraseñas de mínimo 8 caracteres: se usó reoxlab1 para root y
+  usuario; luego se cambió la de reox a reoxlab (la del driver); (3) el
+  GRUB UEFI del live no responde al teclado QMP ni a clics absolutos:
+  bypass por kernel directo (vmlinuz + initrd.gz del ISO, cmdline
+  livecd=livecd root=/dev/rd/3 vga=788 keyb=us quiet splash=verbose);
+  (4) el diálogo inicial del live (finish-install, Perl) no responde a
+  clics QMP (absolutos ni relativos), Enter, Tab ni Espacio: se cerró
+  con xdotool desde la consola del guest (tty2); sin gestor de ventanas
+  en esa sesión, los clics QMP no llegan; xdotool (XTest) sí funciona;
+  (5) la sesión Plasma live no arrancó kwin ni plasmashell (pantalla
+  negra tras cerrar el diálogo): el instalador se lanzó desde consola
+  (live-installer, Python); (6) PCLinuxOS NO usa systemd (SysV, sin
+  systemctl) ni apt/synaptic/urpmi (solo rpm 6.1.0, sin /etc/apt/): el
+  gestor es DNF5 (dnf/dnf5/microdnf) con repos Main, KDE 6, MATE y
+  XFce4; install-deps.sh añade pclinuxos al caso dnf (mismos paquetes
+  RPM que Fedora; p7zip existe y provee 7z); (7) openssh-server NO viene
+  instalado: se instaló con dnf (9.8p1-2pclos2024) y se arrancó con
+  service sshd start (chkconfig sshd on); (8) reox sin sudo sin
+  contraseña: se añadió /etc/sudoers.d/reox (NOPASSWD: ALL, visudo OK);
+  (9) el cambio de VT por QMP no funciona en el instalado (la pantalla
+  se queda en el registro de arranque de tty8): usar chvt 7 (la sesión X
+  está en vt7; el greeter SDDM usa vt8); (10) SDDM en vt8, tty1 consola
+  de texto; (11) «Reiniciar» apaga la VM (como las demás): virsh start
+  tras el apagado; (12) type-es.py NO tiene mapa para «|» (además de
+  «$», «*», «+» ya conocidos): el pipe se omite — para comandos con
+  pipes, usar SSH desde HAL; (13) el instalador autorrellena el usuario
+  desde el nombre («reoxreox», corregido con triple clic, como en
+  Mageia); (14) la IP del guest es 192.168.122.114.
+  Trabajo previo: hal-define.py ya traía pclinuxos en LOTES_4; helpers en
+  /home/rixuko/distros/pclinuxos/ (shot.sh, key.sh, click.sh, ctrlkey.sh,
+  type-es.py, altkey.sh adaptados de openmandriva/mageia); install-deps.sh
+  añade pclinuxos al caso dnf + no-op sudo como root (ambos aplicados
+  ANTES de la re-medición).

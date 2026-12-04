@@ -10,6 +10,14 @@ set -u
 ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
 ID_LIKE=$(grep ^ID_LIKE= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
 echo "distro: $ID (like: $ID_LIKE)"
+# El driver ejecuta este script con sudo -S, asi que aqui ya corremos como
+# root; en PCLinuxOS root NO esta en sudoers y "sudo dnf install" falla con
+# "root is not in the sudoers file" (1.a corrida 2026-12-03, fio y sysbench
+# quedaron MISSING). Si ya somos root, sudo se redefine como no-op: el
+# comando corre igual como root. Sin root, se usa el sudo real.
+if [ "$(id -u)" -eq 0 ]; then
+    sudo() { "$@"; }
+fi
 
 # Instala las dependencias en Debian/Ubuntu con apt.
 # Sin parametros. Hace apt-get update y luego instala gcc, libc6-dev, make,
@@ -78,7 +86,14 @@ case "$ID" in
     # ID_LIKE=mandriva (no cae al fallback *rhel*/*fedora*; sin caso
     # explicito saldria «gestor desconocido»). Gestor dnf (RPM), mismos
     # paquetes que Fedora.
-    fedora|nobara|ultramarine|openmandriva|mageia) install_dnf ;;
+    # PCLinuxOS 2026: ID=pclinuxos, ID_LIKE=mandriva (no cae al fallback
+    # *rhel*/*fedora*). Gestor DNF5 (dnf/dnf5; apt NO existe en el sistema
+    # instalado, ni synaptic ni urpmi). Mismos paquetes RPM que Fedora
+    # (gcc, glibc-devel, make, p7zip, fio, sysbench, openssl, git,
+    # python3); p7zip existe (17.06) y provee 7z. Sin systemd (SysV init);
+    # openssh-server NO viene instalado: se instala con dnf y se arranca
+    # con service sshd start (chkconfig sshd on).
+    fedora|nobara|ultramarine|openmandriva|mageia|pclinuxos) install_dnf ;;
     almalinux|rocky|centos) install_dnf_almalinux ;;
     opensuse*|sles) install_zypper ;;
     arch|manjaro) install_pacman ;;
