@@ -68,6 +68,32 @@ install_pacman() {
     sudo pacman -Sy --noconfirm gcc make p7zip fio sysbench openssl git python
 }
 
+# Instala las dependencias en Artix Linux: pacman + fio desde fuentes.
+# Sin parametros. Artix (ID=artix, sin ID_LIKE) NO trae fio en ninguno
+# de sus repos (system/world/galaxy/lib32; verificado 2026-12-03 con
+# pacman -Ss fio, sin resultados) y un pacman -Sy conjunto aborta TODA
+# la transaccion si un objetivo no existe (2.a corrida 2026-12-03:
+# gcc/make/7z/sysbench quedaron MISSING por el fio ausente). Por eso
+# aqui fio va aparte: se compila la 3.43 (misma version que trae Arch
+# extra en las demas distros Arch de la campana) desde el tarball
+# oficial de brick.kernel.dk, con --disable-native para no sesgar el
+# harness con -march=native; libaio (en el sistema base) da el motor
+# que usa la suite. Si fio ya esta instalado, no se recompila.
+install_pacman_artix() {
+    sudo pacman -Sy --noconfirm gcc make p7zip sysbench openssl git python
+    if command -v fio >/dev/null 2>&1; then
+        return 0
+    fi
+    cd /tmp
+    curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+    tar xzf fio-3.43.tar.gz
+    cd fio-3.43
+    ./configure --prefix=/usr/local --disable-native >/dev/null
+    make -j"$(nproc)" >/dev/null
+    sudo make install >/dev/null
+    cd /
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -98,8 +124,11 @@ case "$ID" in
     opensuse*|sles) install_zypper ;;
     # Artix Linux: ID=artix SIN ID_LIKE (1.a corrida 2026-12-03:
     # sin caso explicito salia "gestor desconocido" y las
-    # dependencias quedaban sin instalar). Gestor pacman.
-    arch|manjaro|artix) install_pacman ;;
+    # dependencias quedaban sin instalar). Gestor pacman, pero con
+    # fio desde fuentes (no existe en sus repos; ver
+    # install_pacman_artix).
+    arch|manjaro) install_pacman ;;
+    artix) install_pacman_artix ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;
