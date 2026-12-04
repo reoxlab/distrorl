@@ -1,0 +1,311 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "biglinux",
+    "name": "BigLinux based on Manjaro Linux",
+    "version": "",
+    "pretty": "BigLinux based on Manjaro Linux"
+  },
+  "date": "20261204",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "biglinux",
+    "loadavg_before": [
+      0.68,
+      0.2,
+      0.75
+    ],
+    "loadavg_max_during": [
+      2.29,
+      1.02,
+      0.97
+    ],
+    "load_samples": 14
+  },
+  "env": {
+    "kernel": "6.12.108-1-MANJARO",
+    "gcc": "16.2.1",
+    "glibc": "2.44",
+    "python3": "3.14.10",
+    "openssl": "4.1.0",
+    "p7zip": "26.06",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "plasma",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda2        40G  6.5G   33G  17% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        7036.0,
+        6455.5,
+        6857.5
+      ],
+      "median": 6857.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5916,
+        "decompress_mips": 8156
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29625.5,
+        29956.5,
+        29993.5
+      ],
+      "median": 29956.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 29269,
+        "decompress_mips": 29982
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.076,
+        0.069,
+        0.071
+      ],
+      "median": 0.071,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11651.73,
+        11670.31,
+        11671.53
+      ],
+      "median": 11670.31,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11651727.36
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.834,
+        2.8408,
+        2.8373
+      ],
+      "median": 2.8373,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        28910.36,
+        29327.31,
+        28854.1
+      ],
+      "median": 28910.36,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        52.11,
+        50.56,
+        49.86
+      ],
+      "median": 50.56,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4899.52,
+        4970.87,
+        5019.61
+      ],
+      "median": 4970.87,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        1155.76,
+        1187.93,
+        230.47
+      ],
+      "median": 1155.76,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        152232.29,
+        146449.16,
+        147936.79
+      ],
+      "median": 147936.79,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        20773.75,
+        17955.07,
+        17082.24
+      ],
+      "median": 17955.07,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.073,
+        0.072,
+        0.078
+      ],
+      "median": 0.073,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.259
+      ],
+      "median": 2.259,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.259s (kernel) + 6.483s (userspace) = 8.743s \ngraphical.target reached after 5.726s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        6.483
+      ],
+      "median": 6.483,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.259s (kernel) + 6.483s (userspace) = 8.743s \ngraphical.target reached after 5.726s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        5.726
+      ],
+      "median": 5.726,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "Arranque (sys-boot-*) medido con el mismo t-sys-boot.sh en el arranque inmediato posterior al de la corrida (mismo sistema instalado, host en reposo): en la corrida systemd-analyze respondio \"Bootup is not yet finished\" porque la suite arranco antes de que systemd completara el arranque (install-deps fue rapido por un bloqueo de la base de datos de pacman). Valores: kernel 2,259 s, userspace 6,483 s, graphical 5,726 s."
+  ],
+  "summary": {
+    "media_geometrica": 1035.86,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}
