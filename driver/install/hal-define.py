@@ -143,6 +143,30 @@ LOTES_4 = {
 # Lote 4 (familia Fedora/RHEL): mismo motivo que los lotes 2 y 3; nobara
 # usa Anaconda como fedora-45, que ya necesitaba el CDROM en SATA.
 CDROM_SATA |= set(LOTES_4)
+
+# Lote 5 de la campana (2026-12-03): 9 distros de la familia Arch.
+# VM -> ISO. Como el Lote 4, cada ISO vive en la carpeta de trabajo de su
+# distro en /home/rixuko/distros/<distro>/ (ahi quedan tambien los helpers
+# shot.sh/key.sh/click.sh/type-es.py de cada instalacion), por eso las
+# rutas son absolutas. Nombres de ISO verificados en Skynet el 2026-12-03
+# (/mnt/hdd1/distros/<distro>/); cada trabajador trae su ISO por LAN antes
+# de medir y la borra tras medir. Misma plantilla y mismo disco de trabajo
+# compartido que los lotes 2, 3 y 4. Orden del lote: endeavouros,
+# archcraft, cachyos, garuda, artix, rebornos, mabox, biglinux, blendos.
+LOTES_5 = {
+    "endeavouros": "/home/rixuko/distros/endeavouros/EndeavourOS_Titan-Nova-2026.08.15.iso",
+    "archcraft": "/home/rixuko/distros/archcraft/archcraft-2026.08.01-x86_64.iso",
+    "cachyos": "/home/rixuko/distros/cachyos/cachyos-desktop-linux-261122.iso",
+    "garuda": "/home/rixuko/distros/garuda/garuda-dr460nized-linux-garuda-260819.iso",
+    "artix": "/home/rixuko/distros/artix/artix-xfce-openrc-20261102-x86_64.iso",
+    "rebornos": "/home/rixuko/distros/rebornos/rebornos_iso-2026.01.22-x86_64.iso",
+    "mabox": "/home/rixuko/distros/mabox/mabox-linux-26.09-Istredd-260911-linux618.iso",
+    "biglinux": "/home/rixuko/distros/biglinux/biglinux_2026-10-03_k612.iso",
+    "blendos": "/home/rixuko/distros/blendos/blendOS-2026.10.01.iso",
+}
+# Lote 5 (familia Arch): kernels modernos sin ata_piix en el initrd, como
+# los lotes 2, 3 y 4; el CDROM va en SATA.
+CDROM_SATA |= set(LOTES_5)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
 # cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
 # discos de las 6 base.
@@ -259,7 +283,7 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    _lotes = LOTES_2 | LOTES_3 | LOTES_4
+    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5
     if vm in _lotes:
         # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
         _iso = _lotes[vm]
@@ -267,7 +291,7 @@ def adaptar_sabor(vm):
     elif vm in SABORES_UBUNTU:
         iso = DIR_ISOS / SABORES_UBUNTU[vm]
     else:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3 y LOTES_4): {vm}")
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4 y LOTES_5): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -347,12 +371,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4:
+        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
         else:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3 y LOTES_4): {vm}")
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4 y LOTES_5): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)
