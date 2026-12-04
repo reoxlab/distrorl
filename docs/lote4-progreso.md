@@ -643,3 +643,14 @@ Push vía rsync HAL→Magi + push desde Magi.
   openmandriva); install-deps.sh NO necesitó cambios (el caso
   «opensuse*» ya cubre ID=opensuse-leap; zypper instaló 50 paquetes
   incl. fio 3.38).
+
+## Lote 4 cerrado (9/9)
+
+- Lote 4 cerrado 2026-12-03 ~20:07: 9/9 medidas y commiteadas.
+  Geomean: nobara 1142.65, ultramarine 678.02, almalinux 1330.21,
+  rockylinux 1385.96, centosstream 1429.09, openmandriva 1306.62,
+  mageia 1320.11, pclinuxos 3257.4 (12/15, no comparable con n=15;
+  en base 12 sin boot: 3257.4, por debajo de centos 3774,27 y por
+  encima de openmandriva 2490,28), opensuseleap 1292.76.
+  Campaña: 47/82 (38 antes del Lote 4 + 9 del lote; la tabla agregada
+  trae 47 corridas).
