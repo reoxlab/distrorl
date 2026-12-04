@@ -43,7 +43,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (6/9)
+## Hechas y commiteadas (7/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -53,6 +53,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 | garuda Dr460nized 260819 | 811.5 | 27ceb13 | Calamares; Arch + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean la más baja del lote 5 por el arranque (userspace 90,6 s: el target garuda-virtualmachine-guest-config espera al guest-agent 90 s) y el disco (rand-write 17,5k IOPS); CPU/memoria en el grupo normal |
 | artix xfce-openrc 20261102 | 3551.99 | 93c6e25 | Calamares; Arch sin systemd (OpenRC); geomean 12/15 NO comparable 1:1 con las n=15 (sin las 3 de arranque); en las 12 pruebas comunes 3551.99, 3.ª del lote 5 (tras EndeavourOS 4004.33 y Arch 3696.12); seq-read 9225 y rand-read 300969 IOPS en el grupo alto; fio 3.43 compilado desde fuentes (no está en sus repos) |
 | rebornos 2026.01.22 | 1393.02 | 76b9a16 | Calamares; Arch; Xfce; ext4 sin swap; geomean 2.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34); rand-read 320861 IOPS el más alto de la campaña; fio 3.43 y 7zip 26.06 compilados desde fuentes (conflicto gcc-libs 15/16 en repos) |
+| mabox 26.09 Istredd | 1266.89 | 630e594 | Calamares; Manjaro + Openbox; ext4 sin swap; geomean 4.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, RebornOS 1393.02 y CachyOS 1346.33); rand-read 299936 IOPS en el grupo alto; arranque userspace 2,91 s, de los más rápidos del lote; seq-write 1549 con dispersión alta entre reps |
 
 ## En curso
 
@@ -427,3 +428,68 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   install-deps.sh SÍ necesitó cambios (ver incidencias); la sesión del 26
   nov dejó capturas de referencia en capturas/ y edicion/ (instalación
   completa de prueba; la VM de entonces ya no existía).
+
+- **mabox 26.09 Istredd** (20261203): MEDIDA 2026-12-04 00:17–00:23 CST, geomean 1266.89 (15/15).
+  Instalación Calamares (~4 min de copia): el live arranca con un prompt
+  de texto «Initial Setup» que pide la zona (se tecleó America/Mexico_City);
+  idioma español de México (México) — el instalador abrió en American
+  English y se cambió en el desplegable —, zona America/Mexico City (venía
+  New York; se cambió tecleando «mexico» en la lista), teclado Spanish
+  (Latin American)/Default (venía Spanish de España; se eligió con clic),
+  Borrar disco /dev/vda (GPT: EFI 300 MiB FAT32 + Mabox 39.71 GiB ext4,
+  No swap, sin cifrar), usuario Reox Lab/reox, hostname mabox, contraseña
+  reoxlab (misma para admin), inicio de sesión automático, sin
+  actualizaciones durante la instalación.
+  Kernel 6.18.49-1-MANJARO, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL
+  4.1.0, p7zip 26.06 y fio 3.43 (de repos, sin compilar), sysbench 1.0.20,
+  DE Openbox, shell bash por defecto.
+  ISO mabox-linux-26.09-Istredd-260911-linux618.iso (3.548.446.720 B) traída
+  de Skynet por LAN a /home/rixuko/distros/mabox/ (rsync --checksum);
+  sha256 8fba01109f083c714884d2bbe0e959785659aa7fd3998b4dd7a726eb3fb34607
+  verificado en HAL; ISO borrada de HAL tras medir.
+  Medianas: 7zip-1t 5517,0 MIPS, 7zip-mt 22414,5 MIPS, build 0,107 s,
+  openssl 11335,55 MB/s, nbody 2,9139 s, mem-bw 28466,68 MiB/s, mem-lat
+  139,87 ns, seq-read 7529,41 MiB/s, seq-write 1549,17 MiB/s (reps
+  1549/4266/427: dispersión alta entre reps), rand-read 299935,93 IOPS,
+  rand-write 63627,18 IOPS, sqlite 0,074 s, boot kernel 0,937 s, userspace
+  2,907 s, graphical 2,907 s. Host: Package 54 C antes, carga antes
+  1,02/0,60/0,58, máx durante 3,77/2,02/1,18, reposo (13 muestras).
+  Caveats: geomean 1266.89, 4.ª del lote 5 entre las n=15 (tras EndeavourOS
+  1713.34, RebornOS 1393.02 y CachyOS 1346.33; por encima de Archcraft
+  1019.85 y Garuda 811.5; Artix 3551.99 es 12/15 y no es comparable 1:1);
+  CPU/memoria en el grupo normal (7zip-1t 5517, openssl 11335, mem-bw
+  28466); disco en el grupo alto en lectura (seq-read 7529, rand-read
+  299936 IOPS, cerca de EndeavourOS 301661) y medio en escritura
+  (rand-write 63627); arranque de los más rápidos del lote (kernel 0,937 s,
+  userspace 2,907 s, frente a EndeavourOS 3,2 s y CachyOS 6,08 s);
+  mem-lat 139,87 ns, alta frente a RebornOS (46,7 ns); seq-write con
+  dispersión alta entre reps (mediana robusta).
+  Incidencias: (1) el live pide la zona en un prompt de texto antes del
+  escritorio (Initial Setup); (2) Calamares abrió en inglés y la zona
+  venía en New York con teclado Spanish de España: idioma, zona y teclado
+  se corrigieron a mano (desplegables Qt: el clic no los abre, Alt+Abajo +
+  búsqueda por teclado; la lista de teclado se elige con clic);
+  (3) el login se auto-derivó como «reoxl» y el hostname como
+  «reox-ubuntu2604pc»: corregidos a «reox» y «mabox» con Ctrl+A + Supr
+  antes de teclear; (4) el botón «Instalar» no registró el primer clic
+  (coordenadas; se repitió con grounding) y el diálogo de confirmación
+  «Install Now» sí; (5) el diálogo de bienvenida de Mabox quedó abierto
+  tras la instalación (su «Salir» no cerró a la primera): no afecta, la
+  medición va por SSH; (6) openssh-server SÍ viene instalado (10.5p1-1)
+  pero sshd inactivo: «sudo systemctl enable --now sshd»; IP del guest
+  192.168.122.99; shell bash por defecto (sin el problema fish de
+  CachyOS/Garuda); (7) la suite detectó distro.id=manjaro (os-release trae
+  ID=manjaro) y fecha 20261204 (la corrida cruzó la medianoche): JSON
+  corregido a id=mabox y fecha=20261203 (fecha del lote), renombrado a
+  «mabox-20261203-hal.json» y tabla regenerada (54 corridas); geomean
+  verificada en el JSON (1266.89, 15/15); (8) el CDROM se expulsó en frío
+  tras «virsh destroy» con «change-media --eject --config» (no en caliente
+  con la sesión live, que rompe el squashfs).
+  Trabajo previo: hal-define.py ya traía mabox en LOTES_5 (ISO y CDROM
+  SATA); helpers en /home/rixuko/distros/mabox/ (shot.sh, key.sh, click.sh,
+  drag.sh, chord.sh, type-es.py adaptados de rebornos a 1280x768, más
+  type-us.py para el prompt de zona de la consola live); install-deps.sh NO
+  necesitó cambios (el caso pacman genérico cubre Manjaro/ID_LIKE arch;
+  fio 3.43 y 7zip 26.06 de repos); Skynet guardaba capturas de referencia
+  de una instalación previa (mabox-01..11, 26 nov) que se usaron para
+  conocer el flujo del instalador.
