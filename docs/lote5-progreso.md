@@ -43,7 +43,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (5/9)
+## Hechas y commiteadas (6/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -52,6 +52,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 | cachyos 261122 | 1346.33 | ccbae98 | Calamares; Arch optimizado + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean por debajo de EndeavourOS (1713.34) por el disco (seq-read 5224, rand-read 160k IOPS) y el arranque (userspace 6,08 s); CPU/memoria en el grupo normal |
 | garuda Dr460nized 260819 | 811.5 | 27ceb13 | Calamares; Arch + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean la más baja del lote 5 por el arranque (userspace 90,6 s: el target garuda-virtualmachine-guest-config espera al guest-agent 90 s) y el disco (rand-write 17,5k IOPS); CPU/memoria en el grupo normal |
 | artix xfce-openrc 20261102 | 3551.99 | 93c6e25 | Calamares; Arch sin systemd (OpenRC); geomean 12/15 NO comparable 1:1 con las n=15 (sin las 3 de arranque); en las 12 pruebas comunes 3551.99, 3.ª del lote 5 (tras EndeavourOS 4004.33 y Arch 3696.12); seq-read 9225 y rand-read 300969 IOPS en el grupo alto; fio 3.43 compilado desde fuentes (no está en sus repos) |
+| rebornos 2026.01.22 | 1393.02 | 76b9a16 | Calamares; Arch; Xfce; ext4 sin swap; geomean 2.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34); rand-read 320861 IOPS el más alto de la campaña; fio 3.43 y 7zip 26.06 compilados desde fuentes (conflicto gcc-libs 15/16 en repos) |
 
 ## En curso
 
@@ -351,3 +352,78 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   necesitó cambios (ver incidencias); la sesión del 26 nov dejó capturas de
   referencia en capturas/ y post/ (instalación completa de prueba; la VM de
   entonces ya no existía).
+
+- **rebornos 2026.01.22** (20261203): MEDIDA 2026-12-03 ~23:59, geomean 1393.02 (15/15).
+  Instalación con el instalador RebornOS 2026.03.01 (Calamares; sin páginas
+  Desktops/WMs ni Advanced: instala Xfce por defecto; ~5 min de copia):
+  idioma español de México (México), zona America/Mexico City
+  (auto-detectada), teclado Spanish (Latin American)/Default, bootloader
+  GRUB (predeterminado), Borrar disco /dev/vda (GPT: EFI 300 MiB FAT32 +
+  RebornOS 39.71 GiB ext4, No swap, sin cifrar), usuario reox/reox,
+  hostname rebornos, contraseña reoxlab (misma para admin), sin
+  actualizaciones durante la instalación.
+  Kernel 6.12.66-1-lts, gcc 15.2.1, glibc 2.42, python 3.14.2, OpenSSL 3.6.0,
+  p7zip 26.06 y fio 3.43 (compilados desde fuentes, ver incidencias),
+  sysbench 1.0.20, DE Xfce (xfce-wayland según env), shell bash por defecto.
+  ISO rebornos_iso-2026.01.22-x86_64.iso (4.065.820.672 B) traída de Skynet
+  por LAN a /home/rixuko/distros/rebornos/ (rsync --checksum); sha256
+  8042bbd81b0f6ad30b0ad328f4c8c7480fbbfa6dbe0f6924b35c726fa4f99b40 verificado
+  en HAL; ISO borrada de HAL tras medir.
+  Medianas: 7zip-1t 7197,0 MIPS, 7zip-mt 30188,0 MIPS, build 0,075 s,
+  openssl 11726,04 MB/s, nbody 2,83 s, mem-bw 29322,03 MiB/s, mem-lat 46,7 ns,
+  seq-read 8827,59 MiB/s, seq-write 6360,25 MiB/s (reps 2900/7211/6360:
+  dispersión alta entre reps), rand-read 320861,69 IOPS, rand-write
+  94807,96 IOPS, sqlite 0,075 s, boot kernel 1,199 s, userspace 14,521 s,
+  graphical 6,83 s. Host: Package 49 C antes, carga antes 0,22/0,62/0,68,
+  máx durante 2,23/1,25/0,92, reposo (11 muestras).
+  Caveats: geomean 1393.02, 2.ª del lote 5 entre las n=15 (tras EndeavourOS
+  1713.34, por encima de CachyOS 1346.33, Archcraft 1019.85 y Garuda 811.5;
+  Artix 3551.99 es 12/15 y no es comparable 1:1); CPU/memoria en el grupo
+  normal (7zip-1t 7197 y openssl 11726 casi idénticos a EndeavourOS);
+  disco en el grupo alto (seq-read 8827, rand-read 320861 IOPS, el más alto
+  de la campaña hasta ahora, por encima de EndeavourOS 301661; rand-write
+  94807 en el grupo alto); arranque userspace 14,521 s, lento frente a
+  EndeavourOS (3,2 s) y CachyOS (6,08 s) pero lejos de Archcraft (37,5 s) y
+  Garuda (90,6 s); seq-write y mem-lat con dispersión alta entre reps
+  (medianas robustas); la ISO es de enero de 2026, así que su toolchain
+  (gcc 15.2.1, OpenSSL 3.6.0, kernel LTS 6.12.66) es la más vieja del lote.
+  Incidencias: (1) 1.ª corrida INVÁLIDA (9/15): install-deps.sh abortó por
+  bloqueo de la base de datos de pacman (un `pacman -Syy` de arranque
+  retenía db.lck) y 7z/fio quedaron MISSING (6 pruebas missing; la corrida
+  se descartó, no se commiteó); (2) al reintentar, `pacman -Sy 7zip fio`
+  aborta por conflicto de archivos: la ISO trae gcc-libs 15.2.1 y los
+  repos van por gcc 16 con libs partidas (libgcc, libstdc++...) SIN
+  Conflicts/Replaces contra gcc-libs 15, así que cualquier instalación que
+  tire de las libs nuevas choca con «exists in filesystem (owned by
+  gcc-libs)»; el fio del repo además enlaza libcrypto.so.4 (OpenSSL 4) y
+  el sistema trae OpenSSL 3.6.0; un `pacman -Syu` completo lo resolvería
+  pero actualizaría kernel/gcc/openssl y ya no se mediría la distro tal
+  como se instala; (3) arreglo en install-deps.sh (commit d053516): caso
+  rebornos explícito que compila desde fuentes solo lo que falta — fio
+  3.43 (tarball oficial de brick.kernel.dk, --disable-native, como Artix)
+  y 7zip 26.06 (fuente de github.com/ip7z/7zip, sha512 verificado,
+  compilado con los mismos componentes y flags del PKGBUILD de Arch:
+  PLATFORM=x64 IS_X64=1 MY_ASM=uasm USE_ASM=1; uasm sí instala limpio
+  del repo); la 2.ª corrida salió completa (15/15); (4) los qcodes QMP
+  van en MINÚSCULA («down», «ret», «pgdn»): «Down» y «Return» los rechaza
+  QEMU en silencio y la tecla no llega (documentado en key.sh); la rueda
+  QMP no desplaza las listas Qt de este instalador; (5) la lista de
+  teclado no se mueve con flechas hasta enfocar la fila con clic: se
+  eligió Spanish (Latin American) con clic + «down» y variante Default;
+  (6) el hostname se auto-rellenó como «reox-ubuntu2604pc» y se corrigió
+  a «rebornos» con Ctrl+A + Supr antes de teclear (el login «reox» venía
+  bien); (7) el instalador de esta ISO (2026.03.01) no tiene las páginas
+  Desktops/WMs ni Advanced que tenía el del 26 nov: instala Xfce por
+  defecto (entonces se instaló Budgie); (8) openssh-server SÍ viene
+  instalado pero sshd inactivo: «sudo systemctl enable --now sshd»; IP del
+  guest 192.168.122.176 (domifaddr también muestra .175, lease viejo);
+  shell bash por defecto (sin el problema fish de CachyOS/Garuda);
+  (9) el driver escribió el JSON como «rebornos-20261203.json»; se
+  renombró a «rebornos-20261203-hal.json» (convenio del lote) y se
+  regeneró la tabla (53 corridas); geomean verificada en el JSON (1393.02).
+  Trabajo previo: hal-define.py ya traía rebornos en LOTES_5 (ISO y CDROM
+  SATA); helpers en /home/rixuko/distros/rebornos/ (shot.sh, key.sh,
+  click.sh, drag.sh, chord.sh, type-es.py adaptados de artix a 1280x768);
+  install-deps.sh SÍ necesitó cambios (ver incidencias); la sesión del 26
+  nov dejó capturas de referencia en capturas/ y edicion/ (instalación
+  completa de prueba; la VM de entonces ya no existía).
