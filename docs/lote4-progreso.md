@@ -4,7 +4,7 @@ Coordinador 2026-12-02 ~10:05 CST. Repo HAL /home/rixuko/distrorl, dev 5d93789 (
 Lote 4: nobara, ultramarine, almalinux, rockylinux, centosstream, openmandriva, mageia, pclinuxos, opensuseleap.
 Push vía rsync HAL→Magi + push desde Magi.
 
-## Hechas y commiteadas (8/9)
+## Hechas y commiteadas (9/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Push vía rsync HAL→Magi + push desde Magi.
 | openmandriva 6.0 | 1306.62 | 17dcb69 | Calamares; ext4 sin swap; openssl 119,6 MB/s (sin AES-NI, real); boot 1,9 s, el más rápido de la campaña; rand-write 103k IOPS |
 | mageia 10 | 1320.11 | 2d1b9d0 | DrakX; ext4 + swap 4 GiB; 7zip se llama 7zip; radio «No» de actualizaciones no responde (instalador abortado); shorewall bloquea SSH (regla SSH añadida) |
 | pclinuxos 2026 | 3257.4 | 1cfc6bf | live-installer; sin systemd (SysV) ni apt (DNF5); geomean 12/15, no comparable (sin boot); sqlite 0,158 s, el más lento; openssl 11643 MB/s con AES-NI |
+| opensuseleap 16.1 | 1292.76 | (este commit) | Agama; Btrfs (disco lento, lastre CoW); 7zip 7125/30151 y nbody 2,22 s, los más rápidos; boot kernel 0,403 s; KDE Plasma |
 
 ## En curso
 
@@ -574,3 +575,71 @@ Push vía rsync HAL→Magi + push desde Magi.
   type-es.py, altkey.sh adaptados de openmandriva/mageia); install-deps.sh
   añade pclinuxos al caso dnf + no-op sudo como root (ambos aplicados
   ANTES de la re-medición).
+
+- **opensuseleap 16.1** (20261203): MEDIDA 2026-12-03 ~20:04, geomean 1292.76 (15/15).
+  Instalación Agama (~10 min, 4932 paquetes, 6.22 GiB): modo Leap 16.1
+  Standard, licencia aceptada, idioma Spanish (Mexico), teclado Spanish
+  (Latin American), zona Americas/Mexico City, escritorio KDE Applications
+  and Plasma Desktop (+ Office Software y Multimedia auto-seleccionados),
+  usuario Reox/reox con contraseña reoxlab, root deshabilitado, hostname
+  Static opensuseleap, NTP Default, disco vda 40 GiB (Btrfs con
+  subvolúmenes openSUSE). Kernel 6.12.0-160100.8-default, gcc 15.3.0,
+  glibc 2.40, python 3.13.13, OpenSSL 3.5.0, p7zip 26.02, fio 3.38,
+  sysbench 1.0.20, DE Plasma (X11 en SDDM).
+  ISO Leap-16.1-offline-installer-x86_64.install.iso (4.516.216.832 B)
+  traída de Skynet por LAN a /home/rixuko/distros/opensuseleap/; SHA512
+  c95738ba232a36eb31dfdf3e5f663beb672232410894ab04b1bfe0c7a803a622868a90fe631fc6c89418eca9ad181979b8817a52fdec3c203a9a5b7b997ba051
+  verificado en HAL; ISO borrada de HAL tras medir (48G libres).
+  Medianas: 7zip-1t 7125,0 MIPS, 7zip-mt 30151,0 MIPS, build 0,076 s,
+  openssl 11403,94 MB/s, nbody 2,2214 s, mem-bw 29215,43 MiB/s, mem-lat
+  43,35 ns, seq-read 5475,94 MiB/s, seq-write 1257,98 MiB/s (reps
+  1257/262/1292), rand-read 156503,88 IOPS, rand-write 17897,45 IOPS,
+  sqlite 0,082 s, boot kernel 0,403 s, userspace 3,483 s, graphical
+  3,483 s. Host: Package 49 C antes, carga antes 0,29/0,6/0,66, máx
+  durante 2,41/1,2/0,91, reposo (14 muestras, temp registrada en el JSON).
+  Caveats: 7zip-1t/mt los más altos de la campaña (7125/30151); nbody
+  2,2214 s el más rápido del lote; build 0,076 s el más lento del lote;
+  disco el más lento de la campaña (seq-read 5475, seq-write 1257,
+  rand-read 156k, rand-write 17,9k) — raíz Btrfs con subvolúmenes
+  (/.snapshots, /var, /home, /opt, /srv, /root, /usr/local, /boot/grub2),
+  lastre CoW como nobara/ultramarine; boot kernel 0,403 s el más rápido
+  de la campaña, userspace 3,483 s (initrd 6,655 s, el grueso; total
+  10,542 s); userspace y graphical idénticos (3,483 s, graphical.target
+  alcanzado al terminar userspace, según el raw de systemd-analyze);
+  openssl 11403 con AES-NI; mem-bw 29215 y mem-lat 43,35 en el grupo
+  normal; sqlite 0,082 normal.
+  Incidencias: (1) openssh-server SÍ viene instalado (10.3p1) pero sshd
+  no está habilitado: «systemctl enable --now sshd» (con sudo, que pide
+  contraseña; el driver usa «echo reoxlab | sudo -S»); el cortafuegos
+  (firewalld) permite SSH sin tocarlo; (2) reox sin sudo sin contraseña
+  (sudo pide contraseña; no se añadió NOPASSWD, el driver no lo
+  necesita); (3) el enlace «Software» del resumen no responde a clics
+  en el borde izquierdo del texto (ni a clic largo ni doble clic): hay
+  que clicar el centro exacto del texto (medido por píxeles: x445-543,
+  y303-316); el botón «Select a desktop» también exige puntería (su
+  rectángulo real es y378-417, no y368); lección: medir el rectángulo
+  por píxeles antes de clicar botones de Agama; (4) «Software» y
+  «Language and region» NO están en el orden de tabulación (Tab los
+  salta; Shift+Tab desde Install now va a Authentication y luego a
+  Storage); «Language and region» y «Authentication» sí responden al
+  ratón; (5) Agama avisa «The password is shorter than 8 characters»
+  con reoxlab (7) pero NO bloquea: aceptó la contraseña; (6) el
+  hostname por defecto es Transient «agama»: se fijó a Static
+  «opensuseleap»; (7) «Reboot» apaga la VM (como las demás): virsh
+  start tras el apagado; CDROM expulsado antes de arrancar; (8)
+  type-es.py no tiene mapa para «^» ni «|» (además de «$», «*», «+»):
+  los omite — para comandos con pipes o regex con «^», usar SSH desde
+  HAL (o «cat /etc/os-release» sin grep); (9) el «pkill -f
+  DiscoverNotifier» por SSH se mata a sí mismo (el patrón casa con la
+  línea del propio ssh): la sesión muere con 255; verificar después
+  con un SSH nuevo; (10) DiscoverNotifie (notificador de
+  actualizaciones) corría en el guest: se mató antes de medir (junto a
+  packagekitd); (11) la IP del guest es 192.168.122.193; (12) en
+  KRunner, clicar la fila (Enter no lanza, como en OpenMandriva/
+  Mageia); (13) SDDM muestra «Sesión de escritorio: Plasma (X11)».
+  Trabajo previo: hal-define.py ya traía opensuseleap en LOTES_4 (ISO y
+  CDROM SATA); helpers en /home/rixuko/distros/opensuseleap/ (shot.sh,
+  key.sh, click.sh, ctrlkey.sh, type-es.py, altkey.sh adaptados de
+  openmandriva); install-deps.sh NO necesitó cambios (el caso
+  «opensuse*» ya cubre ID=opensuse-leap; zypper instaló 50 paquetes
+  incl. fio 3.38).
