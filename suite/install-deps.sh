@@ -94,6 +94,59 @@ install_pacman_artix() {
     cd /
 }
 
+# Instala las dependencias en RebornOS 2026.01.22: pacman (solo uasm) +
+# fio y 7zip desde fuentes.
+# Sin parametros. La ISO es de enero de 2026 (gcc 15.2.1, openssl 3.6.0)
+# y los repos ya van por gcc 16 (libs partidas: libgcc, libstdc++...).
+# El gcc-libs 16 nuevo es un metapaquete SIN Conflicts/Replaces contra el
+# gcc-libs 15 instalado, asi que CUALQUIER instalacion que tire de las
+# libs nuevas (p. ej. `pacman -Sy 7zip fio`, porque 7zip depende de
+# libgcc/libstdc++) aborta con "conflicting files ... owned by gcc-libs"
+# (1.a corrida 2026-12-03: 7z y fio quedaron MISSING, 6 pruebas missing).
+# Un `pacman -Syu` completo lo resolveria, pero actualizaria todo el
+# sistema (kernel, gcc, openssl) y ya no se mediria la distro tal como
+# se instala. Por eso, como en Artix, se compila desde fuentes solo lo
+# que falta: fio 3.43 (misma version que trae Arch extra) y 7zip 26.06
+# (misma version que el paquete 7zip de Arch, compilado con los mismos
+# componentes y flags del PKGBUILD: PLATFORM=x64 IS_X64=1 MY_ASM=uasm
+# USE_ASM=1; uasm SI instala limpio del repo porque solo depende de
+# glibc/sh/sed). El fio del repo NO sirve: enlaza libcrypto.so.4
+# (OpenSSL 4) y el sistema trae OpenSSL 3.6.0 (verificado 2026-12-03).
+# El resto de dependencias (gcc, make, sysbench, openssl, git, python)
+# ya viene en la instalacion base y NO se toca: actualizarlas cambiaria
+# la toolchain medida. Si 7z/fio ya estan instalados, no se recompilan.
+install_pacman_rebornos() {
+    sudo pacman -Sy --noconfirm uasm
+    if ! command -v fio >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    if ! command -v 7z >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o 7z2606-src.tar.xz https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.tar.xz
+        tar xf 7z2606-src.tar.xz
+        for c in Bundles/Alone Bundles/Alone7z Bundles/Format7zF Bundles/SFXCon UI/Console; do
+            make -C "CPP/7zip/$c" -f ../../cmpl_gcc.mak PLATFORM=x64 IS_X64=1 MY_ASM=uasm USE_ASM=1 LFLAGS_STRIP= CC=cc CXX=g++ -j"$(nproc)" >/dev/null
+        done
+        sudo mkdir -p /usr/local/lib/7zip
+        sudo install -m755 CPP/7zip/Bundles/Alone/b/g/7za CPP/7zip/Bundles/Alone7z/b/g/7zr CPP/7zip/Bundles/Format7zF/b/g/7z.so CPP/7zip/UI/Console/b/g/7z /usr/local/lib/7zip/
+        sudo install -m755 CPP/7zip/Bundles/SFXCon/b/g/7zCon /usr/local/lib/7zip/7zCon.sfx
+        for p in 7za 7zr 7z; do
+            printf '#!/bin/sh\nexec /usr/local/lib/7zip/%s "$@"\n' "$p" | sudo tee "/usr/local/bin/$p" >/dev/null
+            sudo chmod 755 "/usr/local/bin/$p"
+        done
+        cd /
+    fi
+    command -v fio >/dev/null 2>&1 || echo "AVISO: fio no se pudo instalar" >&2
+    command -v 7z >/dev/null 2>&1 || echo "AVISO: 7z no se pudo instalar" >&2
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -129,6 +182,11 @@ case "$ID" in
     # install_pacman_artix).
     arch|manjaro) install_pacman ;;
     artix) install_pacman_artix ;;
+    # RebornOS 2026.01.22: ID=rebornos, ID_LIKE=arch; sin caso explicito
+    # caeria al fallback ID_LIKE -> install_pacman y la transaccion
+    # abortaria por el conflicto gcc-libs 15/16 (ver
+    # install_pacman_rebornos): 7z y fio quedarian MISSING.
+    rebornos) install_pacman_rebornos ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;
