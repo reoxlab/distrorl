@@ -43,11 +43,12 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (1/9)
+## Hechas y commiteadas (2/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | endeavouros Titan-Nova 2026.08.15 | 1713.34 | 78c036b | Calamares offline; Arch puro + KDE Plasma; ext4 sin swap; geomean casi idéntica a Arch (1715.64); seq-read 10893 y rand-read 301k IOPS, los más altos de la campaña |
+| archcraft 2026.08.01 | 1019.85 | 02c965f | Calamares; Arch + Openbox; ext4 sin swap; geomean muy por debajo de EndeavourOS (1713.34) por el arranque (userspace 37,5 s) y seq-write 520; seq-read 10039 y rand-read 296k IOPS en el grupo alto |
 
 ## En curso
 
@@ -103,3 +104,63 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   install-deps.sh NO necesitó cambios (el caso pacman ya cubre Arch/ID_LIKE arch; pacman
   instaló gcc/make/p7zip/fio/sysbench/openssl/git/python); la sesión del 26 nov dejó capturas
   de referencia en capturas/ y capturas/post/ (instalación completa de prueba).
+
+- **archcraft 2026.08.01** (20261203): MEDIDA 2026-12-03 ~21:53, geomean 1019.85 (15/15).
+  Instalación Calamares (~7 min de copia): idioma español de México (México),
+  zona America/Mexico City (auto-detectada), teclado Spanish (Latin American)/Default,
+  Desktop Openbox (no «Everything», que instalaría todos los WMs), Borrar disco
+  /dev/vda (GPT: EFI 512.00 MiB FAT32 + Archcraft 39.50 GiB ext4, No swap, sin
+  cifrar), usuario reox/reox, hostname archcraft, contraseña reoxlab (misma para
+  admin), sin inicio automático.
+  Kernel 7.1.5-arch1-2, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.1, p7zip 26.06,
+  fio 3.43, sysbench 1.0.20, DE Openbox (LightDM, sesión Openbox).
+  ISO archcraft-2026.08.01-x86_64.iso (3.734.601.728 B) traída de Skynet por LAN a
+  /home/rixuko/distros/archcraft/ (rsync --checksum); sha256
+  fb6c2f1b9c6c6659ff7bf1281213f2b3a1930356711d7f5197de1ed3d86349db verificado en HAL;
+  ISO borrada de HAL tras medir.
+  Medianas: 7zip-1t 7111,5 MIPS, 7zip-mt 30267,5 MIPS, build 0,069 s, openssl 11631,0 MB/s,
+  nbody 2,8364 s, mem-bw 29203,13 MiB/s, mem-lat 44,09 ns, seq-read 10039,21 MiB/s (reps
+  10448/9309/10039), seq-write 520,59 MiB/s (reps 520/3984/394: muy dispersas),
+  rand-read 296207,91 IOPS, rand-write 123652,83 IOPS, sqlite 0,073 s, boot kernel 1,176 s,
+  userspace 37,509 s, graphical 37,509 s. Host: Package 51 C antes, carga antes 0,27/0,45/0,54,
+  máx durante 2,39/1,09/0,79, reposo (11 muestras, temp registrada en el JSON).
+  Caveats: geomean 1019.85 muy por debajo de EndeavourOS 1713.34 (−40,5%) y de Arch
+  1715.64; el lastre es el arranque: userspace y graphical 37,509 s (frente a 3,205/3,103 s
+  en EndeavourOS; arranque total 38,686 s, una sola observación por diseño) y seq-write
+  520,59 (frente a 3806,69 en EndeavourOS, con reps muy dispersas); el resto en el grupo
+  normal/alto: seq-read 10039, rand-read 296k IOPS, rand-write 123k, mem-bw 29203,
+  openssl 11631, 7zip-mt 30267, nbody 2,8364, sqlite 0,073.
+  Incidencias: (1) con picom (compositor) activo, `virsh screenshot` NO muestra el
+  contenido de las ventanas (solo marcos y fondo): el teclado parecía muerto (ni send-key
+  QMP, ni virsh send-key, ni input-send-event, ni Ctrl+Alt+F2, ni hold-time 500 ms) y el
+  terminal no mostraba prompt, pero el teclado SÍ funcionaba (teclear `firefox`/`thunar`
+  abría las apps); `pkill picom` en la sesión live devolvió la visibilidad completa —
+  en Archcraft, matar picom antes de trabajar por capturas; (2) la sesión live arranca
+  con teclado US: type-es.py (mapa español) tecleaba `-` como `/` (`--info` → `//info`);
+  se fijó con `setxkbmap es` en la sesión live y el mapa español funcionó (`a-b/c_d.e`
+  exacto); (3) los desplegables Qt NO se abren con clic normal (pulsar+soltar cierra el
+  popup sin elegir): hay que pulsar, arrastrar hasta el elemento y soltar (helper nuevo
+  `drag.sh`); el primer intento eligió euskara por error de puntería en Y y se repitió
+  con visual_grounding (fila español de México en 764,286); las estimaciones visuales
+  propias salen decenas de px desviadas en Y: usar visual_grounding para objetivos
+  pequeños; (4) en Usuarios, Calamares deriva el login del nombre completo: al corregir
+  el nombre a «reox», el login pasó solo de «reoxlab» a «reox»; rellenar campo a campo con
+  verificación; (5) sudo en el live es sin contraseña (`SUDO_OK`); en el instalado pide
+  contraseña (reoxlab); el primer intento falló porque el comando `ip -brief addr`
+  tecleado mientras sudo esperaba contraseña se tragó como contraseña («You gotta go
+  owwwww!»); segundo intento con reoxlab OK; openssh-server venía instalado:
+  `sudo systemctl enable --now sshd`; IP del guest 192.168.122.20; (6) tras «Hecho» se
+  apagó con `virsh destroy` y se expulsó el CD en frío con `change-media --eject --config`
+  (sin `detach-disk`); arranque limpio al login LightDM (reox, sesión Openbox); (7) el
+  driver escribió el JSON como `archcraft-20261203.json`; se renombró a
+  `archcraft-20261203-hal.json` (convenio del lote) y se regeneró la tabla (49 corridas,
+  sin cambios); geomean verificada a mano con la fórmula (1019.85); (8) `git pull` en HAL
+  falla (la llave rixuko de HAL no está registrada en Gitea, Permission denied); el
+  remoto se verificó desde Magi (dev en 0c5f8bf) y el repo local ya estaba en ese commit;
+  el push va por rsync HAL→Magi como en el resto del lote; (9) se añadió un teclado USB
+  HID a la definición de la VM (`input keyboard bus usb`, además del PS/2) durante el
+  diagnóstico del teclado; no afecta a la medición.
+  Trabajo previo: helpers en /home/rixuko/distros/archcraft/ (shot.sh, key.sh, click.sh,
+  type-es.py copiados de endeavouros con el dominio cambiado; nuevos key2.sh, drag.sh,
+  rclick.sh, chord.sh); install-deps.sh NO necesitó cambios (el caso pacman ya cubre
+  Arch/ID_LIKE arch; pacman instaló gcc/make/p7zip/fio/sysbench/openssl/git/python).
