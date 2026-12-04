@@ -43,13 +43,14 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (3/9)
+## Hechas y commiteadas (4/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
 | endeavouros Titan-Nova 2026.08.15 | 1713.34 | 78c036b | Calamares offline; Arch puro + KDE Plasma; ext4 sin swap; geomean casi idéntica a Arch (1715.64); seq-read 10893 y rand-read 301k IOPS, los más altos de la campaña |
 | archcraft 2026.08.01 | 1019.85 | 02c965f | Calamares; Arch + Openbox; ext4 sin swap; geomean muy por debajo de EndeavourOS (1713.34) por el arranque (userspace 37,5 s) y seq-write 520; seq-read 10039 y rand-read 296k IOPS en el grupo alto |
 | cachyos 261122 | 1346.33 | ccbae98 | Calamares; Arch optimizado + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean por debajo de EndeavourOS (1713.34) por el disco (seq-read 5224, rand-read 160k IOPS) y el arranque (userspace 6,08 s); CPU/memoria en el grupo normal |
+| garuda Dr460nized 260819 | 811.5 | 27ceb13 | Calamares; Arch + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean la más baja del lote 5 por el arranque (userspace 90,6 s: el target garuda-virtualmachine-guest-config espera al guest-agent 90 s) y el disco (rand-write 17,5k IOPS); CPU/memoria en el grupo normal |
 
 ## En curso
 
@@ -219,3 +220,70 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   copiados de archcraft con el dominio cambiado); install-deps.sh NO necesitó cambios
   (el caso pacman ya cubre Arch/ID_LIKE arch; pacman instaló
   gcc/make/p7zip/fio/sysbench/openssl/git/python).
+
+- **garuda Dr460nized 260819** (20261203): MEDIDA 2026-12-03 ~22:50, geomean 811.5 (15/15).
+  Instalación Calamares (~4 min de copia): idioma español de México (México),
+  zona America/Mexico City, teclado Spanish (Latin American)/Default, Borrar disco
+  /dev/vda (GPT: EFI 300.00 MiB FAT32 + Garuda 39.71 GiB Btrfs, No swap, sin
+  cifrar), usuario reox/reox, hostname garuda, contraseña reoxlab (misma para
+  admin), sin actualizaciones durante la instalación.
+  Kernel 7.2.0-1-garuda, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL 4.1.1,
+  p7zip 26.06, fio 3.43, sysbench 1.0.20, DE Plasma 6.7.4 (KWin Wayland), shell
+  fish 4.8.1 (cambiado a bash para el usuario reox antes de medir).
+  ISO garuda-dr460nized-linux-garuda-260819.iso (3.559.471.104 B) traída de Skynet
+  por LAN a /home/rixuko/distros/garuda/ (rsync --checksum); sha256
+  3dac6b04225fe9577ea0143a1c712e13316dff26985c2c4417f8c5e4af77f7f7 verificado en
+  HAL; ISO borrada de HAL tras medir.
+  Medianas: 7zip-1t 6905,0 MIPS, 7zip-mt 27419,0 MIPS, build 0,07 s, openssl
+  11590,47 MB/s, nbody 2,8713 s, mem-bw 29060,91 MiB/s, mem-lat 45,46 ns (rep 1
+  anómala 71,71), seq-read 5145,73 MiB/s (reps 4946/5145/5657), seq-write 1612,6
+  MiB/s (reps 1703/373/1612: rep 2 anómala 373,86), rand-read 135755,57 IOPS,
+  rand-write 17499,6 IOPS, sqlite 0,072 s, boot kernel 0,534 s, userspace 90,615 s,
+  graphical 90,615 s. Host: Package 52 C antes, carga antes 0,85/0,84/0,72,
+  máx durante 2,81/1,5/1,03, reposo (14 muestras).
+  Caveats: geomean 811.5 la más baja del lote 5 hasta ahora, por debajo de
+  EndeavourOS 1713.34 (−52,6%), de CachyOS 1346.33 y de Archcraft 1019.85; el
+  lastre es el arranque: userspace y graphical 90,615 s (arranque total
+  1 min 32,8 s) — causa verificada: garuda-virtualmachine-guest-config.target
+  (WantedBy multi-user.target) quiere qemu-guest-agent.service, que espera el
+  dispositivo virtio-serial org.qemu.guest_agent.0 que la definición VM no
+  provee; timeout de 90 s; reproducido en un segundo arranque (90,855 s);
+  el resto del arranque es normal (kernel 0,534 s, initrd 1,656 s). También
+  lastra el disco: rand-write 17499,6 IOPS (frente a 120139 en EndeavourOS y
+  47932 en CachyOS) y seq-read 5145,73 — Btrfs por defecto con snapper, como
+  CachyOS; el resto en el grupo normal: 7zip-1t 6905, 7zip-mt 27419, openssl
+  11590, mem-bw 29060, nbody 2,8713, sqlite 0,072.
+  Incidencias: (1) el desplegable de idioma no se abre con clic normal (solo lo
+  enfoca); el salto por teclado («espa») llegó a «español de España» y las
+  flechas recorren variantes; la lista real de Garuda solo tiene 4 variantes de
+  español (España, Argentina, México, Puerto Rico); se abrió con Alt+Abajo y se
+  eligió «español de México (México)» con clic calibrado por visual_grounding;
+  (2) la zona venía en New York (auto-detectada): el desplegable de Zona se
+  abrió con Alt+Abajo y se eligió «Mexico City»; (3) el clic en «Siguiente»
+  con la estimación visual (946,731) no avanzó; calibrado con visual_grounding
+  (centro real 996,738); (4) en Usuarios, Calamares derivó el hostname
+  «reox-ubuntu2604pc» del nombre: se corrigió a «garuda» con Ctrl+A + Supr
+  antes de teclear; (5) al primer arranque, el Asistente de Configuración de
+  Garuda pide aplicar las actualizaciones iniciales: se rechazó con Cancelar y
+  luego Aceptar en «Before you go» (sin actualizar; el asistente puede
+  relanzarse desde Rani); (6) la sesión usa Wayland: «setxkbmap es» avisa
+  «Running setxkbmap against an Xwayland server»; el mapa español de type-es.py
+  funcionó igual (verificado «a-b» y «a/b|c_d.e» exactos); (7) openssh-server SÍ
+  viene instalado (10.5p1-1) pero sshd inactivo: «sudo systemctl enable --now
+  sshd»; UFW NO está instalado en Garuda (sin bloqueo como en CachyOS); IP del
+  guest 192.168.122.233; (8) el shell por defecto es fish 4.8.1: para evitar el
+  fallo de CachyOS (el «ls» de fish con colores/iconos contamina la ruta del
+  JSON), se cambió el shell de reox a bash con «chsh -s /bin/bash reox» antes
+  de medir; el driver completó el ciclo entero sin intervención (JSON traído,
+  host mergeado, VM apagada, aggregate corrido); (9) el driver escribió el JSON
+  como «garuda-20261203.json»; se renombró a «garuda-20261203-hal.json»
+  (convenio del lote) y se regeneró la tabla (51 corridas); geomean verificada
+  a mano con la fórmula (811.5); (10) «git pull» en HAL falla (llave no
+  registrada en Gitea); remoto verificado desde Magi (dev en 917cb0f) y repo
+  local ya en ese commit; push por rsync HAL→Magi.
+  Trabajo previo: hal-define.py ya traía garuda en LOTES_5 (ISO y CDROM SATA);
+  helpers en /home/rixuko/distros/garuda/ (shot.sh, key.sh, click.sh, drag.sh,
+  type-es.py copiados de cachyos con el dominio cambiado); install-deps.sh NO
+  necesitó cambios (el caso pacman ya cubre Arch/ID_LIKE arch; pacman instaló
+  gcc/make/p7zip/fio/sysbench/openssl/git/python); la sesión del 26 nov dejó
+  capturas de referencia en ~/distros/garuda/ (01-29) y post/.
