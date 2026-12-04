@@ -43,7 +43,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (7/9)
+## Hechas y commiteadas (8/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -53,7 +53,8 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 | garuda Dr460nized 260819 | 811.5 | 27ceb13 | Calamares; Arch + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean la más baja del lote 5 por el arranque (userspace 90,6 s: el target garuda-virtualmachine-guest-config espera al guest-agent 90 s) y el disco (rand-write 17,5k IOPS); CPU/memoria en el grupo normal |
 | artix xfce-openrc 20261102 | 3551.99 | 93c6e25 | Calamares; Arch sin systemd (OpenRC); geomean 12/15 NO comparable 1:1 con las n=15 (sin las 3 de arranque); en las 12 pruebas comunes 3551.99, 3.ª del lote 5 (tras EndeavourOS 4004.33 y Arch 3696.12); seq-read 9225 y rand-read 300969 IOPS en el grupo alto; fio 3.43 compilado desde fuentes (no está en sus repos) |
 | rebornos 2026.01.22 | 1393.02 | 76b9a16 | Calamares; Arch; Xfce; ext4 sin swap; geomean 2.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34); rand-read 320861 IOPS el más alto de la campaña; fio 3.43 y 7zip 26.06 compilados desde fuentes (conflicto gcc-libs 15/16 en repos) |
-| mabox 26.09 Istredd | 1266.89 | 630e594 | Calamares; Manjaro + Openbox; ext4 sin swap; geomean 4.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, RebornOS 1393.02 y CachyOS 1346.33); rand-read 299936 IOPS en el grupo alto; arranque userspace 2,91 s, de los más rápidos del lote; seq-write 1549 con dispersión alta entre reps |
+| mabox 26.09 Istredd | 1266.89 | 630e594 |
+| biglinux 2026-10-03 | 1035.86 | d05a74c | Calamares; Manjaro + KDE Plasma; Btrfs (zstd:3) sin swap; geomean 5.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, RebornOS 1393.02, CachyOS 1346.33 y Mabox 1266.89); disco el más lento del lote salvo garuda en rand-write (seq-read 4971, rand-read 148k IOPS, seq-write 1156); re-medición limpia tras una corrida contaminada por carga del host (405.52, no commiteada) | Calamares; Manjaro + Openbox; ext4 sin swap; geomean 4.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, RebornOS 1393.02 y CachyOS 1346.33); rand-read 299936 IOPS en el grupo alto; arranque userspace 2,91 s, de los más rápidos del lote; seq-write 1549 con dispersión alta entre reps |
 
 ## En curso
 
@@ -493,3 +494,46 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   fio 3.43 y 7zip 26.06 de repos); Skynet guardaba capturas de referencia
   de una instalación previa (mabox-01..11, 26 nov) que se usaron para
   conocer el flujo del instalador.
+
+- **biglinux 2026-10-03** (20261204): RE-MEDIDA 2026-12-04 ~12:30, geomean 1035.86 (15/15).
+  Instalada en la sesión anterior (Calamares; idioma español de México, zona
+  America/Mexico_City, usuario reox/reox, hostname biglinux, contraseña
+  reoxlab): Calamares falló en el job btrfs-fix (bug determinista de la
+  ISO), pero el sistema arranca; raíz Btrfs (subvol /@,
+  compress-force=zstd:3, discard=async, autodefrag) sin swap, 40G.
+  Kernel 6.12.108-1-MANJARO, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL
+  4.1.0, p7zip 26.06, fio 3.43, sysbench 1.0.20, DE Plasma.
+  ISO biglinux_2026-10-03_k612.iso (sha256
+  3c6d02ce37a7564ffd6edead74f2a2640ae93f20d4a7b60a2601217968f90a4f
+  verificado en HAL en la sesión anterior); ISO borrada de HAL tras medir
+  (40G libres).
+  Medianas: 7zip-1t 6857,5 MIPS, 7zip-mt 29956,5 MIPS, build 0,071 s, openssl
+  11670,31 MB/s, nbody 2,8373 s, mem-bw 28910,36 MiB/s, mem-lat 50,56 ns,
+  seq-read 4970,87 MiB/s, seq-write 1155,76 MiB/s, rand-read 147936,79 IOPS,
+  rand-write 17955,07 IOPS, sqlite 0,073 s, boot kernel 2,259 s, userspace
+  6,483 s, graphical 5,726 s. Host: Package 41 C antes, carga antes
+  0,68/0,20/0,75, máx durante 2,29/1,02/0,97, reposo (14 muestras).
+  Caveats: geomean 1035.86, 5.ª del lote 5 entre las n=15; en base 12
+  (sin arranque) 2687.95, también por debajo de EndeavourOS (4004.33);
+  disco el más lento del lote por Btrfs con compresión zstd:3 (seq-read
+  4971, rand-read 148k IOPS, seq-write 1156); CPU/memoria en el grupo
+  normal (7zip-mt 29956, openssl 11670, nbody 2,84, mem-bw 28910);
+  arranque userspace 6,48 s y graphical 5,73 s, más lento que EndeavourOS
+  (3,21/3,10 s) pero sin el lastre de garuda (90,6 s).
+  Incidencias: (1) la primera corrida (20261204) salió CONTAMINADA por
+  carga del host (JAX-FEM en HAL: carga antes 6,61, máx durante 9,05;
+  geomean 405,52) y NO se commiteó — evidencia en
+  /home/rixuko/distros/biglinux/biglinux-20261204-CONTAMINADA-carga-host.json;
+  (2) en la re-medición limpia, las 3 pruebas de arranque salieron
+  invalid/missing porque Startup finished in 3.184s (userspace) 
+default.target reached after 243ms in userspace. respondió «Bootup is not
+  yet finished» (la suite arrancó antes de que systemd completara el
+  arranque: install-deps fue rápido porque pacman falló con «unable to
+  lock database», aunque todas las herramientas ya estaban instaladas de
+  la sesión anterior); se re-midieron con el mismo t-sys-boot.sh en el
+  arranque inmediato posterior (mismo sistema instalado, host en reposo)
+  y se re-ensambló el JSON con assemble.py + merge-host.py con el log de
+  carga original; valores kernel 2,259 / userspace 6,483 / graphical
+  5,726 s; nota de procedencia en el JSON y en tabla-agregada.md;
+  (3) el Calamares falló en el job btrfs-fix (bug determinista de la
+  ISO) pero el sistema arranca en Btrfs (ver arriba).
