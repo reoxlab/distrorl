@@ -1,0 +1,311 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "pikaos",
+    "name": "PikaOS",
+    "version": "4",
+    "pretty": "PikaOS 4"
+  },
+  "date": "20261206",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "pikaos",
+    "loadavg_before": [
+      0.69,
+      0.77,
+      1.03
+    ],
+    "loadavg_max_during": [
+      2.45,
+      1.39,
+      1.23
+    ],
+    "load_samples": 12
+  },
+  "env": {
+    "kernel": "7.1.8-pikaos",
+    "gcc": "16.2.0",
+    "glibc": "2.44",
+    "python3": "3.14.7",
+    "openssl": "4.0.1",
+    "p7zip": "26.04",
+    "fio": "3.41",
+    "sysbench": "1.0.20",
+    "desktop": "gnome",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda3        39G   12G   27G  31% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        6769.0,
+        7170.0,
+        7180.0
+      ],
+      "median": 7170.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5495,
+        "decompress_mips": 8043
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29864.5,
+        29897.0,
+        29939.5
+      ],
+      "median": 29897.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 29159,
+        "decompress_mips": 30570
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.062,
+        0.067,
+        0.062
+      ],
+      "median": 0.062,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11374.94,
+        11369.4,
+        11416.81
+      ],
+      "median": 11374.94,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11374936.06
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8412,
+        2.8297,
+        2.8377
+      ],
+      "median": 2.8377,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29210.55,
+        29270.74,
+        29167.79
+      ],
+      "median": 29210.55,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        44.58,
+        44.48,
+        45.06
+      ],
+      "median": 44.58,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8605.04,
+        9752.38,
+        8126.98
+      ],
+      "median": 8605.04,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        7816.79,
+        265.77,
+        8533.33
+      ],
+      "median": 7816.79,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        304111.37,
+        299593.14,
+        303407.41
+      ],
+      "median": 303407.41,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        32066.54,
+        41485.05,
+        30446.46
+      ],
+      "median": 32066.54,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.08,
+        0.08,
+        0.078
+      ],
+      "median": 0.08,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.516
+      ],
+      "median": 0.516,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 516ms (kernel) + 179ms (initrd) + 4.154s (userspace) = 4.850s \ngraphical.target reached after 4.149s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.154
+      ],
+      "median": 4.154,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 516ms (kernel) + 179ms (initrd) + 4.154s (userspace) = 4.850s \ngraphical.target reached after 4.149s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        4.149
+      ],
+      "median": 4.149,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "JSON renombrado de pika-20261206.json a pikaos-20261206.json: os-release trae ID=pika (sin marca pikaos), la suite lo nombro segun ese ID; el bloque distro se corrige a id=pikaos para coherencia con el resto del lote. Ningun valor medido cambia."
+  ],
+  "summary": {
+    "media_geometrica": 1565.99,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}
