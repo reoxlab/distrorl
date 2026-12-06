@@ -147,6 +147,70 @@ install_pacman_rebornos() {
     command -v 7z >/dev/null 2>&1 || echo "AVISO: 7z no se pudo instalar" >&2
 }
 
+# Instala las dependencias en blendOS 2026.10.01: pacman --root + copia a
+# /usr/local.
+# Sin parametros. blendOS es inmutable: /usr y /var/lib/pacman son overlays
+# de solo lectura (el remontaje rw lo rechaza el kernel: "No changes allowed
+# in reconfigure") y pacman -Sy/-S no puede ni sincronizar la base de datos
+# ni bloquearla; ademas p7zip no existe en los repos de Arch (el paquete es
+# 7zip 26.06). Por eso no se instala en el sistema: se instala 7zip, fio y
+# sysbench con pacman --root en /tmp/pacroot (base de datos y cache en /tmp,
+# escribible) y se copian los binarios a /usr/local (overlay de escritura):
+# 7z/7za/7zr + 7z.so a /usr/local/lib/7zip con envoltorios en /usr/local/bin
+# (como en RebornOS), fio y sysbench a /usr/local/bin, y las bibliotecas que
+# el sistema base no trae (libaio, libgfapi y sus transitivas, libmariadb,
+# libpq, libluajit) a /usr/local/lib con su entrada en /etc/ld.so.conf.d
+# (en Arch /usr/local/lib no entra en la ruta del cargador por defecto).
+# Las versiones son las mismas que trae Arch extra (fio 3.43, 7zip 26.06,
+# sysbench 1.0.20), asi que la medicion es comparable con el resto del lote.
+# Si las 3 herramientas ya funcionan, no se hace nada.
+install_pacman_blendos() {
+    if 7z i >/dev/null 2>&1 && fio --version >/dev/null 2>&1 && sysbench --version >/dev/null 2>&1; then
+        echo "blendOS: 7z/fio/sysbench ya funcionan en /usr/local; sin instalar"
+        return 0
+    fi
+    rm -rf /tmp/pacroot
+    mkdir -p /tmp/pacroot/var/lib/pacman /tmp/pacroot/var/cache/pacman/pkg
+    pacman --root /tmp/pacroot --dbpath /tmp/pacroot/var/lib/pacman --cachedir /tmp/pacroot/var/cache/pacman/pkg -Sy --noconfirm
+    pacman --root /tmp/pacroot --dbpath /tmp/pacroot/var/lib/pacman --cachedir /tmp/pacroot/var/cache/pacman/pkg -S --noconfirm 7zip fio sysbench
+    mkdir -p /usr/local/lib/7zip
+    # OJO: los de /usr/bin son envoltorios con la ruta /usr/lib/7zip cableada
+    # (en blendOS /usr/lib/7zip no existe); los binarios reales estan en
+    # /usr/lib/7zip del paquete, y son los que se copian.
+    cp /tmp/pacroot/usr/lib/7zip/7z /tmp/pacroot/usr/lib/7zip/7za /tmp/pacroot/usr/lib/7zip/7zr /tmp/pacroot/usr/lib/7zip/7z.so /tmp/pacroot/usr/lib/7zip/7zCon.sfx /usr/local/lib/7zip/
+    for p in 7za 7zr 7z; do
+        printf '#!/bin/sh\nexec /usr/local/lib/7zip/%s "$@"\n' "$p" > "/usr/local/bin/$p"
+        chmod 755 "/usr/local/bin/$p"
+    done
+    cp /tmp/pacroot/usr/bin/fio /tmp/pacroot/usr/bin/sysbench /usr/local/bin/
+    echo /usr/local/lib > /etc/ld.so.conf.d/usrlocal.conf
+    ldconfig
+    copiar_libs_faltantes_blendos
+    ldconfig
+}
+
+# Copia a /usr/local/lib las bibliotecas que los binarios de /usr/local
+# necesitan y que no estan en el sistema base. Sin parametros. Hace hasta 5
+# pasadas de ldd: cada pasada descubre las dependencias transitivas de la
+# anterior (p. ej. libgfapi trae libglusterfs, libgfrpc y libgfxdr) y tras
+# cada pasada corre ldconfig. Copia el archivo real y sus enlaces
+# simbolicos. Si tras 5 pasadas sigue faltando algo, avisa por stderr.
+copiar_libs_faltantes_blendos() {
+    local i bin faltan lib f l
+    for i in 1 2 3 4 5; do
+        faltan=$(for bin in /usr/local/lib/7zip/7z /usr/local/bin/fio /usr/local/bin/sysbench; do ldd "$bin" 2>/dev/null; done | awk '/not found/ {print $1}' | sort -u)
+        [ -z "$faltan" ] && return 0
+        for lib in $faltan; do
+            f=$(find /tmp/pacroot/usr/lib -name "${lib}*" -type f | head -1)
+            [ -n "$f" ] && cp -a "$f" /usr/local/lib/
+            find /tmp/pacroot/usr/lib -maxdepth 1 -name "${lib}*" -type l | while read -r l; do cp -a "$l" /usr/local/lib/; done
+        done
+        ldconfig
+    done
+    echo "AVISO: tras 5 pasadas siguen faltando bibliotecas en /usr/local/lib" >&2
+    return 0
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -187,6 +251,12 @@ case "$ID" in
     # abortaria por el conflicto gcc-libs 15/16 (ver
     # install_pacman_rebornos): 7z y fio quedarian MISSING.
     rebornos) install_pacman_rebornos ;;
+    # blendOS 2026.10.01: ID=blendos SIN ID_LIKE (1.a corrida 2026-12-06:
+    # sin caso explicito salia "gestor desconocido" y 7 pruebas quedaban
+    # missing). Sistema inmutable basado en Arch: pacman directo no puede
+    # escribir /usr ni /var/lib/pacman (overlays ro); ver
+    # install_pacman_blendos.
+    blendos) install_pacman_blendos ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;
