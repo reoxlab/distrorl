@@ -43,7 +43,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 - **biglinux** (2026-10-03, kernel 6.12): basada en Manjaro.
 - **blendos** (2026.10.01): inmutable basada en Arch; instalador propio.
 
-## Hechas y commiteadas (8/9)
+## Hechas y commiteadas (9/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
@@ -51,10 +51,11 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
 | archcraft 2026.08.01 | 1019.85 | 02c965f | Calamares; Arch + Openbox; ext4 sin swap; geomean muy por debajo de EndeavourOS (1713.34) por el arranque (userspace 37,5 s) y seq-write 520; seq-read 10039 y rand-read 296k IOPS en el grupo alto |
 | cachyos 261122 | 1346.33 | ccbae98 | Calamares; Arch optimizado + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean por debajo de EndeavourOS (1713.34) por el disco (seq-read 5224, rand-read 160k IOPS) y el arranque (userspace 6,08 s); CPU/memoria en el grupo normal |
 | garuda Dr460nized 260819 | 811.5 | 27ceb13 | Calamares; Arch + KDE Plasma; Btrfs (por defecto, con snapper) sin swap; geomean la más baja del lote 5 por el arranque (userspace 90,6 s: el target garuda-virtualmachine-guest-config espera al guest-agent 90 s) y el disco (rand-write 17,5k IOPS); CPU/memoria en el grupo normal |
-| artix xfce-openrc 20261102 | 3551.99 | 93c6e25 | Calamares; Arch sin systemd (OpenRC); geomean 12/15 NO comparable 1:1 con las n=15 (sin las 3 de arranque); en las 12 pruebas comunes 3551.99, 3.ª del lote 5 (tras EndeavourOS 4004.33 y Arch 3696.12); seq-read 9225 y rand-read 300969 IOPS en el grupo alto; fio 3.43 compilado desde fuentes (no está en sus repos) |
-| rebornos 2026.01.22 | 1393.02 | 76b9a16 | Calamares; Arch; Xfce; ext4 sin swap; geomean 2.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34); rand-read 320861 IOPS el más alto de la campaña; fio 3.43 y 7zip 26.06 compilados desde fuentes (conflicto gcc-libs 15/16 en repos) |
-| mabox 26.09 Istredd | 1266.89 | 630e594 |
-| biglinux 2026-10-03 | 1035.86 | d05a74c | Calamares; Manjaro + KDE Plasma; Btrfs (zstd:3) sin swap; geomean 5.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, RebornOS 1393.02, CachyOS 1346.33 y Mabox 1266.89); disco el más lento del lote salvo garuda en rand-write (seq-read 4971, rand-read 148k IOPS, seq-write 1156); re-medición limpia tras una corrida contaminada por carga del host (405.52, no commiteada) | Calamares; Manjaro + Openbox; ext4 sin swap; geomean 4.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, RebornOS 1393.02 y CachyOS 1346.33); rand-read 299936 IOPS en el grupo alto; arranque userspace 2,91 s, de los más rápidos del lote; seq-write 1549 con dispersión alta entre reps |
+| artix xfce-openrc 20261102 | 3551.99 | 93c6e25 | Calamares; Arch sin systemd (OpenRC); geomean 12/15 NO comparable 1:1 con las n=15 (sin las 3 de arranque); en las 12 pruebas comunes 3551.99, 4.ª del lote 5 (tras EndeavourOS 4004.33, Arch 3696.12 y blendOS 3667.44); seq-read 9225 y rand-read 300969 IOPS en el grupo alto; fio 3.43 compilado desde fuentes (no está en sus repos) |
+| rebornos 2026.01.22 | 1393.02 | 76b9a16 | Calamares; Arch; Xfce; ext4 sin swap; geomean 3.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34 y blendOS 1559.72); rand-read 320861 IOPS el más alto de la campaña; fio 3.43 y 7zip 26.06 compilados desde fuentes (conflicto gcc-libs 15/16 en repos) |
+| mabox 26.09 Istredd | 1266.89 | 630e594 | Calamares; Manjaro + Openbox; ext4 sin swap; geomean 5.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, blendOS 1559.72, RebornOS 1393.02 y CachyOS 1346.33); rand-read 299936 IOPS en el grupo alto; arranque userspace 2,91 s, de los más rápidos del lote; seq-write 1549 con dispersión alta entre reps |
+| biglinux 2026-10-03 | 1035.86 | d05a74c | Calamares; Manjaro + KDE Plasma; Btrfs (zstd:3) sin swap; geomean 6.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34, blendOS 1559.72, RebornOS 1393.02, CachyOS 1346.33 y Mabox 1266.89); disco el más lento del lote salvo garuda en rand-write (seq-read 4971, rand-read 148k IOPS, seq-write 1156); re-medición limpia tras una corrida contaminada por carga del host (405.52, no commiteada) |
+| blendos 2026.10.01 | 1559.72 | 6174275 | Instalador propio; inmutable basada en Arch + GNOME; ext4 sin swap; geomean 2.ª del lote 5 entre las n=15 (tras EndeavourOS 1713.34); CPU en el grupo alto (7zip-mt 30959, el más alto del lote); disco medio-alto en secuencial (seq-read 9570, seq-write 4267) y bajo en aleatorio (rand-read 186k IOPS); arranque rápido (kernel 0,95 s, userspace 2,81 s); re-medición limpia tras una 1.ª corrida 8/15 (gestor desconocido + /usr de solo lectura; no commiteada) |
 
 ## En curso
 
@@ -537,3 +538,40 @@ default.target reached after 243ms in userspace. respondió «Bootup is not
   5,726 s; nota de procedencia en el JSON y en tabla-agregada.md;
   (3) el Calamares falló en el job btrfs-fix (bug determinista de la
   ISO) pero el sistema arranca en Btrfs (ver arriba).
+
+- **blendos 2026.10.01** (20261206): MEDIDA 2026-12-06 ~10:43, geomean 1559.72 (15/15).
+  Instalada el 2026-12-04 con el instalador propio de blendOS (capturas en
+  /home/rixuko/distros/blendos/lote5/): sistema inmutable basada en Arch;
+  raíz ext4 sin swap, 40G (EFI 511M vfat + /dev/vda2 ext4).
+  Kernel 7.3.6-zen1-2-zen, gcc 16.2.1, glibc 2.44, python 3.14.10, OpenSSL
+  4.1.1, 7zip 26.06, fio 3.43, sysbench 1.0.20, DE GNOME.
+  ISO blendOS-2026.10.01.iso (sha256
+  381c6ad0341484902ec268c8f36b96aa8c53975850f4b8dfdaed5fbd055ab2a3
+  verificado en HAL); ISO en /home/rixuko/distros/blendos/ (no se borra: la
+  tarea de cierre prohibe borrar ISOs).
+  Medianas: 7zip-1t 7123,0 MIPS, 7zip-mt 30959,0 MIPS, build 0,07 s, openssl
+  11662,69 MB/s, nbody 2,8318 s, mem-bw 29197,52 MiB/s, mem-lat 48,76 ns,
+  seq-read 9570,09 MiB/s, seq-write 4266,67 MiB/s, rand-read 185917,73 IOPS,
+  rand-write 74282,8 IOPS, sqlite 0,074 s, boot kernel 0,954 s, userspace
+  2,809 s, graphical 2,809 s. Host: Package 46 C antes, carga antes
+  1,49/0,73/0,36, máx durante 2,26/1,23/0,63, reposo (11 muestras).
+  Caveats: geomean 1559.72, 2.ª del lote 5 entre las n=15 (tras EndeavourOS
+  1713.34); en base 12 (sin arranque) 3667.44, 3.ª del lote 5 (tras
+  EndeavourOS 4004.33 y Arch 3696.12); disco medio-alto en secuencial y
+  bajo en aleatorio (seq-read 9570, rand-read 186k IOPS); dispersión alta
+  entre reps en escritura (seq-write 3779–8393, rand-write 51k–127k);
+  CPU/memoria en el grupo normal-alto (7zip-mt 30959, el más alto del lote;
+  openssl 11663, nbody 2,83, mem-bw 29198).
+  Incidencias: (1) la primera corrida (20261206) salió 8/15 y NO se
+  commiteó: install-deps.sh no reconocía ID=blendos sin ID_LIKE
+  («gestor desconocido») y las 7 pruebas de 7zip/fio/sysbench quedaron
+  missing (geomean 148.28, no comparable); (2) blendOS es inmutable: /usr
+  y /var/lib/pacman son overlays de solo lectura y el remontaje rw lo
+  rechaza el kernel, así que las dependencias se instalan con pacman
+  --root en /tmp y se copian a /usr/local (binarios de Arch extra: 7zip
+  26.06, fio 3.43, sysbench 1.0.20) con sus bibliotecas (libaio, libgfapi
+  y transitivas, libmariadb, libpq, libluajit) y entrada en
+  /etc/ld.so.conf.d — ver install_pacman_blendos en suite/install-deps.sh;
+  (3) p7zip no existe en los repos de Arch (el paquete es 7zip) y los
+  binarios reales viven en /usr/lib/7zip (los de /usr/bin son envoltorios
+  con esa ruta cableada).
