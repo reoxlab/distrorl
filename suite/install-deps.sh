@@ -28,6 +28,35 @@ install_apt() {
     sudo apt-get update -qq
     sudo apt-get install -y gcc libc6-dev make p7zip-full fio sysbench openssl git python3
 }
+
+# Instala las dependencias en deepin 25 (Crimson, Debian 12).
+# Sin parametros. deepin trae ID=deepin SIN ID_LIKE, asi que sin caso
+# explicito el fallback saldria con «gestor desconocido» (mismo caso que
+# PureOS). Ademas sus repos NO traen sysbench (sin candidato) y una sola
+# transaccion apt con sysbench aborta TODA la instalacion (1.a corrida
+# 2026-12-06: fio y git quedaron MISSING y 5 pruebas missing). Por eso
+# van en dos pasos: apt sin sysbench, y sysbench 1.0.20 compilado desde
+# el tarball oficial de GitHub (misma version que trae Debian 12
+# bookworm y Arch extra en las demas distros de la campana), con
+# --without-mysql/--without-pgsql (la suite solo usa «sysbench memory»,
+# no necesita drivers de bases de datos) y libaio-dev para el soporte
+# fileio completo. Si sysbench ya esta instalado, no se recompila.
+install_apt_deepin() {
+    sudo apt-get update -qq
+    sudo apt-get install -y gcc libc6-dev make p7zip-full fio openssl git python3 automake libtool pkg-config libaio-dev
+    if command -v sysbench >/dev/null 2>&1; then
+        return 0
+    fi
+    cd /tmp
+    curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+    tar xzf sysbench-1.0.20.tar.gz
+    cd sysbench-1.0.20
+    ./autogen.sh >/dev/null
+    ./configure --without-mysql --without-pgsql >/dev/null
+    make -j"$(nproc)" >/dev/null
+    sudo make install >/dev/null
+    cd /
+}
 # Instala las dependencias en Fedora con dnf.
 # Sin parametros. Paquetes: gcc, make, p7zip, fio, sysbench, openssl, git,
 # python3. Usa sudo.
@@ -214,6 +243,10 @@ copiar_libs_faltantes_blendos() {
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
+    # deepin 25 (Crimson): ID=deepin SIN ID_LIKE (mismo caso que PureOS,
+    # verificado 2026-12-06 en HAL); va a install_apt_deepin porque sus
+    # repos no traen sysbench (ver la funcion).
+    deepin) install_apt_deepin ;;
     # Nobara 44: ID=nobara, ID_LIKE trae rhel/centos/fedora (el fallback ya
     # la cubriria); explicita por seguridad, como se hizo en el lote 3 con
     # peppermint, linuxmint, zorin, elementary y neon.
