@@ -240,6 +240,71 @@ copiar_libs_faltantes_blendos() {
     return 0
 }
 
+# Instala las dependencias en Endless OS 6.0.13: apt --download-only +
+# extraccion a /usr/local.
+# Sin parametros. Endless es inmutable (OSTree): /usr es de solo lectura y
+# un apt-get install directo falla; pero /usr/local es un enlace a
+# /var/local (escribible) y apt SI existe con los repos de Debian bookworm
+# (el sistema trae las listas). Por eso se descargan los .deb con
+# apt-get install --download-only (apt resuelve el arbol de dependencias:
+# gcc, binutils, libc6-dev, linux-libc-dev, libmpfr, libmpc, libgmp,
+# libisl, libzstd, libaio1...) y se extraen con dpkg-deb -x a un area
+# temporal, copiando luego el arbol usr/ a /usr/local (bin a
+# /usr/local/bin, bibliotecas a /usr/local/lib/x86_64-linux-gnu, cabeceras
+# a /usr/local/include, libexec de gcc a /usr/local/libexec). gcc encuentra
+# cc1/as/ld por su propia ruta (prefijo /usr/local derivado de argv[0]) y
+# por PATH; las bibliotecas se registran con ldconfig tras anadir
+# /usr/local/lib y /usr/local/lib/x86_64-linux-gnu a
+# /etc/ld.so.conf.d/endless-local.conf (en Debian /usr/local/lib ya entra
+# por libc.conf, pero el multiarch no). Las versiones son las de Debian 12
+# bookworm (gcc 12.2.0, fio 3.33, sysbench 1.0.20), las mismas que en el
+# resto del lote Debian, asi que la medicion es comparable. Si gcc/make/
+# fio/sysbench ya funcionan, no se hace nada. p7zip-full, openssl, git y
+# python3 ya vienen en la instalacion base de Endless y no se tocan.
+install_apt_endless() {
+    # Ni gcc --version ni -print-prog-name=cc1 bastan como prueba: el
+    # primero funciona aunque falte cc1 y el segundo aunque el enlazador
+    # no encuentre libc_nonshared.a; se comprueba compilando y enlazando
+    # un programa trivial de verdad.
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null && make --version >/dev/null 2>&1 && fio --version >/dev/null 2>&1 && sysbench --version >/dev/null 2>&1; then
+        echo "endless: gcc/make/fio/sysbench ya funcionan en /usr/local; sin instalar"
+        return 0
+    fi
+    sudo apt-get update -qq
+    sudo apt-get install --download-only -y gcc libc6-dev make fio sysbench
+    # cpp-12 ya viene instalado en la imagen base (aporta cc1) y por eso
+    # apt no lo descarga con --download-only; se baja aparte con
+    # apt-get download para extraerlo tambien a /usr/local (sin el, gcc
+    # no encuentra cc1 y toda compilacion falla).
+    (cd /var/cache/apt/archives && sudo apt-get download cpp-12)
+    sudo rm -rf /tmp/deb-stage
+    sudo mkdir -p /tmp/deb-stage
+    for d in /var/cache/apt/archives/*.deb; do
+        sudo dpkg-deb -x "$d" /tmp/deb-stage
+    done
+    sudo cp -a /tmp/deb-stage/usr/. /usr/local/
+    sudo rm -rf /tmp/deb-stage
+    # libceph-common.so.2 vive en el subdirectorio ceph/ de librados2 (es
+    # una ruta absoluta de compilacion que no existe en /usr/local); se
+    # anade el subdirectorio al cargador para que fio arranque.
+    printf '/usr/local/lib\n/usr/local/lib/x86_64-linux-gnu\n/usr/local/lib/x86_64-linux-gnu/ceph\n' | sudo tee /etc/ld.so.conf.d/endless-local.conf >/dev/null
+    sudo ldconfig
+    # Los .so de libc6-dev son scripts del enlazador con rutas absolutas a
+    # /usr/lib/x86_64-linux-gnu/...; los archivos que solo existen en
+    # /usr/local (p. ej. libc_nonshared.a) se reescriben a su ruta en
+    # /usr/local, o el enlazador no los encuentra y toda compilacion
+    # falla (verificado: ld no encontraba libc_nonshared.a).
+    for s in /usr/local/lib/x86_64-linux-gnu/*.so; do
+        grep -Iq 'GROUP' "$s" 2>/dev/null || continue
+        for ref in $(grep -o '/usr/lib/x86_64-linux-gnu/[A-Za-z0-9._-]*' "$s" | sort -u); do
+            base=${ref#/usr/lib/x86_64-linux-gnu/}
+            if [ ! -e "$ref" ] && [ -e "/usr/local/lib/x86_64-linux-gnu/$base" ]; then
+                sudo sed -i "s|$ref|/usr/local/lib/x86_64-linux-gnu/$base|g" "$s"
+            fi
+        done
+    done
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -290,6 +355,11 @@ case "$ID" in
     # escribir /usr ni /var/lib/pacman (overlays ro); ver
     # install_pacman_blendos.
     blendos) install_pacman_blendos ;;
+    # Endless OS 6.0.13: ID=endless, ID_LIKE="ubuntu debian" (sin el caso
+    # explicito caeria al fallback ID_LIKE -> install_apt y el apt-get
+    # install directo fallaria porque /usr es de solo lectura en OSTree;
+    # ver install_apt_endless).
+    endless) install_apt_endless ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;
