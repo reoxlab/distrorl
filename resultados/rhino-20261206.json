@@ -1,0 +1,312 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "rhino",
+    "name": "Rhino Linux",
+    "version": "2026.1",
+    "pretty": "Rhino Linux 2026.1 (mainline)"
+  },
+  "date": "20261206",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "rhino",
+    "loadavg_before": [
+      1.04,
+      0.9,
+      0.72
+    ],
+    "loadavg_max_during": [
+      2.42,
+      1.35,
+      0.95
+    ],
+    "load_samples": 12
+  },
+  "env": {
+    "kernel": "7.0.9-070009-generic",
+    "gcc": "15.2.0",
+    "glibc": "2.44",
+    "python3": "3.14.10",
+    "openssl": "4.0.3",
+    "p7zip": "26.06",
+    "fio": "3.41",
+    "sysbench": "1.0.20",
+    "desktop": "xfce",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda2        39G  6.7G   31G  19% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        6801.0,
+        7039.0,
+        7111.0
+      ],
+      "median": 7039.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5583,
+        "decompress_mips": 8019
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29632.0,
+        29763.0,
+        29627.5
+      ],
+      "median": 29632.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28785,
+        "decompress_mips": 30479
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.078,
+        0.067,
+        0.068
+      ],
+      "median": 0.068,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11296.6,
+        11311.82,
+        11385.44
+      ],
+      "median": 11311.82,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11296604.16
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.84,
+        2.8411,
+        2.84
+      ],
+      "median": 2.84,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29171.23,
+        29127.37,
+        28590.7
+      ],
+      "median": 29127.37,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        52.08,
+        51.11,
+        50.93
+      ],
+      "median": 51.11,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8462.81,
+        8325.2,
+        8393.44
+      ],
+      "median": 8393.44,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4129.03,
+        207.88,
+        7013.7
+      ],
+      "median": 4129.03,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        297552.78,
+        295873.59,
+        297215.42
+      ],
+      "median": 297215.42,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        108279.22,
+        60110.98,
+        62683.88
+      ],
+      "median": 62683.88,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.081,
+        0.078,
+        0.079
+      ],
+      "median": 0.079,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.215
+      ],
+      "median": 2.215,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.215s (kernel) + 1.952s (userspace) = 4.168s \ngraphical.target reached after 1.952s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.952
+      ],
+      "median": 1.952,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.215s (kernel) + 1.952s (userspace) = 4.168s \ngraphical.target reached after 1.952s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.952
+      ],
+      "median": 1.952,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "os-release del guest trae ID=rhinolinux con ID_LIKE=\"ubuntu debian\" (PRETTY_NAME=\"Rhino Linux 2026.1 (mainline)\", sin marca rhino en el ID): la suite nombro el JSON rhinolinux-20261206.json; se renombra a rhino-20261206.json y se corrige el bloque distro (id rhinolinux -> rhino; kernel propio 7.0.9-070009-generic y host.vm_name=rhino lo confirman). Ningun valor medido cambia.",
+    "disk-seq-write bimodal en reps: 4129.03 / 207.88 / 7013.7 MiB/s (mediana 4129.03, mismo artefacto de cache del host visto en deepin, siduction y zorinos); disk-rand-write-4k tambien disperso: 108279.22 / 60110.98 / 62683.88 IOPS."
+  ],
+  "summary": {
+    "media_geometrica": 1543.79,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}
