@@ -167,6 +167,31 @@ LOTES_5 = {
 # Lote 5 (familia Arch): kernels modernos sin ata_piix en el initrd, como
 # los lotes 2, 3 y 4; el CDROM va en SATA.
 CDROM_SATA |= set(LOTES_5)
+
+# Lote 6 de la campana (2026-12-06): 9 distros de la familia Debian.
+# VM -> ISO. Como el Lote 5, cada ISO vive en la carpeta de trabajo de su
+# distro en /home/rixuko/distros/<distro>/ (ahi quedan tambien los helpers
+# shot.sh/key.sh/click.sh/type-es.py de cada instalacion), por eso las
+# rutas son absolutas. Nombres de ISO verificados en Skynet el 2026-12-06
+# (/mnt/hdd1/distros/<distro>/); cada trabajador trae su ISO por LAN antes
+# de medir y la borra tras medir. Misma plantilla y mismo disco de trabajo
+# compartido que los lotes 2, 3, 4 y 5. Orden del lote: deepin,
+# siduction, rhino, extix, anduinos, pikaos, endless, nitrux, vanillaos.
+# pearos queda fuera: el pearOS actual (NiceC0re) es Arch-based.
+LOTES_6 = {
+    "deepin": "/home/rixuko/distros/deepin/deepin-desktop-community-25.3.0-amd64.iso",
+    "siduction": "/home/rixuko/distros/siduction/siduction-2026.1.0-Big_Crime-kde-amd64-202610181233.iso",
+    "rhino": "/home/rixuko/distros/rhino/Rhino-Linux-2026.1-amd64.iso",
+    "extix": "/home/rixuko/distros/extix/extix-26.8-64bit-lxqt-refractasnapshot-2800mb-260811.iso",
+    "anduinos": "/home/rixuko/distros/anduinos/AnduinOS-2.0.6-amd64.iso",
+    "pikaos": "/home/rixuko/distros/pikaos/PikaOS-Nest-GNOME-4.0-amd64-v3-26.08.20-4.iso",
+    "endless": "/home/rixuko/distros/endless/eos-eos6.0-amd64-amd64.261116-131459.base.iso",
+    "nitrux": "/home/rixuko/distros/nitrux/nitrux-contemporary-cachy-mesa-5dbf2755-amd64.iso",
+    "vanillaos": "/home/rixuko/distros/vanillaos/Vanilla-OS-3-stable-amd64.20261106.iso",
+}
+# Lote 6 (familia Debian): kernels modernos sin ata_piix en el initrd, como
+# los lotes 2, 3, 4 y 5; el CDROM va en SATA.
+CDROM_SATA |= set(LOTES_6)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
 # cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
 # discos de las 6 base.
@@ -283,7 +308,7 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5
+    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5 | LOTES_6
     if vm in _lotes:
         # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
         _iso = _lotes[vm]
@@ -291,7 +316,7 @@ def adaptar_sabor(vm):
     elif vm in SABORES_UBUNTU:
         iso = DIR_ISOS / SABORES_UBUNTU[vm]
     else:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4 y LOTES_5): {vm}")
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5 y LOTES_6): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -371,12 +396,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5:
+        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5 or vm in LOTES_6:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
         else:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4 y LOTES_5): {vm}")
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5 y LOTES_6): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)

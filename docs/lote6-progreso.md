@@ -1,0 +1,61 @@
+# Lote 6 — Progreso (familia Debian, 9 distros)
+
+Coordinador 2026-12-06 ~11:30 CST. Repo HAL /home/rixuko/distrorl, dev dc50071 (Lote 5 cerrado).
+Lote 6: deepin, siduction, rhino, extix, anduinos, pikaos, endless, nitrux, vanillaos.
+Push vía rsync HAL→Magi + push desde Magi (verificar el flujo antes de usarlo:
+el clon de Magi está en db7c3c7, era Lote 3, muy por detrás de HAL).
+
+El Lote 6 se define por familia, como los lotes 2 (Debian), 3 (derivadas
+Debian/Ubuntu), 4 (Fedora/RHEL) y 5 (Arch). Restan 26 distros del catálogo
+de 82 tras el Lote 5 (56/82); las 9 de este lote son las basadas en
+Debian/Ubuntu que quedaban. pearos queda fuera: el pearOS actual
+(NiceC0re) es Arch-based, así que va en un lote posterior; su lugar lo
+ocupa rhino. Quedan para lotes posteriores 17: aerynos, alpine, bazzite,
+chimera, gentoo, holoiso, nixos, pearos, porteus, puppy, sdesk, slackware,
+slitaz, solus, tails, tinycore, void.
+
+ISOs verificadas en Skynet el 2026-12-06 (/mnt/hdd1/distros/<distro>/).
+Cada trabajador trae su ISO por LAN a /home/rixuko/distros/<distro>/
+(rsync --checksum) y la borra tras medir. OJO extix: su SHA256SUMS lista
+dos valores distintos; resolver calculando el sha256 tras la transferencia.
+
+| Distro | ISO | sha256 |
+|---|---|---|
+| deepin | deepin-desktop-community-25.3.0-amd64.iso | `580b40c25ab5c437581db27dbd0fa3157499145e76dfcfefa0ec3c69ff3fe4ef` |
+| siduction | siduction-2026.1.0-Big_Crime-kde-amd64-202610181233.iso | `787ed5878517cfc3a35b875aa5a99b60a6c5b20bf5fc0cd420e840c0343197bd` |
+| rhino | Rhino-Linux-2026.1-amd64.iso | `787e6db05b531c2a7027617918076630c8ed4c74ff2ab19c3cc2e919115e5279` |
+| extix | extix-26.8-64bit-lxqt-refractasnapshot-2800mb-260811.iso | `PENDIENTE (SHA256SUMS con dos valores)` |
+| anduinos | AnduinOS-2.0.6-amd64.iso | `14499814d4b45192b03c083df511a001690ff5d3d5c587f283f1516ff83747df` |
+| pikaos | PikaOS-Nest-GNOME-4.0-amd64-v3-26.08.20-4.iso | `ce26e89ee468ae146e2c7cefc6fd3a022face03316ccfa58caadb3090019a1ea` |
+| endless | eos-eos6.0-amd64-amd64.261116-131459.base.iso | `b5dffd5e6f8f3bf3c4aa0a1b0edb704282658897198c83f2497075652206b016` |
+| nitrux | nitrux-contemporary-cachy-mesa-5dbf2755-amd64.iso | `7282e643a561bef45e7dcb0591ea2dd4ae4c566b7a6b783f85b2d6111c527665` |
+| vanillaos | Vanilla-OS-3-stable-amd64.20261106.iso | `78e81fc55310edda40c6296b972da1508d76fed8f56ecaf889db311f6f20f70d` |
+
+Notas por distro (instaladores: deepin trae su propio instalador;
+siduction, rhino y extix usan Calamares; anduinos usa el instalador de
+Ubuntu; pikaos usa pikainstall; endless, nitrux y vanillaos son
+inmutables y necesitarán adaptación tipo blendOS en suite/install-deps.sh;
+nitrux usa OpenRC sin systemd, así que sus 3 pruebas de arranque quedan
+missing y su geomean es 12/15, no comparable con las n=15 — mismo caveat
+que antiX/Devuan/MX/PCLinuxOS/artix):
+
+- **deepin** (25.3.0): instalador propio; Debian 12 + DDE.
+- **siduction** (2026.1.0 Big_Crime, KDE): Calamares; Debian Sid + KDE Plasma.
+- **rhino** (2026.1): Calamares; Ubuntu devel + Xfce (Rhino Linux).
+- **extix** (26.8, LXQt): Calamares; Debian/Ubuntu + LXQt.
+- **anduinos** (2.0.6): instalador de Ubuntu; Ubuntu + GNOME.
+- **pikaos** (Nest GNOME 4.0): pikainstall; Debian Sid + GNOME.
+- **endless** (EOS 6.0): inmutable OSTree basada en Debian 12.5 + GNOME.
+- **nitrux** (contemporary, Cachy Mesa): inmutable basada en Debian
+  inestable, OpenRC sin systemd; geomean 12/15.
+- **vanillaos** (OS 3): inmutable ABRoot basada en Debian Sid + GNOME.
+
+## Hechas y commiteadas (0/9)
+
+| Distro | Geomean | Commit | Notas |
+|---|---|---|---|
+| | | | |
+
+## En curso
+
+- deepin: pendiente (primera del lote).
