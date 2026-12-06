@@ -50,12 +50,12 @@ que antiX/Devuan/MX/PCLinuxOS/artix):
   inestable, OpenRC sin systemd; geomean 12/15.
 - **vanillaos** (OS 3): inmutable ABRoot basada en Debian Sid + GNOME.
 
-## Hechas y commiteadas (0/9)
+## Hechas y commiteadas (1/9)
 
 | Distro | Geomean | Commit | Notas |
 |---|---|---|---|
-| | | | |
+| deepin 25.3.0 | 1373.02 | bcff999 | Instalador propio; Debian 12 (Crimson) + DDE (Treeland); ext4; CPU/memoria en el grupo normal (7zip-mt 28745 MIPS, mem-bw 29060 MiB/s); disco alto en lectura (seq-read 8325 MiB/s, rand-read 309k IOPS) y seq-write 4000 MiB/s; arranque userspace 7,29 s. Disco 64 GiB (el instalador exige >=45 GiB, no admite los 40 GiB estandar del lote). Sin ID_LIKE en os-release -> caso propio en install-deps.sh; sysbench 1.0.20 compilado desde fuentes (sin candidato en sus repos; la 1.a corrida aborto la transaccion apt y dejo 5 pruebas missing, no commiteada). 2.a corrida 15/15 pero seq-write 238 (bimodal, mismo artefacto visto en zorinos rep2=382) -> re-medida limpia en la 3.a corrida. Zona horaria Pekin por defecto (no se toco); el guest fecha la 2.a corrida 20261207, la campana fecha por host 20261206. |
 
 ## En curso
 
-- deepin: pendiente (primera del lote).
+- siduction: pendiente (segunda del lote).
