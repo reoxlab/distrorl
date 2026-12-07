@@ -205,6 +205,7 @@ CDROM_SATA |= set(LOTES_6)
 # holoiso. Se van anadiendo segun se miden.
 LOTES_7 = {
     "alpine": "/home/rixuko/distros/alpine/alpine-standard-3.24.4-x86_64.iso",
+    "gentoo": "/home/rixuko/distros/gentoo/livegui-amd64-20260913T163055Z.iso",
 }
 # Lote 7 (independientes): kernels modernos sin ata_piix en el initrd,
 # como los lotes 2, 3, 4, 5 y 6; el CDROM va en SATA.

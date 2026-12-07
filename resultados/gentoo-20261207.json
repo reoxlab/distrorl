@@ -1,0 +1,302 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "gentoo",
+    "name": "Gentoo",
+    "version": "2.18",
+    "pretty": "Gentoo Linux"
+  },
+  "date": "20261207",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "gentoo",
+    "loadavg_before": [
+      0.86,
+      0.78,
+      0.89
+    ],
+    "loadavg_max_during": [
+      2.55,
+      1.35,
+      1.09
+    ],
+    "load_samples": 12
+  },
+  "env": {
+    "kernel": "6.18.65-gentoo-dist-bin",
+    "gcc": "16.2.1",
+    "glibc": "2.43",
+    "python3": "3.14.10",
+    "openssl": "3.5.9",
+    "p7zip": "26.06",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "xfce-wayland",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda3        37G   11G   24G  32% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5615.0,
+        5603.0,
+        5609.0
+      ],
+      "median": 5609.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 6104,
+        "decompress_mips": 5126
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        23918.5,
+        23322.0,
+        23435.0
+      ],
+      "median": 23435.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28581,
+        "decompress_mips": 19256
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.086,
+        0.078,
+        0.078
+      ],
+      "median": 0.078,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11769.46,
+        11763.88,
+        11761.21
+      ],
+      "median": 11763.88,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11769457.32
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8379,
+        2.8239,
+        2.8289
+      ],
+      "median": 2.8289,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29310.44,
+        29343.4,
+        29327.87
+      ],
+      "median": 29327.87,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        50.27,
+        49.01,
+        48.14
+      ],
+      "median": 49.01,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8126.98,
+        8192.0,
+        8258.06
+      ],
+      "median": 8192.0,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4376.07,
+        3531.03,
+        3482.99
+      ],
+      "median": 3531.03,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        299251.14,
+        310229.59,
+        304818.6
+      ],
+      "median": 304818.6,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        90895.98,
+        68018.68,
+        72495.58
+      ],
+      "median": 72495.58,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.307,
+        0.116,
+        0.117
+      ],
+      "median": 0.117,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [],
+      "median": null,
+      "status": "missing",
+      "detail": {
+        "reason": "systemd-analyze no disponible"
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [],
+      "median": null,
+      "status": "missing",
+      "detail": {
+        "reason": "systemd-analyze no disponible"
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [],
+      "median": null,
+      "status": "missing",
+      "detail": {
+        "reason": "systemd-analyze no disponible"
+      }
+    }
+  },
+  "notes": [
+    "OpenRC sin systemd: 12/15, las 3 de arranque missing (mismo caveat que antiX/nitrux/artix/alpine).",
+    "Instalacion manual por stage3 desktop-openrc (perfil 23.0), kernel binario gentoo-kernel-bin 6.18.65, Xfce + LightDM por binhost; grub EFI con BOOTX64.EFI de emergencia.",
+    "fio 3.43 compilado desde fuentes con libaio y sysbench 1.0.20 compilado desde fuentes (fio no existe en Gentoo; sysbench sin binpkg); 7zip 26.06 por binhost."
+  ],
+  "summary": {
+    "media_geometrica": 3388.47,
+    "n_pruebas": 12,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}

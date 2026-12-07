@@ -39,7 +39,8 @@ try:
         for line in f:
             if "=" in line:
                 k, v = line.strip().split("=", 1)
-                osrel[k] = v.strip('"')
+                # Gentoo usa comillas simples en os-release: se quitan ambas.
+                osrel[k] = v.strip('"\'')
 except OSError:
     pass
 

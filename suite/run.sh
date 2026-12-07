@@ -19,7 +19,8 @@ REPS="${DISTRO_RL_REPS:-3}"
 OUT="${1:-$SUITE_DIR/../resultados}"
 WORK="$OUT/.work"
 mkdir -p "$OUT" "$WORK/frag"
-DISTRO_ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
+# Gentoo usa comillas simples en os-release: se quitan ambas (ver install-deps.sh).
+DISTRO_ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d "\"'" | head -1)
 DATE=$(date +%Y%m%d)
 echo "DistroRL v$VERSION — distro: $DISTRO_ID — fecha: $DATE — reps: $REPS"
 

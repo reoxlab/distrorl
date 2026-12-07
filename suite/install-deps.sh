@@ -7,8 +7,11 @@
 # metapaquete gcc NO instalo las cabeceras (stdio.h ausente) y las
 # pruebas cpu-nbody, mem-latency y cpu-build quedaron missing/invalid.
 set -u
-ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
-ID_LIKE=$(grep ^ID_LIKE= /etc/os-release | cut -d= -f2 | tr -d '"' | head -1)
+ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d "\"'" | head -1)
+ID_LIKE=$(grep ^ID_LIKE= /etc/os-release | cut -d= -f2 | tr -d "\"'" | head -1)
+# Gentoo usa comillas SIMPLES en os-release (ID='gentoo'); por eso
+# arriba se quitan comillas simples y dobles (antes solo dobles y el
+# caso gentoo no casaba: 1.a corrida 2026-12-07, 7 pruebas missing).
 echo "distro: $ID (like: $ID_LIKE)"
 # El driver ejecuta este script con sudo -S, asi que aqui ya corremos como
 # root; en PCLinuxOS root NO esta en sudoers y "sudo dnf install" falla con
@@ -454,6 +457,51 @@ install_apt_vanillaos() {
     command -v fio >/dev/null 2>&1 || echo "AVISO: fio no se pudo instalar" >&2
 }
 
+# Instala las dependencias en Gentoo con emerge (portage) + fio desde fuentes.
+# Sin parametros. Gentoo (ID=gentoo, sin ID_LIKE): el make.conf del
+# sistema instalado ya trae FEATURES="getbinpkg" y
+# EMERGE_DEFAULT_OPTS="--getbinpkg", asi que emerge tira de los
+# binarios del binhost oficial cuando existen y solo compila lo que
+# no tiene binpkg. gcc y make vienen en el stage3 desktop; se piden
+# explicitos por si acaso. dev-libs/openssl aporta el CLI openssl;
+# app-arch/7zip aporta 7z (p7zip ya no existe en Gentoo: el paquete
+# se renombro a 7zip; 2.a corrida 2026-12-07: el emerge conjunto
+# aborto por app-arch/p7zip y 7 pruebas quedaron missing).
+# fio NO existe en Gentoo (verificado 2026-12-07: emerge -s fio solo
+# trae afio): se compila la 3.43 desde el tarball oficial, mismo
+# patron que install_pacman_artix, con libaio del repo (binario) para
+# el motor que usa la suite. dev-lang/python es el paquete python3
+# make vive en dev-build/make, no en sys-devel/make (el arbol lo movio
+# de categoria; 3.a corrida 2026-12-07: el emerge aborto por
+# sys-devel/make y 7z/sysbench quedaron MISSING). Usa sudo (no-op como
+# root: el driver corre el script
+# con sudo -S).
+install_portage() {
+    sudo emerge --sync --quiet || true
+    sudo emerge sys-devel/gcc dev-build/make app-arch/7zip app-benchmarks/sysbench dev-libs/openssl dev-vcs/git dev-lang/python dev-libs/libaio
+    # fio ya instalado pero SIN motor libaio no sirve: la suite usa
+    # --ioengine=libaio y el test queda invalid (4.a corrida 2026-12-07:
+    # el fio se compilo en la 3.a corrida, cuando el emerge habia
+    # abortado y libaio aun no estaba instalado, y el return de abajo
+    # lo dio por bueno). Se prueba el motor con un trabajo minimo
+    # (1 MiB); si falla, se recompila con libaio ya presente.
+    if command -v fio >/dev/null 2>&1; then
+        if fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+            rm -f /tmp/fio-probe
+            return 0
+        fi
+        rm -f /tmp/fio-probe /tmp/fio-probe.json
+    fi
+    cd /tmp
+    curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+    tar xzf fio-3.43.tar.gz
+    cd fio-3.43
+    ./configure --prefix=/usr/local --disable-native >/dev/null
+    make -j"$(nproc)" >/dev/null
+    sudo make install >/dev/null
+    cd /
+}
+
 # Instala las dependencias en Alpine Linux con apk.
 # Sin parametros. Alpine 3.24 (ID=alpine, sin ID_LIKE): sysbench vive en
 # el repo community, que setup-alpine deja comentado, asi que se activa
@@ -540,6 +588,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_apk).
     alpine) install_apk ;;
+    # Gentoo: ID=gentoo SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el
+    # script saldria con error; ver install_portage).
+    gentoo) install_portage ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
