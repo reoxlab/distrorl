@@ -231,6 +231,7 @@ CDROM_SATA |= set(LOTES_7)
 LOTES_8 = {
     "puppy": "/home/rixuko/distros/puppy/BookwormPup64_10.0.12.iso",
     "slitaz": "/home/rixuko/distros/slitaz/slitaz-core-x86_64-cooking.iso",
+    "tinycore": "/home/rixuko/distros/tinycore/CorePlus-17.1.iso",
 }
 # Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
 # initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.

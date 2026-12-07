@@ -82,6 +82,8 @@ _PROCESOS_ESCRITORIO = (
     # con GNOME+GDM corriendo). Solo existe en NixOS, sin efecto en
     # el resto de distros.
     (".gnome-shell-wr", "gnome"),
+    ("flwm_topside", "flwm"),
+    ("flwm", "flwm"),
     ("plasmashell", "plasma"),
     ("budgie-wm", "budgie-desktop"),
     ("xfce4-session", "xfce"),

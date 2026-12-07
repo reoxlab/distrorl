@@ -84,6 +84,13 @@ echo "== instalando dependencias dentro del guest =="
 # install_apt_vanillaos en suite/install-deps.sh); en el resto de
 # distros va con sudo -S como siempre.
 GUEST_ID=$(ssh_guest "grep ^ID= /etc/os-release | cut -d= -f2 | tr -d '\"'" | tr -d '\r')
+# Tiny Core no trae bash en la base (solo ash): install-deps.sh y
+# run.sh usan #!/usr/bin/env bash, asi que bash.tcz se instala antes
+# de correr install-deps.sh (tce-load como reox: rechaza root y llama
+# a sudo por dentro, que es NOPASSWD para reox; ver install_tinycore).
+if [ "$GUEST_ID" = "tinycore" ]; then
+    ssh_guest "tce-load -wi bash" 2>&1 | tail -3
+fi
 if [ "$GUEST_ID" = "vanilla" ]; then
     ssh_guest "~/distrorl/suite/install-deps.sh" 2>&1 | tail -12
 else

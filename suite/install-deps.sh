@@ -1136,6 +1136,151 @@ install_slitaz() {
 }
 
 
+# Tiny Core Linux 17.1 (CorePlus, ID=tinycore SIN ID_LIKE; sin el caso
+# explicito caeria al fallback ID_LIKE -> gestor desconocido y el script
+# saldria con error; ver install_slitaz).
+# Gestor tce-load (.tcz, espejo ibiblio: el repo principal
+# repo.tinycorelinux.net NO responde desde el NAT de HAL — ping 100 %
+# perdido y HTTP con timeout, verificado 2026-12-07 —; /opt/tcemirror
+# ya apunta a http://distro.ibiblio.org/tinycorelinux/ y persiste en
+# mydata.tgz, pero aqui se asegura de forma idempotente).
+# CorePlus 17.1 es de 32 bits (uname -m i686; el repo es 17.x/x86):
+# gcc, 7z, fio y sysbench se compilan y ejecutan en 32 bits; los
+# numeros de CPU no son comparables 1:1 con las distros de 64 bits
+# (caveat en docs/lote8-progreso.md, como el de disco de
+# puppy/slitaz). La raiz (/) es un ramdisk: lo compilado desde fuentes
+# en /usr/local NO persiste entre arranques y se reconstruye en cada
+# corrida (las .tcz del repo si persisten: van al tce del disco y a
+# onboot.lst). sudo NO es un .tcz (esta en la base) y openssh/tzdata ya
+# estan en onboot (instalacion del sistema, no de este script).
+# El repo trae compiletc (gcc+make+cabeceras), p7zip, git, curl,
+# python3.14 (aporta python3.14; el enlace python3 se crea aqui si
+# falta), automake/autoconf/libtool/pkg-config y libaio (solo la
+# libreria, SIN cabeceras: fio necesita libaio.h, asi que libaio se
+# compila desde fuentes antes que fio, mismo patron que
+# install_slackware/install_slitaz). fio 3.43 y sysbench 1.0.20 NO
+# estan en el repo: se compilan desde los tarballs oficiales. Usa sudo
+# (no-op como root: el driver corre el script con sudo -S); tce-load
+# es la excepcion: rechaza correr como root (checknotroot en
+# /usr/bin/tce-load) y llama a sudo por dentro, asi que se baja a reox
+# con su (reox tiene NOPASSWD en sudoers, puesto en la instalacion del
+# sistema) y bash va en la misma lista porque la base solo trae ash.
+install_tinycore() {
+    # Espejo ibiblio (ver cabecera); tce-load lee /opt/tcemirror.
+    if ! grep -q ibiblio /opt/tcemirror 2>/dev/null; then
+        echo http://distro.ibiblio.org/tinycorelinux/ > /opt/tcemirror
+    fi
+    # fio/sysbench se instalan en /usr/local y python3.14 aporta
+    # python3.14; por si el PATH de reox por SSH no trae
+    # /usr/local/bin, se enlazan a /usr/bin (mismo patron que
+    # install_slitaz: alli el PATH era solo /usr/bin:/bin). Van
+    # ANTES de la comprobacion de idempotencia porque /usr/local y
+    # /usr/bin son ramdisk y los enlaces se pierden en cada arranque.
+    [ -x /usr/local/bin/fio ] && sudo ln -sf /usr/local/bin/fio /usr/bin/fio
+    [ -x /usr/local/bin/sysbench ] && sudo ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+    [ -x /usr/local/bin/python3.14 ] && [ ! -e /usr/local/bin/python3 ] && sudo ln -s python3.14 /usr/local/bin/python3
+    # Idempotencia: si gcc/make/7z/sysbench ya funcionan y fio responde
+    # con el motor libaio que usa la suite, no se hace nada (mismo
+    # patron que install_slackware, con la sonda de motor de
+    # install_portage: un fio compilado sin libaio se da por bueno con
+    # solo command -v y el test quedaria invalid).
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "tinycore: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # Toolchain + herramientas del repo. tce-load -wi resuelve las .dep
+    # y anade cada extension a onboot.lst (persiste en el tce del disco).
+    su reox -c 'tce-load -wi bash compiletc p7zip python3.14 git curl libaio automake autoconf libtool pkg-config coreutils'
+    [ -x /usr/local/bin/python3.14 ] && [ ! -e /usr/local/bin/python3 ] && sudo ln -s python3.14 /usr/local/bin/python3
+    # libaio desde fuentes (el .tcz del repo trae solo la libreria, sin
+    # libaio.h; sin cabeceras el configure de fio desactiva el motor
+    # libaio). Version 0.3.113, la ultima estable.
+    if [ ! -f /usr/local/include/libaio.h ]; then
+        cd /tmp
+        curl -fsSL -o libaio-0.3.113.tar.gz https://ftp.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz
+        rm -rf libaio-0.3.113
+        tar xzf libaio-0.3.113.tar.gz
+        cd libaio-0.3.113
+        make -j"$(nproc 2>/dev/null || echo 4)" >/dev/null
+        sudo make install prefix=/usr/local >/dev/null
+        cd /
+    fi
+    # fio 3.43 desde fuentes (no esta en el repo). libaio y sus
+    # cabeceras vienen del paso anterior; si el fio que hay no trae el
+    # motor libaio, se recompila con el ya presente (misma sonda que
+    # install_portage).
+    if command -v fio >/dev/null 2>&1; then
+        if fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+            rm -f /tmp/fio-probe
+        else
+            rm -f /tmp/fio-probe /tmp/fio-probe.json
+            cd /tmp
+            curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+            rm -rf fio-3.43
+            tar xzf fio-3.43.tar.gz
+            cd fio-3.43
+            ./configure --prefix=/usr/local --disable-native --extra-ldflags="-latomic" >/dev/null
+            make -j"$(nproc 2>/dev/null || echo 4)" >/dev/null
+            sudo make install >/dev/null
+            cd /
+        fi
+    else
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        rm -rf fio-3.43
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native --extra-ldflags="-latomic" >/dev/null
+        make -j"$(nproc 2>/dev/null || echo 4)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # libtool.tcz NO trae los .m4 de libtool en
+    # /usr/local/share/aclocal (verificado 2026-12-07: solo README,
+    # bison-i18n.m4 y pkg.m4): sin ellos libtoolize falla con
+    # "'/usr/local/share/aclocal/libtool.m4' does not exist" y el
+    # autogen.sh de sysbench no genera configure. Se bajan del tarball
+    # oficial de libtool (version tomada de libtool --version, 2.5.4 en
+    # el repo 17.x). Como /usr/local es ramdisk, se repone en cada
+    # corrida si falta.
+    if [ ! -f /usr/local/share/aclocal/libtool.m4 ]; then
+        LT_VER=$(libtool --version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
+        cd /tmp
+        curl -fsSL -o "libtool-$LT_VER.tar.gz" "https://ftp.gnu.org/gnu/libtool/libtool-$LT_VER.tar.gz"
+        tar xzf "libtool-$LT_VER.tar.gz" "libtool-$LT_VER/m4"
+        sudo cp "libtool-$LT_VER"/m4/*.m4 /usr/local/share/aclocal/
+        cd /
+    fi
+    # sysbench 1.0.20 desde fuentes (no esta en el repo).
+    # autogen.sh necesita automake/autoconf/libtool, instalados arriba;
+    # el tarball trae luajit en third_party.
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        rm -rf sysbench-1.0.20
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        ./configure --prefix=/usr/local --without-mysql --without-pgsql CFLAGS="-march=i686 -O2" LIBS="-latomic" >/dev/null
+        make -j"$(nproc 2>/dev/null || echo 4)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # fio/sysbench se instalan en /usr/local; por si el PATH de reox por
+    # SSH no trae /usr/local/bin, se enlazan a /usr/bin (ver cabecera).
+    [ -x /usr/local/bin/fio ] && sudo ln -sf /usr/local/bin/fio /usr/bin/fio
+    [ -x /usr/local/bin/sysbench ] && sudo ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+    [ -x /usr/local/bin/python3.14 ] && [ ! -e /usr/local/bin/python3 ] && sudo ln -s python3.14 /usr/local/bin/python3
+}
+
+
 # Puppy Linux trae ID=debian (como Debian y derivados) pero NAME=Puppy;
 # sin esta discriminacion caeria a install_apt y abortaria por los
 # paquetes retenidos (ver install_apt_puppy). El fallback *) sigue
@@ -1247,6 +1392,10 @@ case "$DISTRO_ID" in
     # SliTaz cooking: ID=slitaz SIN ID_LIKE y sin /etc/os-release de
     # fabrica (ver el respaldo de ID arriba y el caso install_slitaz).
     slitaz) install_slitaz ;;
+    # Tiny Core Linux 17.1 (CorePlus): ID=tinycore SIN ID_LIKE (sin el
+    # caso explicito caeria al fallback ID_LIKE -> gestor desconocido y
+    # el script saldria con error; ver install_tinycore).
+    tinycore) install_tinycore ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
