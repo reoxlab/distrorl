@@ -647,6 +647,65 @@ install_slackware() {
 }
 
 
+# Instala las dependencias en Void Linux con xbps.
+# Sin parametros. Void (ID=void, sin ID_LIKE): todos los paquetes del
+# bench estan en los repos oficiales (verificado 2026-12-07 con
+# xbps-query -R): gcc, make, p7zip (aporta 7z), fio, sysbench, openssl,
+# git, python3 y curl. bash y coreutils ya vienen en la base (la suite
+# usa env bash y el date de GNU para el temporizador de cpu-build).
+# xbps-install -S solo sincroniza el indice (como apk update); no se
+# actualiza el sistema entero para no cambiar la toolchain medida. Si el
+# fio del repo no trajera el motor libaio que usa la suite, se compila
+# fio 3.43 desde fuentes (mismo patron que install_pacman_artix).
+# Si las herramientas ya funcionan (con motor libaio en fio), no se hace
+# nada. Usa sudo (no-op como root: el driver corre el script con
+# sudo -S).
+install_xbps() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "void: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # La ISO es de 2025-02 y su xbps es anterior al que exige el indice
+    # actual del repo (1.a corrida 2026-12-07: toda operacion aborta con
+    # "The 'xbps' package must be updated" y codigo 16, y 10 pruebas
+    # quedaron missing). Se actualiza solo el gestor, sin -Syu del
+    # sistema, para no cambiar la toolchain medida.
+    sudo xbps-install -y -u xbps
+    sudo xbps-install -S
+    sudo xbps-install -y gcc make p7zip fio sysbench openssl git python3 curl
+    # El curl 8.23 del repo exige libssh2 con el simbolo
+    # libssh2_session_callback_set2 (libssh2 >= 1.11.1), pero la ISO trae
+    # libssh2 1.11.0_2 y xbps no lo actualiza solo (la dependencia de curl
+    # se conforma con >= 1.11.0). Con el libcurl nuevo y el libssh2 viejo,
+    # NetworkManager muere al arrancar con "symbol lookup error" y la VM
+    # se queda sin red en el siguiente arranque (3.a corrida 2026-12-07:
+    # el driver no encontro IP con SSH). Se actualiza solo libssh2.
+    sudo xbps-install -y -u libssh2
+    # fio del repo sin motor libaio no sirve: la suite usa
+    # --ioengine=libaio y el test quedaria invalid (mismo fallo que en
+    # Gentoo 2026-12-07). Se prueba el motor y, si falla, se recompila
+    # fio 3.43 desde fuentes con libaio del repo.
+    if ! fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+        rm -f /tmp/fio-probe /tmp/fio-probe.json
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -726,6 +785,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_slackware).
     slackware) install_slackware ;;
+    # Void Linux: ID=void SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el script
+    # saldria con error; ver install_xbps).
+    void) install_xbps ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

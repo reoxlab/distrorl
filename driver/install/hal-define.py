@@ -208,6 +208,7 @@ LOTES_7 = {
     "gentoo": "/home/rixuko/distros/gentoo/livegui-amd64-20260913T163055Z.iso",
     "nixos": "/home/rixuko/distros/nixos/nixos-25.11-graphical-x86_64-linux.iso",
     "slackware": "/home/rixuko/distros/slackware/slackware64-15.0-install-dvd.iso",
+    "void": "/home/rixuko/distros/void/void-live-x86_64-20250202-xfce.iso",
 }
 # Lote 7 (independientes): kernels modernos sin ata_piix en el initrd,
 # como los lotes 2, 3, 4, 5 y 6; el CDROM va en SATA.
