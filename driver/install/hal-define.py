@@ -243,6 +243,10 @@ LOTES_8 = {
     # tras rsync desde Skynet el 2026-12-07:
     # 9f3cab6015c99cf013d4a0d62a04312809c6a2d21999a00463ebbb6ea125452c
     "pearos": "/home/rixuko/distros/pearos/pearOS-NiceC0re-2026.11-x86_64.iso",
+    # SDesk 2025.10.17 quartz (Arch + GNOME, instalador propio; systemd).
+    # sha256 verificado en HAL tras rsync desde Skynet el 2026-12-07:
+    # f61c0d09ee1948b575a74f75f3e002295a8093b10563638df8224ab3e0299e7c
+    "sdesk": "/home/rixuko/distros/sdesk/sdesk-2025.10.17-quartz-x86_64.iso",
 }
 # Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
 # initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.

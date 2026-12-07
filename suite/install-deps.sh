@@ -277,6 +277,75 @@ copiar_libs_faltantes_blendos() {
     return 0
 }
 
+# Instala las dependencias en SDesk 2025.10.17 quartz: pacman --root + copia a
+# /usr/local.
+# Sin parametros. SDesk es Arch con la ISO de octubre de 2025 (gcc-libs
+# 15.2.1 monolitico) y los repos ya van por gcc 16 con las bibliotecas
+# partidas (libgcc, libstdc++, libasan, liblsan, libtsan, libubsan): un
+# `pacman -Sy p7zip fio sysbench` aborta con «conflicting files» porque
+# los paquetes nuevos quieren archivos que posee gcc-libs 15 (mismo
+# patron que RebornOS 2026.01.22, ver install_pacman_rebornos) y un
+# `pacman -Syu` completo actualizaria kernel, glibc y openssl, con lo
+# que ya no se mediria la distro tal como se instala. Por eso, como en
+# blendOS, se instalan 7zip, fio y sysbench con pacman --root en
+# /tmp/pacroot (base de datos y cache en /tmp) y se copian los binarios a
+# /usr/local: 7z/7za/7zr + 7z.so a /usr/local/lib/7zip con envoltorios en
+# /usr/local/bin, fio y sysbench a /usr/local/bin, y las bibliotecas que
+# el sistema base no trae (libaio, libmariadb, libpq, libluajit) a
+# /usr/local/lib con su entrada en /etc/ld.so.conf.d (en Arch
+# /usr/local/lib no entra en la ruta del cargador por defecto), con el
+# ayudante copiar_libs_faltantes_blendos. Las versiones son las mismas
+# que trae Arch extra (fio 3.43, 7zip 26.06, sysbench 1.0.20), asi que la
+# medicion es comparable con el resto del lote. gcc, make, openssl, git y
+# python ya vienen en la instalacion base de SDesk y no se tocan. Si las
+# 3 herramientas ya funcionan, no se hace nada. La raiz nueva trae el
+# llavero vacio: se copia el llavero inicializado del sistema antes de
+# instalar (sin el, pacman rechaza las firmas con «unknown trust»;
+# pacman-key no tiene --root, por eso no vale --populate).
+install_pacman_sdesk() {
+    if 7z i >/dev/null 2>&1 && fio --version >/dev/null 2>&1 && sysbench --version >/dev/null 2>&1; then
+        echo "sdesk: 7z/fio/sysbench ya funcionan; sin instalar"
+        return 0
+    fi
+    # El llavero de la ISO (20251012) no confia en las firmas actuales
+    # de los paquetes (2.o intento: fuse3/libunwind/pcre2 «unknown
+    # trust» aun con el llavero copiado); se actualiza solo el llavero
+    # en el sistema vivo antes de copiarlo (no es un componente medido
+    # y su instalacion no toca gcc-libs).
+    pacman -Sy --noconfirm archlinux-keyring >/dev/null 2>&1
+    rm -rf /tmp/pacroot
+    mkdir -p /tmp/pacroot/var/lib/pacman /tmp/pacroot/var/cache/pacman/pkg
+    # La raiz nueva trae el llavero vacio: sin el, pacman rechaza los
+    # paquetes con «signature ... is unknown trust» y la transaccion
+    # aborta (1.a y 2.o intento 2026-12-07). pacman-key NO tiene --root,
+    # asi que se copia el llavero ya inicializado del sistema a la raiz
+    # nueva (el archlinux-keyring del sistema se actualizo a 20261204-1
+    # antes, solo el llavero, sin tocar lo medido).
+    mkdir -p /tmp/pacroot/etc/pacman.d
+    cp -a /etc/pacman.d/gnupg /tmp/pacroot/etc/pacman.d/gnupg
+    pacman --root /tmp/pacroot --dbpath /tmp/pacroot/var/lib/pacman --cachedir /tmp/pacroot/var/cache/pacman/pkg -Sy --noconfirm
+    pacman --root /tmp/pacroot --dbpath /tmp/pacroot/var/lib/pacman --cachedir /tmp/pacroot/var/cache/pacman/pkg -S --noconfirm 7zip fio sysbench
+    # Si la transaccion fallo no se dejan envoltorios colgando (1.a
+    # intento: /usr/local/bin/7z existia sin binario detras y el chequeo
+    # final lo daba por bueno).
+    if [ ! -x /tmp/pacroot/usr/bin/fio ] || [ ! -x /tmp/pacroot/usr/bin/sysbench ] || [ ! -x /tmp/pacroot/usr/lib/7zip/7z ]; then
+        echo "AVISO: la instalacion en /tmp/pacroot fallo; 7z/fio/sysbench quedan MISSING" >&2
+        rm -f /usr/local/bin/7z /usr/local/bin/7za /usr/local/bin/7zr
+        return 1
+    fi
+    mkdir -p /usr/local/lib/7zip
+    cp /tmp/pacroot/usr/lib/7zip/7z /tmp/pacroot/usr/lib/7zip/7za /tmp/pacroot/usr/lib/7zip/7zr /tmp/pacroot/usr/lib/7zip/7z.so /tmp/pacroot/usr/lib/7zip/7zCon.sfx /usr/local/lib/7zip/
+    for p in 7za 7zr 7z; do
+        printf '#!/bin/sh\nexec /usr/local/lib/7zip/%s "$@"\n' "$p" > "/usr/local/bin/$p"
+        chmod 755 "/usr/local/bin/$p"
+    done
+    cp /tmp/pacroot/usr/bin/fio /tmp/pacroot/usr/bin/sysbench /usr/local/bin/
+    echo /usr/local/lib > /etc/ld.so.conf.d/usrlocal.conf
+    ldconfig
+    copiar_libs_faltantes_blendos
+    ldconfig
+}
+
 # Instala las dependencias en Endless OS 6.0.13: apt --download-only +
 # extraccion a /usr/local.
 # Sin parametros. Endless es inmutable (OSTree): /usr es de solo lectura y
@@ -1550,6 +1619,12 @@ case "$DISTRO_ID" in
     # Arch pura: install_pacman basta (verificado 2026-12-07 en HAL: las
     # 8 herramientas quedaron en /usr/bin a la primera).
     arch|manjaro|pearos) install_pacman ;;
+    # SDesk 2025.10.17 quartz: de fabrica trae ID=sdesk SIN ID_LIKE
+    # (misma trampa que artix/pearos/deepin; sin caso explicito el
+    # fallback por ID_LIKE saldria con «gestor desconocido»). Base
+    # Arch pura, pero con el sesgo gcc-libs 15/16 (ver
+    # install_pacman_sdesk): 7zip/fio/sysbench van por pacroot.
+    sdesk) install_pacman_sdesk ;;
     artix) install_pacman_artix ;;
     # RebornOS 2026.01.22: ID=rebornos, ID_LIKE=arch; sin caso explicito
     # caeria al fallback ID_LIKE -> install_pacman y la transaccion
