@@ -706,6 +706,57 @@ install_xbps() {
     rm -f /tmp/fio-probe /tmp/fio-probe.json
 }
 
+# Instala las dependencias en Solus 4.9 con eopkg.
+# Sin parametros. Solus trae ID=solus SIN ID_LIKE (sin el caso explicito
+# caeria al fallback ID_LIKE -> gestor desconocido y el script saldria
+# con error; ver install_xbps). Paquetes: gcc, glibc-devel (las cabeceras
+# de la libc: en Solus gcc NO las trae, como en OpenMandriva), make,
+# binutils, 7zip (el paquete se llama 7zip, no p7zip: eopkg info p7zip
+# dice "not found" y aborta toda la transaccion; verificado 2026-12-07),
+# existen en el repo Solus (verificado 2026-12-07 por eopkg info).
+# OJO: instalar openssh-server (necesario para el driver: la ISO no trae
+# el servidor ni la unidad sshd) arrastro 643 paquetes de actualizacion
+# de la base (la ISO es de abril 2026 y el repo va por diciembre): el
+# sistema medido lleva la toolchain actualizada del repo, no la de la ISO.
+# El probe inicial hace el script idempotente entre corridas del driver.
+install_eopkg() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "solus: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    sudo eopkg install -y gcc glibc-devel make binutils 7zip fio sysbench openssl git python3 curl
+    # 7zip instala 7z directamente; si por algun motivo solo quedara 7za,
+    # se crea el enlace que usa la suite (mismo caso que en
+    # Slackware 15.0, 2026-12-07).
+    if ! command -v 7z >/dev/null 2>&1 && command -v 7za >/dev/null 2>&1; then
+        sudo ln -sf 7za /usr/local/bin/7z
+    fi
+    # fio del repo sin motor libaio no sirve: la suite usa
+    # --ioengine=libaio y el test quedaria invalid (mismo fallo que en
+    # Gentoo y Void 2026-12-07). Se prueba el motor y, si falla, se
+    # recompila fio 3.43 desde fuentes con libaio-devel del repo.
+    if ! fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+        rm -f /tmp/fio-probe /tmp/fio-probe.json
+        sudo eopkg install -y libaio-devel
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -789,6 +840,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_xbps).
     void) install_xbps ;;
+    # Solus 4.9: ID=solus SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el script
+    # saldria con error; ver install_eopkg).
+    solus) install_eopkg ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
