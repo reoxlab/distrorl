@@ -757,6 +757,122 @@ install_eopkg() {
     rm -f /tmp/fio-probe /tmp/fio-probe.json
 }
 
+# Instala las dependencias en Chimera Linux con apk (cports).
+# Sin parametros. Chimera (ID=chimera, SIN ID_LIKE): su compilador de
+# sistema es Clang/LLVM, NO GCC (el repo no trae paquete gcc: solo
+# cross-compilers; verificado 2026-12-07 con apk search). La suite
+# compila con `gcc -O2` (run.sh, t-cpu-build.sh y el Makefile de
+# c-build lo fijan), asi que se instala llvm-clang y se enlaza
+# /usr/bin/gcc -> clang (y cc -> clang): la toolchain medida sigue
+# siendo la de Chimera, solo invocada con el nombre que espera la
+# suite; env.py registra «clang version 23.1.6» en el JSON. GNU make
+# viene en el paquete gmake, que YA instala /usr/bin/make real (su
+# /usr/bin/gmake es un enlace a make: NO enlazar make -> gmake, que
+# crea un bucle; 1.a prueba 2026-12-07). Paquetes del repo: 7zip 26.06
+# (aporta 7z), fio 3.40 (con motor libaio, probado), git, curl,
+# openssl3 y python (ya vienen), musl-devel (cabeceras libc) y
+# linux-headers. sysbench NO esta en el repo: se compila 1.0.20 desde
+# el tarball de GitHub con CC=clang (mismo patron que
+# install_apt_deepin/install_slackware, con --without-mysql
+# --without-pgsql; autoconf/automake/libtool/pkgconf del repo) y se
+# enlaza a /usr/bin/sysbench porque /usr/local/bin NO esta en el PATH
+# de reox por SSH (el PATH es /bin:/usr/bin:/sbin:/usr/sbin).
+# Chimera NO empaqueta sudo (usa opendoas): el driver corre
+# install-deps.sh con `sudo -S`, asi que se instala un shim
+# /usr/bin/sudo -> doas (traduce -S/-n/-E/-H/-u/--) y se pone
+# `permit nopass :wheel` en /etc/doas.conf (la linea de serie es
+# `permit persist :wheel`, que pediria contrasena por tty y el driver
+# no interactivo fallaria). El shim y el nopass se aseguran aqui de
+# forma idempotente (en la instalacion ya se crearon desde el chroot
+# del live antes del primer arranque). El sed es BSD (Chimera): -i
+# exige extension, por eso `-i ""`. Si las herramientas ya funcionan
+# (con motor libaio en fio), no se hace nada. Usa sudo (no-op como
+# root: el driver corre el script con sudo -S).
+install_chimera() {
+    # Shim sudo -> doas (idempotente; ver cabecera).
+    if [ ! -x /usr/bin/sudo ]; then
+        cat > /usr/bin/sudo <<'SUDO_SHIM_EOF'
+#!/bin/sh
+# Shim sudo -> doas para Chimera (sin paquete sudo; ver install_chimera).
+# Traduce las llamadas del driver (sudo -S <cmd>) a doas; doas.conf da
+# nopass a :wheel, asi que no pide contrasena por tty.
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -S|-n|-E|-H) shift ;;
+        -u) shift 2 ;;
+        --) shift; break ;;
+        -*) shift ;;
+        *) break ;;
+    esac
+done
+exec /usr/bin/doas "$@"
+SUDO_SHIM_EOF
+        chmod 755 /usr/bin/sudo
+    fi
+    if grep -q "^permit persist :wheel" /etc/doas.conf 2>/dev/null; then
+        sed -i "" "s/^permit persist :wheel/permit nopass :wheel/" /etc/doas.conf
+    fi
+    # gcc/cc -> clang (idempotente; ver cabecera). NO tocar make: el
+    # paquete gmake ya instala /usr/bin/make real.
+    [ -e /usr/bin/clang ] && ln -sf clang /usr/bin/gcc && ln -sf clang /usr/bin/cc
+    # Enlace visible para reox (su PATH no trae /usr/local/*): se
+    # asegura siempre, tambien cuando sysbench ya estaba instalado y
+    # el bloque anterior se salto (la comprobacion `command -v` se
+    # hace como root, que si trae /usr/local/sbin en el PATH).
+    if [ -x /usr/local/bin/sysbench ]; then
+        ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+    elif [ -x /usr/local/sbin/sysbench ]; then
+        ln -sf /usr/local/sbin/sysbench /usr/bin/sysbench
+    fi
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "chimera: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    apk update
+    apk add llvm-clang binutils gmake musl-devel linux-headers 7zip fio git curl autoconf automake libtool pkgconf
+    ln -sf clang /usr/bin/gcc
+    ln -sf clang /usr/bin/cc
+    # sysbench 1.0.20 desde fuentes (no esta en el repo de Chimera).
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        CC=clang ./configure --prefix=/usr/local --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        make install >/dev/null
+        cd /
+        # /usr/local/bin no esta en el PATH de reox por SSH: se enlaza
+        # a /usr/bin para que la suite lo encuentre (como gcc).
+        ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+    fi
+    # fio del repo sin motor libaio no sirve: la suite usa
+    # --ioengine=libaio y el test quedaria invalid (mismo fallo que en
+    # Gentoo y Void 2026-12-07). Se prueba el motor y, si falla, se
+    # recompila fio 3.43 desde fuentes con libaio del repo.
+    if ! fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+        rm -f /tmp/fio-probe /tmp/fio-probe.json
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        CC=clang ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        make install >/dev/null
+        cd /
+        ln -sf /usr/local/bin/fio /usr/bin/fio
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -844,6 +960,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_eopkg).
     solus) install_eopkg ;;
+    # Chimera Linux: ID=chimera SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el script
+    # saldria con error; ver install_chimera).
+    chimera) install_chimera ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
