@@ -1422,6 +1422,82 @@ install_tinycore() {
 # usando $ID_LIKE, asi que el cambio de variable no le afecta.
 DISTRO_ID="$ID"
 grep -q '^NAME=Puppy' /etc/os-release && DISTRO_ID="puppy"
+# Instala las dependencias en Aerynos con moss.
+# Sin parametros. Aerynos (ID=aerynos, ID_LIKE=linux; sucesora de Serpent
+# OS, 2026.11): el gestor es moss, y su sintaxis nueva NO es
+# `moss install` (devuelve "unrecognized subcommand"): es
+# `moss -y pkg add <paquetes>` (verificado 2026-12-07 en el live y en
+# la instalada; el -y global evita la confirmacion interactiva, que
+# colgaria el driver no interactivo). Paquetes del repo: gcc 16.2.0
+# (aporta binary(gcc)), glibc-devel (cabeceras libc), make, binutils,
+# p7zip (aporta binary(7z) directo, sin enlace), openssl (aporta
+# binary(openssl)), curl, git y python3 (estos dos ultimos ya vienen en
+# la GNOME instalada). fio y sysbench NO estan en el repo (verificado
+# con moss search 2026-12-07): se compilan desde fuentes, fio 3.43 y
+# sysbench 1.0.20, mismo patron que install_porteus/install_slitaz
+# (libaio-devel del repo para el motor libaio de fio;
+# autoconf/automake/slibtool/pkgconf/m4 para el autogen.sh de sysbench;
+# slibtool es el libtool de Aerynos: el paquete `libtool` no existe,
+# solo libtool-ltldl). Los binarios compilados van a /usr/local y se
+# enlazan a /usr/bin porque el PATH de reox por SSH es solo
+# /usr/bin:/bin:/usr/sbin:/sbin (ver cabecera del PATH). Si las
+# herramientas ya funcionan (con motor libaio en fio), no se hace nada.
+# Usa sudo (no-op como root: el driver corre el script con sudo -S).
+install_moss() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "aerynos: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # Toolchain y herramientas del repo.
+    sudo moss -y pkg add gcc glibc-devel make binutils p7zip openssl curl autoconf automake slibtool pkgconf m4 libaio-devel
+    # El binutils de moss trae /usr/bin/ld.bfd pero NO /usr/bin/ld: gcc
+    # enlaza igual (invoca ld.bfd directo), pero el configure de
+    # sysbench (AC_PROG_LD) exige `ld` en el PATH y aborta con "no
+    # acceptable ld found in $PATH" (1.a corrida 2026-12-07). Se crea
+    # el enlace que el resto de distros trae de fabrica.
+    if [ ! -x /usr/bin/ld ] && [ -x /usr/bin/ld.bfd ]; then
+        sudo ln -sf ld.bfd /usr/bin/ld
+    fi
+    # fio 3.43 desde fuentes (no esta en el repo): con libaio-devel el
+    # configure detecta el motor libaio que usa la suite.
+    if ! command -v fio >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # sysbench 1.0.20 desde fuentes (no esta en el repo): autogen.sh
+    # necesita autoconf/automake/slibtool (el libtool de Aerynos) y
+    # pkgconf como pkg-config; el tarball trae luajit en third_party.
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        ./configure --prefix=/usr/local --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # fio/sysbench se instalan en /usr/local; el PATH de reox por SSH
+    # no trae /usr/local/bin, asi que se enlazan a /usr/bin (mismo
+    # patron que SliTaz/Chimera/TinyCore).
+    [ -x /usr/local/bin/fio ] && sudo ln -sf /usr/local/bin/fio /usr/bin/fio
+    [ -x /usr/local/bin/sysbench ] && sudo ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+}
+
 case "$DISTRO_ID" in
     # Puppy Linux (BookwormPup64 10.0.12): ver install_apt_puppy.
     puppy) install_apt_puppy ;;
@@ -1542,6 +1618,10 @@ case "$DISTRO_ID" in
     # caso explicito caeria al fallback ID_LIKE -> gestor desconocido y
     # el script saldria con error; ver install_tinycore).
     tinycore) install_tinycore ;;
+    # Aerynos 2026.11: ID=aerynos, ID_LIKE=linux (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el script
+    # saldria con error; ver install_moss).
+    aerynos) install_moss ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

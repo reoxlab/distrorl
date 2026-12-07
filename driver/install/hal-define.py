@@ -236,6 +236,8 @@ LOTES_8 = {
     # Tails 7.18 (live amnesico, Debian base, sin instalador a disco):
     # se mide en la sesion live; el qcow2 compartido queda sin tocar.
     "tails": "/home/rixuko/distros/tails/tails-amd64-7.18.iso",
+    # Aerynos 2026.11 GNOME (sucesora de Serpent OS, gestora moss, base propia): ISO live con instalador propio; systemd.
+    "aerynos": "/home/rixuko/distros/aerynos/aerynOS-2026.11-GNOME-live-x86_64.iso",
 }
 # Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
 # initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.
