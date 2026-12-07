@@ -386,6 +386,74 @@ install_apt_nitrux() {
     cd /
 }
 
+# Instala las dependencias en Vanilla OS 3.0 (Reunion).
+# Sin parametros. Vanilla OS es inmutable (ABRoot): / es btrfs de solo
+# lectura, /usr/local es un enlace a /var/usrlocal (de root) y el sistema
+# NO trae sudo, ni apt, ni dpkg («sudo: command not found», verificado
+# 2026-12-06 en HAL; abroot exige root y la cuenta root no tiene
+# contrasena conocida). Por eso no se instala nada en el sistema: se
+# descargan los .deb de Debian Sid con suite/vanillaos-fetch-deps.py
+# (resuelve el cierre de dependencias desde Packages.gz y los extrae con
+# ar+tar a $HOME/distrorl/deps, con el nivel usr/ quitado para que el
+# prefijo sea valido para gcc) y se compila fio 3.43 desde fuentes (como
+# en nitrux: el .deb de Sid exige la cadena Ceph completa). sysbench
+# 1.0.20+ds viene del .deb de Sid (misma version que Debian 12 y Arch).
+# Las bibliotecas van por LD_LIBRARY_PATH (no hay ldconfig sin root) y
+# el entorno queda en $HOME/distrorl/deps-env.sh, que suite/run.sh carga
+# si existe. Todo vive en /home (enlace a /var/home, persistente entre
+# reinicios). Si gcc/make/7z/fio/sysbench ya funcionan, no se hace nada.
+install_apt_vanillaos() {
+    local prefix="$HOME/distrorl/deps"
+    local envfile="$HOME/distrorl/deps-env.sh"
+    local suite_dir
+    suite_dir="$(cd "$(dirname "$0")" && pwd)"
+    # Prueba real (como en endless/nitrux): compilar+enlazar un programa
+    # trivial, fio con motor libaio (una lectura de 10M) y
+    # sysbench --version. Ni «fio --version» ni «command -v» bastan: fio
+    # compila sin libaio si faltan las cabeceras y sysbench arranca
+    # aunque le falte libluajit.
+    if [ -f "$envfile" ]; then
+        # shellcheck disable=SC1090
+        . "$envfile"
+    fi
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=t --rw=read --bs=4k --size=10M --direct=1 --numjobs=1 \
+            --ioengine=libaio --iodepth=8 --filename=/tmp/distrorl-fio-check \
+            --output-format=json --output=/tmp/distrorl-fio-check.json >/dev/null 2>&1 \
+        && [ -s /tmp/distrorl-fio-check.json ]; then
+        echo "vanillaos: gcc/make/7z/fio/sysbench ya funcionan en $prefix; sin instalar"
+        rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json /tmp/distrorl-gcc-check
+    # 1) .deb de Sid (gcc, libc6-dev, make, p7zip-full, sysbench y el
+    # cierre de dependencias) extraidos al prefijo de usuario.
+    python3 "$suite_dir/vanillaos-fetch-debs.py" --prefijo "$prefix"
+    # shellcheck disable=SC1090
+    . "$envfile"
+    # 2) fio 3.43 desde fuentes (misma version que en las distros Arch de
+    # la campana). Solo se necesita el motor libaio que usa la suite;
+    # las cabeceras de libaio vienen del .deb libaio-dev extraido arriba
+    # (CFLAGS/LDFLAGS apuntan al prefijo).
+    if ! command -v fio >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        CFLAGS="-I$prefix/include" LDFLAGS="-L$prefix/lib/x86_64-linux-gnu -L$prefix/lib" \
+            ./configure --prefix="$prefix" --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        make install >/dev/null
+        cd /
+    fi
+    # 3) sysbench ya viene del .deb de Sid (1.0.20+ds); si faltara, avisar.
+    command -v sysbench >/dev/null 2>&1 || echo "AVISO: sysbench no se pudo instalar" >&2
+    command -v fio >/dev/null 2>&1 || echo "AVISO: fio no se pudo instalar" >&2
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -445,6 +513,11 @@ case "$ID" in
     # saldria «gestor desconocido»). Inmutable con overlay efimero en
     # tmpfs y apt bloqueado por nx-pkgmgr-policy; ver install_apt_nitrux.
     nitrux) install_apt_nitrux ;;
+    # Vanilla OS 3.0: ID=vanilla, ID_LIKE=debian (sin el caso explicito
+    # caeria al fallback ID_LIKE -> install_apt y el apt-get con sudo
+    # fallaria: no hay sudo, ni apt, ni dpkg en el sistema). Inmutable
+    # ABRoot sin root accesible; ver install_apt_vanillaos.
+    vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;

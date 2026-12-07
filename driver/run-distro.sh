@@ -79,7 +79,16 @@ sshpass -p "$GUEST_PASS" scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/
     || { echo "ERROR: scp de la suite" >&2; exit 1; }
 
 echo "== instalando dependencias dentro del guest =="
-ssh_guest "echo $GUEST_PASS | sudo -S ~/distrorl/suite/install-deps.sh" 2>&1 | tail -12
+# Vanilla OS 3 no trae sudo (ni apt): install-deps.sh corre como el
+# usuario reox y extrae las dependencias a su home (ver
+# install_apt_vanillaos en suite/install-deps.sh); en el resto de
+# distros va con sudo -S como siempre.
+GUEST_ID=$(ssh_guest "grep ^ID= /etc/os-release | cut -d= -f2 | tr -d '\"'" | tr -d '\r')
+if [ "$GUEST_ID" = "vanilla" ]; then
+    ssh_guest "~/distrorl/suite/install-deps.sh" 2>&1 | tail -12
+else
+    ssh_guest "echo $GUEST_PASS | sudo -S ~/distrorl/suite/install-deps.sh" 2>&1 | tail -12
+fi
 
 echo "== muestreo de carga del host (cada 20 s) =="
 : > "$LOADLOG"

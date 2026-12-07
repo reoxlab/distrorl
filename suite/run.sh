@@ -6,6 +6,15 @@
 set -u
 SUITE_DIR="$(cd "$(dirname "$0")" && pwd)"
 VERSION="1.0.0"
+# Prefijo de dependencias sin root (Vanilla OS 3): si install-deps.sh
+# dejo un archivo de entorno con PATH/LD_LIBRARY_PATH, se carga para
+# que la suite encuentre gcc/fio/sysbench extraidos en el home del
+# usuario (ver install_apt_vanillaos). En el resto de distros el archivo
+# no existe y no se hace nada.
+if [ -f "$SUITE_DIR/../deps-env.sh" ]; then
+    # shellcheck disable=SC1090
+    . "$SUITE_DIR/../deps-env.sh"
+fi
 REPS="${DISTRO_RL_REPS:-3}"
 OUT="${1:-$SUITE_DIR/../resultados}"
 WORK="$OUT/.work"

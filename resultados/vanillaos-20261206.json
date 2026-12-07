@@ -1,0 +1,314 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "vanillaos",
+    "name": "Vanilla OS",
+    "version": "3.0",
+    "pretty": "Vanilla OS 3.0"
+  },
+  "date": "20261206",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.8,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "vanillaos",
+    "loadavg_before": [
+      0.63,
+      0.5,
+      0.49
+    ],
+    "loadavg_max_during": [
+      2.99,
+      1.5,
+      0.9
+    ],
+    "load_samples": 13
+  },
+  "env": {
+    "kernel": "7.3.3+deb14-amd64",
+    "gcc": "16.2.0",
+    "glibc": "2.43",
+    "python3": "3.14.10",
+    "openssl": "3.6.5",
+    "p7zip": "26.06",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "gnome",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/mapper/vos--root-root--a   19G  5,9G   13G  32% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        7142.0,
+        7179.5,
+        7166.0
+      ],
+      "median": 7166.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 6037,
+        "decompress_mips": 8247
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29588.5,
+        29944.5,
+        30259.5
+      ],
+      "median": 29944.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28910,
+        "decompress_mips": 30267
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.06,
+        0.064,
+        0.066
+      ],
+      "median": 0.064,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11583.88,
+        11590.25,
+        11580.01
+      ],
+      "median": 11583.88,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11583875.75
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8309,
+        2.8249,
+        2.826
+      ],
+      "median": 2.826,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29323.62,
+        29316.44,
+        29212.87
+      ],
+      "median": 29316.44,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        43.01,
+        42.94,
+        43.75
+      ],
+      "median": 43.01,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4320.67,
+        4970.87,
+        4675.8
+      ],
+      "median": 4675.8,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        4302.52,
+        3893.54,
+        4015.69
+      ],
+      "median": 4015.69,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        131006.5,
+        129389.93,
+        130290.26
+      ],
+      "median": 130290.26,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        44711.58,
+        44363.51,
+        28130.06
+      ],
+      "median": 44363.51,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.08,
+        0.08,
+        0.079
+      ],
+      "median": 0.08,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.468
+      ],
+      "median": 2.468,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.468s (kernel) + 2min 1.253s (userspace) = 2min 3.722s \ngraphical.target reached after 2min 1.253s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        121.253
+      ],
+      "median": 121.253,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.468s (kernel) + 2min 1.253s (userspace) = 2min 3.722s \ngraphical.target reached after 2min 1.253s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        121.253
+      ],
+      "median": 121.253,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "os-release del guest trae ID=vanilla (PRETTY_NAME=\"Vanilla OS 3.0\"): la suite nombro el JSON vanilla-20261206.json; se renombra a vanillaos-20261206.json y se corrige el bloque distro (id vanillaos). Ningun valor medido cambia.",
+    "Arranque re-medido en un arranque posterior (precedente BigLinux): el driver corre sys-boot ~2-3 min despues de arrancar la VM, pero el arranque de Vanilla OS tarda ~2min 3s porque systemd-networkd-wait-online agota su timeout de 120 s (networkd no gestiona ningun enlace; la red la lleva NetworkManager) y systemd-analyze aun dice \"Bootup is not yet finished\"; las 2 primeras corridas dieron las 3 pruebas de arranque invalid/missing. Los valores son del arranque siguiente (kernel 2.468 s, userspace 121.253 s, graphical 121.253 s), coherentes con el arranque de la 2.a corrida (2.399 s / 121.367 s / 121.367 s).",
+    "disk-seq-write trimodal en la 1.a corrida (165.19 / 1352.71 / 3968.99 MiB/s, mediana 1352.71; mismo artefacto de cache del host visto en las demas); la 2.a corrida, la commiteada, es limpia (3893.54 / 4015.69 / 4302.52 MiB/s, mediana 4015.69). La 1.a corrida queda en /tmp/vanilla-20261206-12de15.json sin commitear.",
+    "Dependencias sin root (Vanilla OS 3 es ABRoot inmutable y no trae sudo, apt ni dpkg): gcc 16.2.0, libc6-dev, make, p7zip-full (7z 26.06) y sysbench 1.0.20 extraidos de .deb de Debian Sid a ~/distrorl/deps con suite/vanillaos-fetch-deps.py; fio 3.43 compilado desde fuentes con motor libaio; entorno en ~/distrorl/deps-env.sh (PATH/LD_LIBRARY_PATH/C_INCLUDE_PATH). Todo en /home (/var/home, persistente entre reinicios). Verificado tras un reinicio antes de medir."
+  ],
+  "summary": {
+    "media_geometrica": 799.76,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}
