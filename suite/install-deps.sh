@@ -674,6 +674,141 @@ install_slackware() {
 }
 
 
+
+# Instala las dependencias en Porteus 5.01 (base Slackware 15.0) con
+# slackpkg + fuentes.
+# Sin parametros. Porteus (ID=porteus, ID_LIKE=slackware; el os-release
+# de fabrica trae ID=slackware, asi que el sistema instalado lleva un
+# /etc/os-release reescrito a mano con ID=porteus, como hizo SliTaz, para
+# que el JSON no salga como slackware): la base NO trae gcc, git, fio ni
+# sysbench (si trae make, python3, openssl, curl y 7z 17.04, que se usa
+# tal cual: el parser de la suite espera su formato de salida Avr: y la
+# campana ya mezcla versiones de 7z entre distros). slackpkg instala la
+# toolchain del arbol de Slackware 15.0 (gcc 11.2.0, gcc-g++, binutils,
+# kernel-headers, git, libaio con sus cabeceras, automake, autoconf,
+# libtool, pkg-config, m4, make real con guile+gc, perl para los
+# autotools); fio 3.43 y sysbench
+# 1.0.20 se compilan desde los
+# tarballs oficiales (mismo patron que install_slackware: el arbol no
+# trae ni fio ni sysbench). OJO: /usr/bin/make de la base es un script
+# senor de Porteus que avisa de que falta el modulo devel y espera un
+# Enter (001-core.xzm lo trae como interim); el `make` del arbol lo
+# sustituye por el GNU Make real, que a su vez exige guile y gc en
+# ejecucion. El espejo por defecto ya viene activo en
+# /etc/slackpkg/mirrors; si las listas del repo no existen se importan
+# antes la llave GPG y las listas (`slackpkg update gpg` + `slackpkg
+# update`). Si las herramientas ya funcionan (con motor libaio en fio),
+# no se hace nada. Usa sudo (no-op como root: el driver corre el script
+# con sudo -S). OJO: los flags de slackpkg usan guion bajo
+# (-default_answer=yes); con guion (-default-answer) imprime el uso y no
+# instala (verificado 2026-12-07). Y si una corrida anterior murio a
+# medias puede quedar un bloqueo huerfano en /var/lock/slackpkg.*: solo
+# se borra si ningun slackpkg esta corriendo.
+install_porteus() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "porteus: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    export TERM="${TERM:-xterm}"
+    # Espejo: si ninguno esta activo, se activa el de slackware.com.
+    if ! grep -Eq '^https?://[^#]*slackware64-15.0' /etc/slackpkg/mirrors; then
+        sed -i 's|^#\(https://mirrors.slackware.com/slackware/slackware64-15.0/\)|\1|' /etc/slackpkg/mirrors
+    fi
+    # Listas del repo: si faltan, se importan la llave GPG y las listas.
+    if [ ! -s /var/lib/slackpkg/PACKAGES.TXT ]; then
+        slackpkg update gpg >/dev/null 2>&1
+        slackpkg update >/dev/null 2>&1
+    fi
+    # Bloqueo huerfano de una corrida anterior muerta a medias.
+    if ls /var/lock/slackpkg.* >/dev/null 2>&1 && ! pgrep -x slackpkg >/dev/null 2>&1; then
+        rm -f /var/lock/slackpkg.*
+    fi
+    # Toolchain y herramientas de compilacion del arbol de Slackware 15.0.
+    # OJO: el paquete de pkg-config se llama `pkg-config`, no `pkgconf`
+    # (verificado 2026-12-07: `slackpkg search pkgconf` no casa nada).
+    if ! command -v gcc >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1 \
+        || ! command -v pkg-config >/dev/null 2>&1 \
+        || [ ! -f /usr/include/libaio.h ]; then
+        sudo slackpkg -batch=on -default_answer=yes -dialog=off install gcc gcc-g++ binutils kernel-headers git libaio automake autoconf libtool pkg-config m4 make guile gc perl
+    fi
+    # La cabecera libaio.h: el paquete libaio la trae, pero en la 1.a
+    # instalacion (2026-12-07) el resto del paquete si estaba y la
+    # cabecera no; sin ella fio se compila sin motor libaio. Si falta
+    # y el paquete esta instalado, se reinstala.
+    if [ ! -f /usr/include/libaio.h ] && ls /var/log/packages/libaio-* >/dev/null 2>&1; then
+        sudo slackpkg -batch=on -default_answer=yes -dialog=off reinstall libaio
+    fi
+    # libc_nonshared.a + cabeceras de la glibc: la base de Porteus trae
+    # la glibc 2.35 sin los .a ni las cabeceras (Porteus los recorta al
+    # construir 001-core.xzm) y el script enlazador /usr/lib64/libc.so
+    # exige libc_nonshared.a para enlazar CUALQUIER programa (sin el, ni
+    # un main vacio compila: ld "cannot find /usr/lib64/libc_nonshared.a",
+    # verificado 2026-12-07; sin las cabeceras, ni stdio.h existe y fio
+    # muere en `#include_next <limits.h>`). El arbol 15.0 trae glibc
+    # 2.33, MAS VIEJA que la instalada (2.35): NO se reinstala glibc
+    # (seria un downgrade). Solo se extraen esos archivos del .txz de
+    # parches 2.33: el .a solo satisface al enlazador y no se enlaza nada
+    # de el si ningun simbolo queda sin definir (es el caso de las
+    # cargas de la suite), y las cabeceras 2.33 declaran las mismas APIs.
+    if [ ! -f /usr/lib64/libc_nonshared.a ] || [ ! -f /usr/include/stdio.h ]; then
+        cd /tmp
+        curl -fsSL -o glibc-2.33.txz https://mirrors.slackware.com/slackware/slackware64-15.0/patches/packages/glibc-2.33-x86_64-9_slack15.0.txz
+        tar xJf glibc-2.33.txz usr/lib64/libc_nonshared.a usr/include
+        sudo cp usr/lib64/libc_nonshared.a /usr/lib64/libc_nonshared.a
+        sudo cp -a usr/include/. /usr/include/
+        cd /
+    fi
+    # Scripts de enlace -lpthread/-ldl/-lrt/-lutil: la base tampoco trae
+    # /usr/lib64/libpthread.so, libdl.so, librt.so ni libutil.so (ni el
+    # .txz 2.33 los trae: solo trae libc.so y libm.so), asi que `ld`
+    # rechaza "-lpthread" y "-ldl" al enlazar fio. Se crean los 4 scripts
+    # apuntando a las bibliotecas de ejecucion 2.35 que SI existen en
+    # /lib64 (libpthread.so.0, libdl.so.2, librt.so.1, libutil.so.1):
+    # el script solo dice al enlazador que .so registrar como NEEDED y
+    # los simbolos se resuelven en ejecucion contra la 2.35 instalada.
+    # En 2.35 libpthread_nonshared.a ya no existe (pthread vive en libc),
+    # asi que el script de pthread NO lo referencia.
+    for spec in "pthread libpthread.so.0" "dl libdl.so.2" "rt librt.so.1" "util libutil.so.1"; do
+        lib=${spec%% *}; soname=${spec##* }
+        if [ ! -f "/usr/lib64/lib${lib}.so" ]; then
+            printf '/* GNU ld script */\nOUTPUT_FORMAT(elf64-x86-64)\nGROUP ( /lib64/%s )\n' "$soname" | sudo tee "/usr/lib64/lib${lib}.so" >/dev/null
+        fi
+    done
+    # fio 3.43 desde fuentes (misma version que en las distros Arch de
+    # la campana). libaio y sus cabeceras vienen del arbol (ver arriba).
+    if ! command -v fio >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # sysbench 1.0.20 desde fuentes (misma version que Debian 12 y
+    # Arch). autogen.sh necesita automake/autoconf/libtool, que vienen
+    # del arbol (ver arriba); el tarball trae luajit en third_party.
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        ./configure --prefix=/usr/local --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+}
+
 # Instala las dependencias en Void Linux con xbps.
 # Sin parametros. Void (ID=void, sin ID_LIKE): todos los paquetes del
 # bench estan en los repos oficiales (verificado 2026-12-07 con
@@ -1368,6 +1503,11 @@ case "$DISTRO_ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_slackware).
     slackware) install_slackware ;;
+    # Porteus 5.01: ID=porteus, ID_LIKE=slackware (el os-release de
+    # fabrica trae ID=slackware; el sistema instalado lo lleva
+    # reescrito a mano con ID=porteus, como hizo SliTaz, para que el
+    # JSON no salga como slackware; ver install_porteus).
+    porteus) install_porteus ;;
     # Void Linux: ID=void SIN ID_LIKE (sin el caso explicito
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_xbps).
