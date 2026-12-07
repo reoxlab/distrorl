@@ -904,6 +904,108 @@ install_bazzite() {
     echo "AVISO bazzite: fio/sysbench en capa; reinicia (systemctl reboot) y vuelve a correr install-deps.sh antes de medir" >&2
 }
 
+# Instala las dependencias en HoloISO (SteamOS 1.3, ID=steamos,
+# ID_LIKE=arch): pacman en el sistema base NO sirve.
+# Sin parametros. El sistema instalado se identifica como SteamOS
+# (ID=steamos, no holoiso) y es inmutable al estilo SteamOS: /usr es
+# de solo lectura (steamos-readonly) y los repos de HoloISO
+# (cd2.holoiso.ru.eu.org, ossupport) ya no responden; los demas
+# apuntan al espejo de SteamOS, de junio de 2024, incompatible con
+# la toolchain actual sin actualizar todo el sistema. Por eso, como
+# en blendOS, no se instala nada en el sistema: gcc, make, openssl,
+# git, python3, curl, autoconf, automake, libtool y las cabeceras de
+# libaio y lua 5.4 YA vienen en la base (gcc 13.2.1, python 3.11.7)
+# y solo faltan 7z, fio y sysbench, que se compilan desde fuentes a
+# /usr/local (ext4 aparte, escribible y persistente, como en
+# endless/nitrux/blendos): fio 3.43 (misma version que trae Arch
+# extra) con motor libaio, sysbench 1.0.20 (misma version que Debian
+# 12 y Arch) con lua 5.4 del sistema y 7zip 26.06 (misma version que
+# el paquete 7zip de Arch) con uasm, que se baja con pacman --root
+# a /tmp/pacroot usando solo core/extra del espejo geo de Arch
+# (el pacman.conf del sistema trae los repos muertos de HoloISO y
+# su sync aborta; la mirrorlist completa del sistema tarda minutos
+# probando espejos muertos, por eso se fija un solo espejo).
+# Si 7z/fio/sysbench ya funcionan, no se hace nada.
+install_steamos() {
+    # Prueba real (como en nitrux): 7z responde, fio con motor libaio
+    # (una lectura de 10M) y sysbench --version. Ni «fio --version» ni
+    # «command -v» bastan: fio compila sin libaio si faltan las
+    # cabeceras y sysbench arranca aunque le falte lua.
+    if 7z i >/dev/null 2>&1 \
+        && fio --name=t --rw=read --bs=4k --size=10M --direct=1 --numjobs=1 \
+            --ioengine=libaio --iodepth=8 --filename=/tmp/distrorl-fio-check \
+            --output-format=json --output=/tmp/distrorl-fio-check.json >/dev/null 2>&1 \
+        && [ -s /tmp/distrorl-fio-check.json ] \
+        && sysbench --version >/dev/null 2>&1; then
+        echo "steamos: 7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json
+        return 0
+    fi
+    rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json
+    # /usr/local/lib no entra en la ruta del cargador en Arch (verificado
+    # 2026-12-07: ldconfig -p no lista nada de /usr/local/lib); se
+    # registra como en blendOS para los binarios que se instalan ahi.
+    if [ ! -f /etc/ld.so.conf.d/usrlocal.conf ]; then
+        echo "/usr/local/lib" > /etc/ld.so.conf.d/usrlocal.conf
+        ldconfig
+    fi
+    # uasm: ensamblador que necesita 7zip para sus rutinas ASM (sin el,
+    # 7z compila sin ASM y el bench de compresion sale mucho mas lento
+    # que en las demas distros). Se baja con pacman --root a /tmp
+    # (base de datos y cache en /tmp, escribible) con un pacman.conf
+    # minimo que solo usa core/extra del espejo geo de Arch; el
+    # pacman.conf del sistema apunta a los repos muertos de HoloISO.
+    # Se copia a /usr/local/bin para que sobreviva a la limpieza de
+    # /tmp y quede en el PATH de la compilacion de 7zip.
+    if ! command -v uasm >/dev/null 2>&1; then
+        printf '[options]\nArchitecture = auto\nSigLevel = Never\n[core]\nServer = https://geo.mirror.pkgbuild.com/$repo/os/$arch\n[extra]\nServer = https://geo.mirror.pkgbuild.com/$repo/os/$arch\n' > /tmp/arch-pacman.conf
+        rm -rf /tmp/pacroot
+        mkdir -p /tmp/pacroot/var/lib/pacman /tmp/pacroot/var/cache/pacman/pkg
+        sudo pacman --config /tmp/arch-pacman.conf --root /tmp/pacroot --dbpath /tmp/pacroot/var/lib/pacman --cachedir /tmp/pacroot/var/cache/pacman/pkg -Sy --noconfirm uasm
+        cp /tmp/pacroot/usr/bin/uasm /usr/local/bin/
+    fi
+    if ! command -v fio >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null
+        ./configure --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    if ! command -v 7z >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o 7z2606-src.tar.xz https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.tar.xz
+        tar xf 7z2606-src.tar.xz
+        for c in Bundles/Alone Bundles/Alone7z Bundles/Format7zF Bundles/SFXCon UI/Console; do
+            make -C "CPP/7zip/$c" -f ../../cmpl_gcc.mak PLATFORM=x64 IS_X64=1 MY_ASM=uasm USE_ASM=1 LFLAGS_STRIP= CC=cc CXX=g++ -j"$(nproc)" >/dev/null
+        done
+        sudo mkdir -p /usr/local/lib/7zip
+        sudo install -m755 CPP/7zip/Bundles/Alone/b/g/7za CPP/7zip/Bundles/Alone7z/b/g/7zr CPP/7zip/Bundles/Format7zF/b/g/7z.so CPP/7zip/UI/Console/b/g/7z /usr/local/lib/7zip/
+        sudo install -m755 CPP/7zip/Bundles/SFXCon/b/g/7zCon /usr/local/lib/7zip/7zCon.sfx
+        for p in 7za 7zr 7z; do
+            printf '#!/bin/sh\nexec /usr/local/lib/7zip/%s "$@"\n' "$p" | sudo tee "/usr/local/bin/$p" >/dev/null
+            sudo chmod 755 "/usr/local/bin/$p"
+        done
+        cd /
+    fi
+    command -v fio >/dev/null 2>&1 || echo "AVISO: fio no se pudo instalar" >&2
+    command -v sysbench >/dev/null 2>&1 || echo "AVISO: sysbench no se pudo instalar" >&2
+    command -v 7z >/dev/null 2>&1 || echo "AVISO: 7z no se pudo instalar" >&2
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -999,6 +1101,11 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> install_dnf; dnf no existe en
     # ostree; ver install_bazzite).
     bazzite) install_bazzite ;;
+    # HoloISO (SteamOS 1.3): ID=steamos, ID_LIKE=arch (sin el caso
+    # explicito caeria al fallback ID_LIKE -> install_pacman y la
+    # transaccion abortaria: /usr es de solo lectura y los repos
+    # de HoloISO ya no responden; ver install_steamos).
+    steamos) install_steamos ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

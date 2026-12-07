@@ -212,6 +212,7 @@ LOTES_7 = {
     "solus": "/home/rixuko/distros/solus/Solus-Budgie-Release-2026-04-18.iso",
     "chimera": "/home/rixuko/distros/chimera/chimera-linux-x86_64-LIVE-20261103-gnome.iso",
     "bazzite": "/home/rixuko/distros/bazzite/bazzite-stable-live-amd64.iso",
+    "holoiso": "/home/rixuko/distros/holoiso/holoiso_rel_snapshot20240603.0905.04-InstallerBuild-20240603104443-x86_64.iso",
 }
 # Lote 7 (independientes): kernels modernos sin ata_piix en el initrd,
 # como los lotes 2, 3, 4, 5 y 6; el CDROM va en SATA.

@@ -1,0 +1,313 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "holoiso",
+    "name": "HoloISO",
+    "version": "snapshot20240603.0905.04",
+    "pretty": "HoloISO (SteamOS 1.3-mesa-fixes)"
+  },
+  "date": "20261207",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.8,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "reposo",
+    "vm_name": "holoiso",
+    "loadavg_before": [
+      1.94,
+      0.75,
+      0.46
+    ],
+    "loadavg_max_during": [
+      2.22,
+      1.16,
+      0.69
+    ],
+    "load_samples": 11
+  },
+  "env": {
+    "kernel": "6.8.5-1-lljy-CFS-gcd11c870c00c",
+    "gcc": "13.2.1",
+    "glibc": "2.39",
+    "python3": "3.11.7",
+    "openssl": "3.2.1",
+    "p7zip": "26.06",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "gamescope-wayland",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda2        14G  3.8G  9.9G  28% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        7105.0,
+        7119.5,
+        7152.5
+      ],
+      "median": 7119.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5998,
+        "decompress_mips": 8212
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29236.5,
+        29530.0,
+        29886.5
+      ],
+      "median": 29530.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28161,
+        "decompress_mips": 30312
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.065,
+        0.065,
+        0.064
+      ],
+      "median": 0.065,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        13127.02,
+        13141.94,
+        13135.18
+      ],
+      "median": 13135.18,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 13127019.18
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.1969,
+        2.2017,
+        2.1959
+      ],
+      "median": 2.1969,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        29273.07,
+        29187.36,
+        28940.95
+      ],
+      "median": 29187.36,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        42.06,
+        41.58,
+        42.64
+      ],
+      "median": 42.06,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        10778.95,
+        9752.38,
+        9225.22
+      ],
+      "median": 9752.38,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        5389.47,
+        5851.43,
+        5389.47
+      ],
+      "median": 5389.47,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        294213.24,
+        313569.38,
+        298909.92
+      ],
+      "median": 298909.92,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        94945.31,
+        93891.12,
+        96839.31
+      ],
+      "median": 94945.31,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.072,
+        0.072,
+        0.072
+      ],
+      "median": 0.072,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.723
+      ],
+      "median": 2.723,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.723s (kernel) + 3.547s (userspace) = 6.271s \ngraphical.target reached after 3.440s in userspace."
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        3.547
+      ],
+      "median": 3.547,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 2.723s (kernel) + 3.547s (userspace) = 6.271s \ngraphical.target reached after 3.440s in userspace."
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        3.44
+      ],
+      "median": 3.44,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      }
+    }
+  },
+  "notes": [
+    "os-release del guest trae ID=steamos con ID_LIKE=\"arch\" (PRETTY_NAME=\"SteamOS\", BUILD_ID=snapshot20240603.0905.04): el instalador de HoloISO instala un sistema SteamOS; la suite nombro el JSON steamos-20261207.json; se renombra a holoiso-20261207.json y se corrige el bloque distro (id steamos -> holoiso; BUILD_ID y la ISO lo confirman). Ningun valor medido cambia.",
+    "Disco btrfs (subvol rootfs, compress zstd) con numeros en el grupo normal, a diferencia de bazzite (btrfs/composefs, seq-read 5251 MiB/s): seq-read 9752,38 MiB/s, rand-read 298909,92 IOPS, seq-write 5389,47 MiB/s (reps 5389/5851/5389, sin rama baja).",
+    "openssl 13135,18 MB/s, por encima del grupo del Lote 6 (~11k); mem-latency 42,06 ns, en el grupo bueno."
+  ],
+  "summary": {
+    "media_geometrica": 1566.18,
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}
