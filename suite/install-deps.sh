@@ -9,6 +9,14 @@
 set -u
 ID=$(grep ^ID= /etc/os-release | cut -d= -f2 | tr -d "\"'" | head -1)
 ID_LIKE=$(grep ^ID_LIKE= /etc/os-release | cut -d= -f2 | tr -d "\"'" | head -1)
+# SliTaz NO trae /etc/os-release de fabrica (usa /etc/slitaz-release):
+# sin este respaldo ID quedaria vacio y el caso slitaz no casaria
+# (1.a corrida 2026-12-07: «gestor desconocido»). El sistema instalado
+# lleva ya un /etc/os-release creado a mano, pero el respaldo cubre un
+# live o una reinstalacion sin el.
+if [ -z "$ID" ] && [ -f /etc/slitaz-release ]; then
+    ID="slitaz"
+fi
 # Gentoo usa comillas SIMPLES en os-release (ID='gentoo'); por eso
 # arriba se quitan comillas simples y dobles (antes solo dobles y el
 # caso gentoo no casaba: 1.a corrida 2026-12-07, 7 pruebas missing).
@@ -1025,6 +1033,109 @@ install_steamos() {
     command -v 7z >/dev/null 2>&1 || echo "AVISO: 7z no se pudo instalar" >&2
 }
 
+# Instala las dependencias en SliTaz cooking (core x86_64) con tazpkg +
+# fio y sysbench desde fuentes.
+# Sin parametros. SliTaz (ID=slitaz, sin /etc/os-release de fabrica: se
+# crea uno en el sistema instalado; ver el respaldo de ID arriba): el
+# repo cooking trae gcc 6.3.0, make, binutils, glibc-dev (cabeceras),
+# p7zip-full 16.02 (provee 7z), python3 3.8.3 (con sqlite3), git, curl,
+# libaio-dev, automake, autoconf, libtool y pkg-config, pero NO trae fio
+# ni sysbench (verificado 2026-12-07 en packages.list): esos dos se
+# compilan desde los tarballs oficiales, mismo patron que
+# install_slackware (fio 3.43 con el motor libaio que usa la suite;
+# sysbench 1.0.20 con --without-mysql --without-pgsql). El sudo de la
+# base es solo un envoltorio de su (no acepta -S ni lee /etc/sudoers):
+# hay que instalar el sudo real (tazpkg get-install sudo) y un
+# /etc/sudoers con %wheel, o el driver no puede correr este script
+# (verificado 2026-12-07: el envoltorio ejecutaba "-S ..." como
+# comando). La recarga del repo (tazpkg recharge) se hace siempre: la
+# base instalada no trae la lista de paquetes. Usa sudo (no-op como
+# root: el driver corre el script con sudo -S).
+install_slitaz() {
+    # fio/sysbench se instalan en /usr/local, pero el PATH de reox
+    # por SSH no interactivo en SliTaz es solo /usr/bin:/bin: sin estos
+    # enlaces la suite no los ve (2.a corrida 2026-12-07: binarios
+    # presentes en /usr/local/bin y 5 pruebas missing).
+    [ -x /usr/local/bin/fio ] && sudo ln -sf /usr/local/bin/fio /usr/bin/fio
+    [ -x /usr/local/bin/sysbench ] && sudo ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+    # Idempotencia: si gcc/make/7z/sysbench ya funcionan y fio responde
+    # con el motor libaio que usa la suite, no se hace nada (mismo
+    # patron que install_slackware, con la sonda de motor de
+    # install_portage: un fio compilado sin libaio se da por bueno con
+    # solo command -v y el test quedaria invalid).
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "slitaz: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # Recarga de la lista de paquetes y toolchain + herramientas del repo.
+    # linux-api-headers es obligatorio: sin /usr/include/linux/limits.h
+    # el configure de fio y el de sysbench abortan (1.a corrida
+    # 2026-12-07: ambas herramientas MISSING y 5 pruebas en missing).
+    sudo tazpkg recharge
+    # sftp-server va en la misma lista aunque el driver lo necesita
+    # ANTES de este script (copia la suite con scp): en el guest actual
+    # ya esta instalado (1.a corrida 2026-12-07: sin el, el scp aborta
+    # con «/usr/sbin/sftp-server: not found» porque dropbear no lo
+    # trae); aqui queda registrado para una reinstalacion.
+    sudo tazpkg get-install gcc make glibc-dev binutils linux-api-headers p7zip-full python3 git curl libaio-dev automake autoconf libtool pkg-config sftp-server
+    # fio 3.43 desde fuentes (no esta en el repo cooking). libaio y sus
+    # cabeceras vienen del paquete libaio-dev, instalado arriba; si el
+    # fio que hay no trae el motor libaio, se recompila con el ya
+    # presente (misma sonda que install_portage).
+    if command -v fio >/dev/null 2>&1; then
+        if fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+            rm -f /tmp/fio-probe
+        else
+            rm -f /tmp/fio-probe /tmp/fio-probe.json
+            cd /tmp
+            curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+            tar xzf fio-3.43.tar.gz
+            cd fio-3.43
+            ./configure --prefix=/usr/local --disable-native >/dev/null
+            make -j"$(nproc)" >/dev/null
+            sudo make install >/dev/null
+            cd /
+        fi
+    else
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # sysbench 1.0.20 desde fuentes (no esta en el repo cooking).
+    # autogen.sh necesita automake/autoconf/libtool, instalados arriba;
+    # el tarball trae luajit en third_party.
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        ./configure --prefix=/usr/local --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # fio/sysbench se instalan en /usr/local, pero el PATH de reox
+    # por SSH no interactivo en SliTaz es solo /usr/bin:/bin: sin estos
+    # enlaces la suite no los ve (2.a corrida 2026-12-07: binarios
+    # presentes en /usr/local/bin y 5 pruebas missing).
+    [ -x /usr/local/bin/fio ] && sudo ln -sf /usr/local/bin/fio /usr/bin/fio
+    [ -x /usr/local/bin/sysbench ] && sudo ln -sf /usr/local/bin/sysbench /usr/bin/sysbench
+}
+
+
 # Puppy Linux trae ID=debian (como Debian y derivados) pero NAME=Puppy;
 # sin esta discriminacion caeria a install_apt y abortaria por los
 # paquetes retenidos (ver install_apt_puppy). El fallback *) sigue
@@ -1133,6 +1244,9 @@ case "$DISTRO_ID" in
     # transaccion abortaria: /usr es de solo lectura y los repos
     # de HoloISO ya no responden; ver install_steamos).
     steamos) install_steamos ;;
+    # SliTaz cooking: ID=slitaz SIN ID_LIKE y sin /etc/os-release de
+    # fabrica (ver el respaldo de ID arriba y el caso install_slitaz).
+    slitaz) install_slitaz ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

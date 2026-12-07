@@ -230,10 +230,20 @@ CDROM_SATA |= set(LOTES_7)
 # Se van anadiendo segun se miden.
 LOTES_8 = {
     "puppy": "/home/rixuko/distros/puppy/BookwormPup64_10.0.12.iso",
+    "slitaz": "/home/rixuko/distros/slitaz/slitaz-core-x86_64-cooking.iso",
 }
 # Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
 # initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.
 CDROM_SATA |= set(LOTES_8)
+# slitaz (2026-12-07): el kernel 6.12.115-slitaz NO trae virtio_pci (ni
+# como modulo ni compilado), asi que ni el disco virtio ni la red virtio
+# aparecen aunque virtio_blk/virtio_net carguen. Tras definir la VM con
+# este script, el XML se reescribio a mano (script /tmp/slitaz-sata.py):
+# disco virtio vda -> SATA sda (unidad 0), CDROM SATA sda -> sdb
+# (unidad 1), red virtio -> e1000 (modulo disponible en el live). Es el
+# mismo desvio que puppy en este lote (disco a SATA por falta de
+# virtio_blk en su initrd): el disco NO es comparable 1:1 con el resto
+# de la campana. Si se regenera el XML, hay que repetir el cambio.
 
 # Extras fuera de la campana de 82: distros medidas a peticion expresa de
 # Francisco tras cerrar un lote, sin contar en el total de la campana.

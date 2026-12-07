@@ -11,12 +11,17 @@ if ! command -v gcc >/dev/null 2>&1 || ! command -v make >/dev/null 2>&1; then
 fi
 cd "$BUILD" || exit 1
 make clean >/dev/null 2>&1
-T0=$(date +%s.%N)
+# Cronometro con python3, no con date +%s.%N: el date de
+# BusyBox de SliTaz no admite %N (lo imprime literal) y el
+# calculo moria con NameError dejando cpu-build invalid
+# (1.a corrida slitaz 2026-12-07). python3 ya es dependencia
+# dura de la suite, asi que vale para todas las distros.
+T0=$(python3 -c 'import time; print(time.time())')
 if ! make -j"$(nproc)" >/tmp/distrorl-cbuild.log 2>&1; then
     echo '{"id": "cpu-build", "unit": "s", "higher_is_better": false, "value": null, "status": "invalid", "detail": {"reason": "make fallo"}}'
     exit 0
 fi
-T1=$(date +%s.%N)
+T1=$(python3 -c 'import time; print(time.time())')
 EL=$(python3 -c "print(round($T1 - $T0, 3))")
 SUM=$(./cbuild 2>/dev/null | sed 's/cbuild-checksum: //')
 if [ -z "$SUM" ]; then
