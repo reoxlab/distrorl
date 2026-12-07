@@ -873,6 +873,37 @@ SUDO_SHIM_EOF
     rm -f /tmp/fio-probe /tmp/fio-probe.json
 }
 
+# Instala las dependencias en Bazzite (Fedora Atomic, ostree).
+# Sin parametros. Bazzite trae ID=bazzite con ID_LIKE=fedora; sin caso
+# explicito caeria al fallback ID_LIKE -> install_dnf y dnf no existe
+# (ni /usr escribible) en un sistema ostree. La base ya trae gcc, make,
+# 7z, openssl, git y python3; solo faltan fio y sysbench, que se anaden
+# como paquetes en capas con rpm-ostree install (repos de Fedora 45:
+# fio 3.42, sysbench 1.0.20). La capa solo se aplica en el siguiente
+# arranque: este script NO reinicia (el driver no sobrevive a un
+# reinicio a mitad de corrida); si falta algo, lo instala en capa y
+# avisa de que hace falta reiniciar antes de medir. La preparacion
+# (rpm-ostree install + reinicio) se hace una sola vez antes de la
+# corrida, como sshd en nitrux-prep.sh. Si gcc/make/7z/fio/sysbench ya
+# funcionan (fio con motor libaio), no se hace nada.
+install_bazzite() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=t --rw=read --bs=4k --size=10M --direct=1 --numjobs=1 \
+            --ioengine=libaio --iodepth=8 --filename=/tmp/distrorl-fio-check \
+            --output-format=json --output=/tmp/distrorl-fio-check.json >/dev/null 2>&1 \
+        && [ -s /tmp/distrorl-fio-check.json ]; then
+        echo "bazzite: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json /tmp/distrorl-gcc-check
+    sudo rpm-ostree install fio sysbench
+    echo "AVISO bazzite: fio/sysbench en capa; reinicia (systemctl reboot) y vuelve a correr install-deps.sh antes de medir" >&2
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -964,6 +995,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_chimera).
     chimera) install_chimera ;;
+    # Bazzite: ID=bazzite, ID_LIKE=fedora (sin el caso explicito
+    # caeria al fallback ID_LIKE -> install_dnf; dnf no existe en
+    # ostree; ver install_bazzite).
+    bazzite) install_bazzite ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
