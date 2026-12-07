@@ -70,3 +70,10 @@ que antiX/Devuan/MX/PCLinuxOS/artix):
 
 Lote 6 CERRADO 2026-12-06 21:15 CST: 9/9 (campana 65/82).
 
+## Extra fuera de la campana: Omarchy 4.6.0 (extra 83)
+
+**Omarchy 4.6.0** (Arch + Hyprland, DHH): medida en HAL el 2026-12-06 por orden expresa de Francisco («Sí, mídela en DistroRL», 20:55 CST), DESPUÉS del cierre del Lote 6. **NO cuenta en las 82: es la extra 83. La campaña sigue en 65/82.**
+
+| Distro | Geomean | Commit | Notas |
+|---|---|---|---|
+| omarchy 4.6.0 | 1087.56 | (este commit) | Instalador propio de texto (5 preguntas + contraseña LUKS); Arch + Hyprland; LUKS obligatorio + btrfs; disco 40 GiB. CPU/memoria en el grupo normal (7zip-mt 29517 MIPS, mem-bw 28546 MiB/s, mem-latency 104,42 ns — ~2,4x peor que el resto del lote, ~43-45 ns, sistemático en 2 corridas, causa sin identificar); disco sistemáticamente bajo por LUKS+btrfs (seq-read 2327 MiB/s, rand-read 93389 IOPS, seq-write 1698,18 MiB/s con reps 743/1943/1698, sin reps en la rama ~4000: no es el artefacto de caché del host); arranque userspace 1,35 s, graphical 1,17 s; kernel 12,41 s incluye la espera del desbloqueo LUKS (sin segmento initrd en systemd-analyze; la 1.ª corrida con desbloqueo lento dio 19,12 s). Incidencias: UFW activo por defecto (INPUT DROP) y sshd instalado pero inactivo (se abrió el puerto 22 y se activó sshd para medir); reox en wheel con sudo; autologin a Hyprland tras desbloquear; tecleo QMP funciona en instalador y terminal. os-release ID=omarchy, ID_LIKE=arch -> install-deps.sh con el fallback *arch* (pacman), sin caso propio; el JSON salió ya como omarchy-20261206.json (sin renombrar). 1.ª corrida descartada (geomean 901,27; seq-write mediana 280,70; queda en /tmp/omarchy-20261206-run1.json). Geomean base 12 (sin arranque): 2529.61. Entrada en driver/install/hal-define.py en tabla EXTRAS, aparte de LOTES_6. |

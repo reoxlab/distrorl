@@ -192,6 +192,18 @@ LOTES_6 = {
 # Lote 6 (familia Debian): kernels modernos sin ata_piix en el initrd, como
 # los lotes 2, 3, 4 y 5; el CDROM va en SATA.
 CDROM_SATA |= set(LOTES_6)
+
+# Extras fuera de la campana de 82: distros medidas a peticion expresa de
+# Francisco tras cerrar un lote, sin contar en el total de la campana.
+# Omarchy 4.6.0 (Arch + Hyprland, DHH): extra 83, medida el 2026-12-06 por
+# orden expresa de Francisco («Si, midela en DistroRL», 20:55 CST). ISO en
+# la carpeta de trabajo de la distro, como los lotes 4, 5 y 6; misma
+# plantilla ubuntu-26.04 y mismo disco de trabajo compartido.
+EXTRAS = {
+    "omarchy": "/home/rixuko/distros/omarchy/omarchy-4.6.0-x86.iso",
+}
+# Extra Omarchy: kernel moderno sin ata_piix en el initrd; el CDROM va en SATA.
+CDROM_SATA |= set(EXTRAS)
 # Disco de trabajo COMPARTIDO por todo el lote: se recrea vacio antes de
 # cada instalacion (qemu-img create -f qcow2 40G). Nunca apuntar aqui los
 # discos de las 6 base.
@@ -308,7 +320,7 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5 | LOTES_6
+    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5 | LOTES_6 | EXTRAS
     if vm in _lotes:
         # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
         _iso = _lotes[vm]
@@ -316,7 +328,7 @@ def adaptar_sabor(vm):
     elif vm in SABORES_UBUNTU:
         iso = DIR_ISOS / SABORES_UBUNTU[vm]
     else:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5 y LOTES_6): {vm}")
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5, LOTES_6 y EXTRAS): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -396,12 +408,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5 or vm in LOTES_6:
+        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5 or vm in LOTES_6 or vm in EXTRAS:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
         else:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5 y LOTES_6): {vm}")
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5, LOTES_6 y EXTRAS): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)
