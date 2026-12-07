@@ -233,6 +233,9 @@ LOTES_8 = {
     "slitaz": "/home/rixuko/distros/slitaz/slitaz-core-x86_64-cooking.iso",
     "tinycore": "/home/rixuko/distros/tinycore/CorePlus-17.1.iso",
     "porteus": "/home/rixuko/distros/porteus/Porteus-XFCE-v5.01-x86_64.iso",
+    # Tails 7.18 (live amnesico, Debian base, sin instalador a disco):
+    # se mide en la sesion live; el qcow2 compartido queda sin tocar.
+    "tails": "/home/rixuko/distros/tails/tails-amd64-7.18.iso",
 }
 # Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
 # initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.

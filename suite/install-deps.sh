@@ -1427,6 +1427,12 @@ case "$DISTRO_ID" in
     puppy) install_apt_puppy ;;
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
+    # Tails 7.18 (live amnesico, ID=tails, ID_LIKE=debian): base Debian
+    # con apt; install_apt basta (apt va por Tor, lento pero funciona).
+    # Lo que install_apt NO hace (se prepara en la sesion live antes):
+    # crear el usuario reox/reoxlab, instalar openssh-server y abrir
+    # el puerto 22 en el cortafuegos para la red NAT (ver lote8).
+    tails) install_apt ;;
     # deepin 25 (Crimson): ID=deepin SIN ID_LIKE (mismo caso que PureOS,
     # verificado 2026-12-06 en HAL); va a install_apt_deepin porque sus
     # repos no traen sysbench (ver la funcion).

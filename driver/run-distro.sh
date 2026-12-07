@@ -69,8 +69,19 @@ detectar_ip_ssh() {
     return 1
 }
 
-IP=""
-detectar_ip_ssh || { echo "ERROR: sin IP con SSH para $VM" >&2; exit 1; }
+# IP fija por entorno (Tails 7.18, 2026-12-07): el anonimato de MAC de
+# Tails falsifica la MAC del guest, asi que el lease DHCP queda bajo otra
+# MAC y `virsh domifaddr` no devuelve ninguna IP para la VM; el driver
+# no puede detectar la IP solo. Con DISTRORL_GUEST_IP se salta la
+# deteccion (la IP se lee en el guest con `ip -br a`). Sin la variable,
+# el comportamiento es el de siempre.
+IP="${DISTRORL_GUEST_IP:-}"
+if [ -z "$IP" ]; then
+    detectar_ip_ssh || { echo "ERROR: sin IP con SSH para $VM" >&2; exit 1; }
+else
+    echo "IP del guest (fija por DISTRORL_GUEST_IP): $IP"
+    ssh_guest "echo SSH-OK" 2>/dev/null | grep -q SSH-OK || { echo "ERROR: sin SSH en $IP" >&2; exit 1; }
+fi
 
 echo "== copiando suite =="
 ssh_guest "rm -rf ~/distrorl && mkdir -p ~/distrorl" >/dev/null
