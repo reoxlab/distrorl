@@ -1,7 +1,7 @@
 {
   "distrorl_version": "1.0.0",
   "distro": {
-    "id": "debian",
+    "id": "puppy",
     "name": "Puppy",
     "version": "10.0.12",
     "pretty": "BookwormPup64 10.0.12"
@@ -275,7 +275,9 @@
       }
     }
   },
-  "notes": [],
+  "notes": [
+    "La suite nombro el JSON debian-20261207.json (os-release ID=debian); renombrado a puppy-20261207.json y corregido el bloque distro (id debian -> puppy). Ningun valor medido cambia."
+  ],
   "summary": {
     "media_geometrica": 2443.86,
     "n_pruebas": 12,
