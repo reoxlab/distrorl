@@ -454,6 +454,25 @@ install_apt_vanillaos() {
     command -v fio >/dev/null 2>&1 || echo "AVISO: fio no se pudo instalar" >&2
 }
 
+# Instala las dependencias en Alpine Linux con apk.
+# Sin parametros. Alpine 3.24 (ID=alpine, sin ID_LIKE): sysbench vive en
+# el repo community, que setup-alpine deja comentado, asi que se activa
+# antes de instalar (idempotente: si ya esta activo el sed no cambia
+# nada). build-base trae gcc, make y las cabeceras de musl (musl-dev);
+# p7zip aporta 7z; fio, sysbench, openssl, git y python3 van por su
+# nombre. bash va explicito: la suite usa env bash y Alpine solo trae
+# busybox ash (1.a corrida 2026-12-06: install-deps.sh y run.sh murieron
+# con el error de bash ausente y no hubo JSON). coreutils va explicito:
+# el date de busybox no soporta %N (imprime el punto sin decimales) y
+# t-cpu-build.sh mide 0.0 en las 3 reps (1.a corrida 2026-12-06); con
+# GNU date el temporizador funciona como en el resto de distros. Usa
+# sudo (el driver corre el script con sudo -S como reox).
+install_apk() {
+    grep -q '^http.*community' /etc/apk/repositories || sed -i 's|^#\(.*community\)|\1|' /etc/apk/repositories
+    sudo apk update
+    sudo apk add bash coreutils build-base p7zip fio sysbench openssl git python3
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -517,6 +536,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> install_apt y el apt-get con sudo
     # fallaria: no hay sudo, ni apt, ni dpkg en el sistema). Inmutable
     # ABRoot sin root accesible; ver install_apt_vanillaos.
+    # Alpine Linux 3.24: ID=alpine SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el script
+    # saldria con error; ver install_apk).
+    alpine) install_apk ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

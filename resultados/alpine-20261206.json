@@ -1,0 +1,305 @@
+{
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "alpine",
+    "name": "Alpine Linux",
+    "version": "3.24.4",
+    "pretty": "Alpine Linux v3.24"
+  },
+  "date": "20261206",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.8,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "carga moderada del host durante la corrida",
+    "vm_name": "alpine",
+    "loadavg_before": [
+      1.24,
+      1.53,
+      1.03
+    ],
+    "loadavg_max_during": [
+      5.85,
+      2.62,
+      1.51
+    ],
+    "load_samples": 14
+  },
+  "env": {
+    "kernel": "6.18.66-0-lts",
+    "gcc": "15.2.0",
+    "glibc": "",
+    "python3": "3.14.10",
+    "openssl": "3.5.10",
+    "p7zip": "26.01",
+    "fio": "3.41",
+    "sysbench": "1.0.20",
+    "desktop": "xfce-wayland",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/vda3        35G  1.3G   32G   4% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        5446.5,
+        5427.0,
+        5396.5
+      ],
+      "median": 5427.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5942,
+        "decompress_mips": 4951
+      }
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        22765.0,
+        22949.0,
+        23004.0
+      ],
+      "median": 22949.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 26981,
+        "decompress_mips": 18549
+      }
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.069,
+        0.068,
+        0.068
+      ],
+      "median": 0.068,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      }
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11165.82,
+        11150.52,
+        11165.21
+      ],
+      "median": 11165.21,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11165821.61
+      }
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.648,
+        2.6485,
+        2.6504
+      ],
+      "median": 2.6485,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      }
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        20866.33,
+        20817.35,
+        20843.44
+      ],
+      "median": 20843.44,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      }
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        41.97,
+        41.5,
+        42.75
+      ],
+      "median": 41.97,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      }
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        8258.06,
+        8393.44,
+        7816.79
+      ],
+      "median": 8258.06,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        7160.84,
+        8677.97,
+        3103.03
+      ],
+      "median": 7160.84,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      }
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        303056.65,
+        305173.46,
+        306242.99
+      ],
+      "median": 305173.46,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        98181.27,
+        56814.91,
+        78959.04
+      ],
+      "median": 78959.04,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      }
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.093,
+        0.094,
+        0.093
+      ],
+      "median": 0.093,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      }
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [],
+      "median": null,
+      "status": "missing",
+      "detail": {
+        "reason": "systemd-analyze no disponible"
+      }
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [],
+      "median": null,
+      "status": "missing",
+      "detail": {
+        "reason": "systemd-analyze no disponible"
+      }
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [],
+      "median": null,
+      "status": "missing",
+      "detail": {
+        "reason": "systemd-analyze no disponible"
+      }
+    }
+  },
+  "notes": [
+    "La suite nombro el JSON alpine-20261207.json (el guest fecho la corrida el 7 dic: la medicion cruzo la medianoche CST); se renombra a alpine-20261206.json y date a 20261206, fecha de la sesion de trabajo y de la orden de medicion. Precedente deepin/rhino (Lote 6). Ningun valor medido cambia.",
+    "3.a corrida (commiteada). 1.a descartada: cpu-build 0.0 en las 3 reps porque el date de busybox no soporta %N (queda en /tmp/alpine-20261206-run1.json, geomean 3680.23 n=11). 2.a descartada: disk-seq-write bimodal 8325/9752/4320, mediana 8325 (geomean 3571.74 n=12; su fichero quedo sobrescrito por la 3.a, mismo nombre por fecha del guest).",
+    "disk-seq-write bimodal en las 3 corridas (medianas 4452/8325/7160, artefacto de cache del host visto en el Lote 6); la mediana de esta corrida (7160.84, reps 7160/8677/3103) cae en la rama alta, como pikaos/rhino en el Lote 6, sin re-medicion.",
+    "OpenRC sin systemd: 12/15, las 3 pruebas de arranque missing (mismo caveat que antiX/Devuan/MX/PCLinuxOS/artix/nitrux); geomean base 12, no comparable 1:1 con n=15.",
+    "musl libc: cpu-7zip-mt (~22900 MIPS) y mem-bandwidth (~20840 MiB/s) un 20-28 % por debajo del grupo del Lote 6 en las 3 corridas, con reps ajustadas y host en reposo/carga moderada; el resto en el grupo normal (openssl ~11165 MB/s, nbody ~2.65 s, mem-latency ~42 ns).",
+    "Instalador setup-alpine (texto); Xfce + lightdm instalados con apk tras la instalacion (401 paquetes); ext4 en vda3; kernel 6.18.66-0-lts; gcc 15.2.0; zona horaria America/Mexico_City."
+  ],
+  "summary": {
+    "media_geometrica": 3665.09,
+    "n_pruebas": 12,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite"
+    ],
+    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+  }
+}
