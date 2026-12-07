@@ -18,6 +18,13 @@ echo "distro: $ID (like: $ID_LIKE)"
 if [ "$(id -u)" -eq 0 ]; then
     sudo() { "$@"; }
 fi
+# El PATH de root por sudo -S en sesion no interactiva es minimo
+# (/usr/sbin:/usr/bin:/sbin:/bin) y NO trae /usr/local/bin: en Nitrux
+# (2026-12-06) eso hacia que «command -v fio/sysbench» dijera MISSING
+# aunque los binarios estaban en /usr/local/bin y funcionaban como
+# reox. Se anade /usr/local al PATH para que las comprobaciones y la
+# idempotencia de las funciones vean lo instalado ahi.
+export PATH="/usr/local/sbin:/usr/local/bin:$PATH"
 
 # Instala las dependencias en Debian/Ubuntu con apt.
 # Sin parametros. Hace apt-get update y luego instala gcc, libc6-dev, make,
@@ -305,6 +312,80 @@ install_apt_endless() {
     done
 }
 
+# Instala las dependencias en Nitrux 7.0.0 (contemporary, Cachy Mesa).
+# Sin parametros. Nitrux trae ID=nitrux con ID_LIKE=linux, asi que sin
+# caso explicito saldria «gestor desconocido». Es inmutable con overlay
+# efimero: / es un overlay con el upperdir en tmpfs, asi que todo lo
+# escrito en / (incluidos /etc, /usr/local y la contrasena) se pierde al
+# reiniciar; el lowerdir (/media/root-ro, XFS) es lo unico persistente
+# junto a /home. apt/dpkg/dpkg-deb son enlaces a nx-pkgmgr-policy y se
+# niegan («Usage of apt-get is not supported on the host system»): las
+# dependencias se bajan como .deb de Debian sid con curl y se extraen con
+# ar+tar a /usr/local (mismo patron que install_apt_endless). gcc, make,
+# 7z, openssl, git, python3 y las cabeceras ya vienen en la base, asi que
+# solo hacen falta fio y sysbench. fio no se puede extraer del .deb: su
+# cadena de dependencias (Ceph: libnfs, libgfapi, libnbd, librados,
+# librbd) es enorme; se compila fio 3.43 desde fuentes (misma version que
+# en las distros Arch de la campana) con las cabeceras de libaio-dev.
+# sysbench 1.0.20+ds-9 solo echa en falta libluajit-5.1.so.2, que se
+# extrae del .deb de libluajit-5.1-2. sshd NO se instala aqui: el driver
+# necesita SSH antes de poder copiar la suite, asi que sshd, la
+# contrasena demo reoxlab y la MAC fija van en la preparacion de una sola
+# vez (driver/install/nitrux-prep.sh), copiada al lowerdir para que
+# sobreviva a los reinicios. Si gcc/make/fio/sysbench ya funcionan (con
+# motor libaio en fio), no se hace nada.
+install_apt_nitrux() {
+    # Prueba real: compilar+enlazar un programa trivial, fio con motor
+    # libaio (una lectura de 10M) y sysbench --version. Ni «fio --version»
+    # ni «command -v» bastan: fio compila sin libaio si faltan las
+    # cabeceras y sysbench arranca aunque le falte libluajit.
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=t --rw=read --bs=4k --size=10M --direct=1 --numjobs=1 \
+            --ioengine=libaio --iodepth=8 --filename=/tmp/distrorl-fio-check \
+            --output-format=json --output=/tmp/distrorl-fio-check.json >/dev/null 2>&1 \
+        && [ -s /tmp/distrorl-fio-check.json ]; then
+        echo "nitrux: gcc/make/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/distrorl-fio-check /tmp/distrorl-fio-check.json /tmp/distrorl-gcc-check
+    local base="https://deb.debian.org/debian"
+    local debs="/tmp/distrorl-nitrux-debs"
+    local stage
+    mkdir -p "$debs"
+    # Descarga los .deb de sid (sysbench + su unica lib ausente, y las
+    # cabeceras de libaio para compilar fio). Sin apt: curl directo.
+    curl -fsSL -o "$debs/sysbench_1.0.20+ds-9_amd64.deb" "$base/pool/main/s/sysbench/sysbench_1.0.20+ds-9_amd64.deb"
+    curl -fsSL -o "$debs/libluajit-5.1-2_2.1.0+openresty20251030-1+b2_amd64.deb" "$base/pool/main/l/luajit/libluajit-5.1-2_2.1.0+openresty20251030-1+b2_amd64.deb"
+    curl -fsSL -o "$debs/libaio-dev_0.3.113-10_amd64.deb" "$base/pool/main/liba/libaio/libaio-dev_0.3.113-10_amd64.deb"
+    # Extrae cada .deb a /usr/local con ar+tar (dpkg-deb esta bloqueado
+    # por nx-pkgmgr-policy, igual que apt).
+    for d in "$debs"/*.deb; do
+        stage="$(mktemp -d)"
+        (cd "$stage" && ar x "$d" && tar -xf data.tar.*)
+        [ -d "$stage/usr" ] && cp -a "$stage/usr/." /usr/local/
+        rm -rf "$stage"
+    done
+    # Registra /usr/local/lib/x86_64-linux-gnu en el cargador (ahi caen
+    # libluajit y libaio) y actualiza la cache.
+    if [ ! -f /etc/ld.so.conf.d/distrorl-nitrux.conf ]; then
+        echo "/usr/local/lib/x86_64-linux-gnu" > /etc/ld.so.conf.d/distrorl-nitrux.conf
+    fi
+    ldconfig
+    # Compila fio 3.43 desde fuentes con soporte libaio (el .deb de sid
+    # exige la cadena Ceph completa, que no esta en la base).
+    cd /tmp
+    curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+    tar xzf fio-3.43.tar.gz
+    cd fio-3.43
+    ./configure --prefix=/usr/local --disable-native >/dev/null
+    make -j"$(nproc)" >/dev/null
+    make install >/dev/null
+    cd /
+}
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -360,6 +441,10 @@ case "$ID" in
     # install directo fallaria porque /usr es de solo lectura en OSTree;
     # ver install_apt_endless).
     endless) install_apt_endless ;;
+    # Nitrux 7.0.0: ID=nitrux, ID_LIKE=linux (sin el caso explicito
+    # saldria «gestor desconocido»). Inmutable con overlay efimero en
+    # tmpfs y apt bloqueado por nx-pkgmgr-policy; ver install_apt_nitrux.
+    nitrux) install_apt_nitrux ;;
     *)
         case "$ID_LIKE" in
             *debian*) install_apt ;;
