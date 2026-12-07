@@ -238,6 +238,11 @@ LOTES_8 = {
     "tails": "/home/rixuko/distros/tails/tails-amd64-7.18.iso",
     # Aerynos 2026.11 GNOME (sucesora de Serpent OS, gestora moss, base propia): ISO live con instalador propio; systemd.
     "aerynos": "/home/rixuko/distros/aerynos/aerynOS-2026.11-GNOME-live-x86_64.iso",
+    # PearOS NiceC0re 2026.11 (base Debian, escritorio estilo macOS):
+    # ISO live con instalador propio; systemd. sha256 verificado en HAL
+    # tras rsync desde Skynet el 2026-12-07:
+    # 9f3cab6015c99cf013d4a0d62a04312809c6a2d21999a00463ebbb6ea125452c
+    "pearos": "/home/rixuko/distros/pearos/pearOS-NiceC0re-2026.11-x86_64.iso",
 }
 # Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
 # initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.

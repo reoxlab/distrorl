@@ -1543,7 +1543,13 @@ case "$DISTRO_ID" in
     # dependencias quedaban sin instalar). Gestor pacman, pero con
     # fio desde fuentes (no existe en sus repos; ver
     # install_pacman_artix).
-    arch|manjaro) install_pacman ;;
+    # pearOS NiceC0re 26.11: de fabrica trae ID=arch SIN ID_LIKE (misma
+    # trampa que Porteus/SliTaz); el /etc/os-release del sistema instalado
+    # se reescribio a mano a ID=pearos para que el JSON se llame
+    # pearos-20261207.json y no choque con el de Arch (ver lote8). Base
+    # Arch pura: install_pacman basta (verificado 2026-12-07 en HAL: las
+    # 8 herramientas quedaron en /usr/bin a la primera).
+    arch|manjaro|pearos) install_pacman ;;
     artix) install_pacman_artix ;;
     # RebornOS 2026.01.22: ID=rebornos, ID_LIKE=arch; sin caso explicito
     # caeria al fallback ID_LIKE -> install_pacman y la transaccion
