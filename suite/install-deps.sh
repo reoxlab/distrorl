@@ -571,6 +571,82 @@ install_apk() {
     sudo apk add bash coreutils build-base p7zip fio sysbench openssl git python3
 }
 
+# Instala las dependencias en Slackware 15.0 con fuentes (slackpkg no hace
+# falta: lo necesario ya viene instalado).
+# Sin parametros. Slackware 15.0 (ID=slackware, sin ID_LIKE): el arbol
+# oficial NO trae p7zip, fio ni sysbench (verificado 2026-12-07 en el
+# PACKAGES.TXT del DVD); gcc, make, openssl, git, python3 y sudo vienen
+# en la instalacion completa, y libaio (con sus cabeceras) tambien, asi
+# que fio se puede compilar con el motor libaio que usa la suite. p7zip
+# 16.02 se compila desde el tarball oficial de SourceForge (misma
+# version que el p7zip-full de Debian en las demas distros de la
+# campana, y el parser de la suite espera su formato de salida Avr:);
+# con gcc 11.2 la compilacion muere en CPP/Windows/ErrorMsg.cpp
+# (narrowing en los case E_* del switch sobre DWORD: -fpermissive NO lo
+# arregla, hay que pasar -Wno-narrowing en OPTFLAGS) y el install.sh
+# instala 7za pero no crea el enlace 7z que usa la suite (se crea a
+# mano); fio 3.43 desde el tarball oficial (mismo patron que
+# install_pacman_artix); sysbench 1.0.20 desde el tarball de GitHub
+# (mismo patron que install_apt_deepin, con --without-mysql
+# --without-pgsql; el tarball trae su propio luajit en third_party, que
+# es lo que usa al no haber lua en el sistema). Si las herramientas ya
+# funcionan (con motor libaio en fio), no se hace nada. Usa sudo (no-op
+# como root: el driver corre el script con sudo -S).
+install_slackware() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "slackware: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # p7zip 16.02 desde fuentes (no esta en el arbol de Slackware 15.0).
+    if ! command -v 7z >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o p7zip_16.02_src_all.tar.bz2 https://sourceforge.net/projects/p7zip/files/p7zip/16.02/p7zip_16.02_src_all.tar.bz2
+        tar xjf p7zip_16.02_src_all.tar.bz2
+        cd p7zip_16.02
+        make -j"$(nproc)" OPTFLAGS="-O -s -Wno-narrowing" >/dev/null
+        sudo make install >/dev/null
+        # install.sh instala 7za pero no crea el enlace 7z que usa la
+        # suite (verificado 2026-12-07: /usr/local/bin/7z ausente tras
+        # el install); se crea a mano.
+        sudo ln -sf 7za /usr/local/bin/7z
+        cd /
+    fi
+    # fio 3.43 desde fuentes (misma version que en las distros Arch de
+    # la campana). libaio y sus cabeceras ya vienen en Slackware 15.0.
+    if ! command -v fio >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # sysbench 1.0.20 desde fuentes (misma version que Debian 12 y
+    # Arch). autogen.sh necesita automake/autoconf/libtool, que vienen
+    # en la instalacion completa; el tarball trae luajit en third_party.
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        ./configure --prefix=/usr/local --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+}
+
+
 case "$ID" in
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
@@ -646,6 +722,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el
     # script saldria con error; ver install_nix).
     nixos) install_nix ;;
+    # Slackware 15.0: ID=slackware SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el script
+    # saldria con error; ver install_slackware).
+    slackware) install_slackware ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in
