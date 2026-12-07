@@ -502,6 +502,56 @@ install_portage() {
     cd /
 }
 
+# Instala las dependencias en NixOS con configuration.nix + nixos-rebuild.
+# Sin parametros. NixOS (ID=nixos, sin ID_LIKE): no hay apt/dnf/pacman ni
+# instalacion imperativa al sistema; los paquetes se declaran en un modulo
+# aparte (/etc/nixos/distrorl-bench.nix) que anade environment.systemPackages
+# y se activan con nixos-rebuild switch, que los deja en
+# /run/current-system/sw/bin para todos los usuarios. Paquetes: gcc (con
+# las cabeceras de glibc), gnumake (make), p7zip (7z), fio, sysbench,
+# openssl, git y python3. Si las herramientas ya funcionan (con motor
+# libaio en fio), no se hace nada. Usa sudo (no-op como root: el driver
+# corre el script con sudo -S).
+install_nix() {
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "nixos: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # Modulo con las herramientas del bench (idempotente: si ya existe no
+    # se reescribe).
+    if [ ! -f /etc/nixos/distrorl-bench.nix ]; then
+        cat > /etc/nixos/distrorl-bench.nix <<'EOF'
+# Modulo DistroRL: herramientas del bench como paquetes del sistema.
+{ pkgs, ... }:
+{
+  environment.systemPackages = with pkgs; [
+    gcc
+    gnumake
+    p7zip
+    fio
+    sysbench
+    openssl
+    git
+    python3
+  ];
+}
+EOF
+    fi
+    # Anade el modulo a los imports de configuration.nix (idempotente:
+    # si ya esta importado no se toca nada).
+    if ! grep -q distrorl-bench.nix /etc/nixos/configuration.nix; then
+        sed -i 's|\(./hardware-configuration.nix\)|\1\n      ./distrorl-bench.nix|' /etc/nixos/configuration.nix
+    fi
+    sudo nixos-rebuild switch
+}
+
 # Instala las dependencias en Alpine Linux con apk.
 # Sin parametros. Alpine 3.24 (ID=alpine, sin ID_LIKE): sysbench vive en
 # el repo community, que setup-alpine deja comentado, asi que se activa
@@ -592,6 +642,10 @@ case "$ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el
     # script saldria con error; ver install_portage).
     gentoo) install_portage ;;
+    # NixOS: ID=nixos SIN ID_LIKE (sin el caso explicito
+    # caeria al fallback ID_LIKE -> gestor desconocido y el
+    # script saldria con error; ver install_nix).
+    nixos) install_nix ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

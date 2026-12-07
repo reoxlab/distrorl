@@ -76,6 +76,12 @@ _PROCESOS_ESCRITORIO = (
     ("ukui-session", "ukui"),
     ("cinnamon-session", "cinnamon"),
     ("gnome-shell", "gnome"),
+    # NixOS envuelve los binarios: el comm de GNOME Shell es
+    # ".gnome-shell-wr" (truncado de ".gnome-shell-wrapped") y el
+    # pgrep -x anterior no casa (nixos 2026-12-07: escritorio "none"
+    # con GNOME+GDM corriendo). Solo existe en NixOS, sin efecto en
+    # el resto de distros.
+    (".gnome-shell-wr", "gnome"),
     ("plasmashell", "plasma"),
     ("budgie-wm", "budgie-desktop"),
     ("xfce4-session", "xfce"),
