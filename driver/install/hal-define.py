@@ -218,6 +218,23 @@ LOTES_7 = {
 # como los lotes 2, 3, 4, 5 y 6; el CDROM va en SATA.
 CDROM_SATA |= set(LOTES_7)
 
+# Lote 8 de la campana (2026-12-07): 8 distros ligeras y restantes.
+# VM -> ISO. Como los lotes 4, 5, 6 y 7, cada ISO vive en la carpeta de
+# trabajo de su distro en /home/rixuko/distros/<distro>/ (ahi quedan
+# tambien los helpers de cada instalacion), por eso las rutas son
+# absolutas. Nombres de ISO verificados en Skynet el 2026-12-06
+# (/mnt/hdd1/distros/<distro>/); cada trabajador trae su ISO por LAN
+# antes de medir y la borra tras medir. Misma plantilla y mismo disco
+# de trabajo compartido que los lotes 2, 3, 4, 5, 6 y 7. Orden del lote:
+# puppy, slitaz, tinycore, porteus, tails, aerynos, pearos, sdesk.
+# Se van anadiendo segun se miden.
+LOTES_8 = {
+    "puppy": "/home/rixuko/distros/puppy/BookwormPup64_10.0.12.iso",
+}
+# Lote 8 (ligeras y restantes): kernels modernos sin ata_piix en el
+# initrd, como los lotes 2, 3, 4, 5, 6 y 7; el CDROM va en SATA.
+CDROM_SATA |= set(LOTES_8)
+
 # Extras fuera de la campana de 82: distros medidas a peticion expresa de
 # Francisco tras cerrar un lote, sin contar en el total de la campana.
 # Omarchy 4.6.0 (Arch + Hyprland, DHH): extra 83, medida el 2026-12-06 por
@@ -345,7 +362,7 @@ def adaptar_sabor(vm):
     Supuesto: la ISO ya esta en HAL en DIR_ISOS y el disco de trabajo ya
     fue recreado vacio antes de instalar.
     """
-    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5 | LOTES_6 | LOTES_7 | EXTRAS
+    _lotes = LOTES_2 | LOTES_3 | LOTES_4 | LOTES_5 | LOTES_6 | LOTES_7 | LOTES_8 | EXTRAS
     if vm in _lotes:
         # La entrada puede ser un nombre (en DIR_ISOS) o una ruta absoluta.
         _iso = _lotes[vm]
@@ -353,7 +370,7 @@ def adaptar_sabor(vm):
     elif vm in SABORES_UBUNTU:
         iso = DIR_ISOS / SABORES_UBUNTU[vm]
     else:
-        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5, LOTES_6, LOTES_7 y EXTRAS): {vm}")
+        raise SystemExit(f"sabor desconocido (falta en SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5, LOTES_6, LOTES_7, LOTES_8 y EXTRAS): {vm}")
     if not iso.exists():
         raise SystemExit(f"ISO no encontrada en HAL: {iso}")
     ref = REF_DIR / f"{PLANTILLA_SABOR}.xml"
@@ -433,12 +450,12 @@ def main(argv):
     if vms == ["all"]:
         vms = sorted(ISO_HAL)
     for vm in vms:
-        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5 or vm in LOTES_6 or vm in LOTES_7 or vm in EXTRAS:
+        if vm in SABORES_UBUNTU or vm in LOTES_2 or vm in LOTES_3 or vm in LOTES_4 or vm in LOTES_5 or vm in LOTES_6 or vm in LOTES_7 or vm in LOTES_8 or vm in EXTRAS:
             out = escribir_xml(vm, adaptar_sabor(vm))
         elif vm in ISO_HAL:
             out = escribir_xml(vm, adaptar_xml(vm))
         else:
-            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5, LOTES_6, LOTES_7 y EXTRAS): {vm}")
+            raise SystemExit(f"VM desconocida (falta en ISO_HAL, SABORES_UBUNTU, LOTES_2, LOTES_3, LOTES_4, LOTES_5, LOTES_6, LOTES_7, LOTES_8 y EXTRAS): {vm}")
         print(f"{vm}: XML HAL en {out}")
         if definir:
             definir_vm(vm, out)

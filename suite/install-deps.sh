@@ -39,6 +39,25 @@ install_apt() {
     sudo apt-get install -y gcc libc6-dev make p7zip-full fio sysbench openssl git python3
 }
 
+# Instala las dependencias en Puppy Linux (BookwormPup64 10.0.12, base
+# Debian 12, ID=debian, NAME=Puppy).
+# Sin parametros. Puppy retiene casi todo el sistema base (apt-mark
+# showhold lista cientos de paquetes, entre ellos libc6 y libc6-dev);
+# install_apt aborta con «held broken packages» al pedir libc6-dev
+# (1.a corrida 2026-12-07: fio, sysbench y git quedaron MISSING).
+# El flag solo NO basta (verificado 2026-12-07: la transaccion seguia
+# abortando con «held broken packages»): hay que des-retener antes los
+# tres paquetes de la familia libc6 (libc6, libc-dev-bin y libc6-dev,
+# retenidos en 2.36-9+deb12u13 mientras el repo trae u14). El resto del
+# sistema sigue retenido; apt solo actualiza lo necesario para la
+# transaccion (libc6 2.36-9+deb12u13 -> u14). Los paquetes son los
+# mismos de install_apt.
+install_apt_puppy() {
+    sudo apt-mark unhold libc6 libc-dev-bin libc6-dev
+    sudo apt-get update -qq
+    sudo apt-get install -y --allow-change-held-packages gcc libc6-dev make p7zip-full fio sysbench openssl git python3
+}
+
 # Instala las dependencias en deepin 25 (Crimson, Debian 12).
 # Sin parametros. deepin trae ID=deepin SIN ID_LIKE, asi que sin caso
 # explicito el fallback saldria con «gestor desconocido» (mismo caso que
@@ -1006,7 +1025,15 @@ install_steamos() {
     command -v 7z >/dev/null 2>&1 || echo "AVISO: 7z no se pudo instalar" >&2
 }
 
-case "$ID" in
+# Puppy Linux trae ID=debian (como Debian y derivados) pero NAME=Puppy;
+# sin esta discriminacion caeria a install_apt y abortaria por los
+# paquetes retenidos (ver install_apt_puppy). El fallback *) sigue
+# usando $ID_LIKE, asi que el cambio de variable no le afecta.
+DISTRO_ID="$ID"
+grep -q '^NAME=Puppy' /etc/os-release && DISTRO_ID="puppy"
+case "$DISTRO_ID" in
+    # Puppy Linux (BookwormPup64 10.0.12): ver install_apt_puppy.
+    puppy) install_apt_puppy ;;
     # PureOS 11 (Crimson): su os-release trae ID=pureos SIN ID_LIKE, asi que el fallback por ID_LIKE no la detecta; va directa a apt (es Debian 12).
     debian|ubuntu|pureos|peppermint|linuxmint|zorin|elementary|neon) install_apt ;;
     # deepin 25 (Crimson): ID=deepin SIN ID_LIKE (mismo caso que PureOS,
