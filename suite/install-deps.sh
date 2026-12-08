@@ -1491,6 +1491,254 @@ install_tinycore() {
 # usando $ID_LIKE, asi que el cambio de variable no le afecta.
 DISTRO_ID="$ID"
 grep -q '^NAME=Puppy' /etc/os-release && DISTRO_ID="puppy"
+# Instala las dependencias en Clear Linux 43800 (extra 84; Intel la
+# descontinuo en 2025 y el CDN de swupd esta muerto: `swupd bundle-add`
+# falla con "Failed to connect to update server ... Manifest.MoM.tar",
+# asi que no hay gcc/make/fio/sysbench del gestor). La toolchain es Zig
+# 0.15.2 como compilador C (zig cc para glibc 2.42, la de Clear 43800;
+# sha256 verificado contra index.json de ziglang.org) con envoltorios
+# gcc/cc/ar/ranlib/ld/objcopy en /usr/local/bin; GNU make, libaio, fio
+# y la cadena de autotools (m4/autoconf/automake/libtool) se compilan
+# desde fuentes, y sysbench 1.0.20 desde el tarball de GitHub con
+# autogen.sh. Los binarios compilados usan la glibc de Clear via zig
+# (no el gcc nativo de Clear, inexistente): misma clase de caveat que
+# tinycore 32 bits. Si las 8 herramientas ya funcionan (con motor
+# libaio en fio), no se hace nada. Usa sudo (no-op como root: el driver
+# corre el script con sudo -S).
+install_clearlinux() {
+    # Idempotencia: mismo patron que install_tinycore/install_moss.
+    if echo 'int main(){return 0;}' | gcc -x c - -o /tmp/distrorl-gcc-check 2>/dev/null \
+        && make --version >/dev/null 2>&1 \
+        && 7z i >/dev/null 2>&1 \
+        && sysbench --version >/dev/null 2>&1 \
+        && fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1 \
+        && [ -s /tmp/fio-probe.json ]; then
+        echo "clear-linux-os: gcc/make/7z/fio/sysbench ya funcionan; sin instalar"
+        rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+        return 0
+    fi
+    rm -f /tmp/fio-probe /tmp/fio-probe.json /tmp/distrorl-gcc-check
+    # Clear no trae /usr/local: se crean los directorios que usan los
+    # envoltorios y las instalaciones desde fuentes.
+    sudo mkdir -p /usr/local/bin /usr/local/lib /usr/local/include /usr/local/share
+    # Zig 0.15.2: el tarball extrae en zig-x86_64-linux-0.15.2 (no en
+    # zig-0.15.2); el sha256 se verifica contra index.json.
+    if [ ! -x /opt/zig-x86_64-linux-0.15.2/zig ]; then
+        cd /tmp
+        curl -fsSL -o zig-index.json https://ziglang.org/download/index.json
+        ZIG_URL=$(python3 -c "import json; print(json.load(open('zig-index.json'))['0.15.2']['x86_64-linux']['tarball'])")
+        ZIG_SHA=$(python3 -c "import json; print(json.load(open('zig-index.json'))['0.15.2']['x86_64-linux']['shasum'])")
+        curl -fsSL -o zig.tar.xz "$ZIG_URL"
+        echo "$ZIG_SHA  zig.tar.xz" | sha256sum -c -
+        sudo tar -xJf zig.tar.xz -C /opt
+        cd /
+    fi
+    sudo ln -sf /opt/zig-x86_64-linux-0.15.2/zig /usr/local/bin/zig
+    # Envoltorios de la toolchain: zig cc con el target x86_64-linux-gnu
+    # como gcc/cc; zig ar/ranlib/objcopy como ar/ranlib/; los envoltorios
+    # gcc/cc anaden -I/-L de /usr/local porque zig cc no busca esos
+    # directorios por defecto (sin ellos -laio no se encuentra).
+    # objcopy; y un ld minimo que traduce las invocaciones de libtool
+    # (sobre todo `ld -r` y la sonda `ld -v` de AC_PROG_LD) a zig cc.
+    # Rutas absolutas: el PATH de reox por SSH no trae /usr/local/bin.
+    sudo tee /usr/local/bin/gcc >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+case " $* " in
+  *" -c "*) exec /opt/zig-x86_64-linux-0.15.2/zig cc -target x86_64-linux-gnu -I/usr/local/include -L/usr/local/lib "$@" ;;
+  *) exec /opt/zig-x86_64-linux-0.15.2/zig cc -target x86_64-linux-gnu -I/usr/local/include -L/usr/local/lib -lgcc_s "$@" ;;
+esac
+WRAP_EOF
+    sudo tee /usr/local/bin/cc >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+case " $* " in
+  *" -c "*) exec /opt/zig-x86_64-linux-0.15.2/zig cc -target x86_64-linux-gnu -I/usr/local/include -L/usr/local/lib "$@" ;;
+  *) exec /opt/zig-x86_64-linux-0.15.2/zig cc -target x86_64-linux-gnu -I/usr/local/include -L/usr/local/lib -lgcc_s "$@" ;;
+esac
+WRAP_EOF
+    sudo tee /usr/local/bin/ar >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+exec /opt/zig-x86_64-linux-0.15.2/zig ar "$@"
+WRAP_EOF
+    sudo tee /usr/local/bin/ranlib >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+exec /opt/zig-x86_64-linux-0.15.2/zig ranlib "$@"
+WRAP_EOF
+    sudo tee /usr/local/bin/objcopy >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+exec /opt/zig-x86_64-linux-0.15.2/zig objcopy "$@"
+WRAP_EOF
+    sudo tee /usr/local/bin/ld >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+exec /opt/zig-x86_64-linux-0.15.2/zig cc "$@"
+WRAP_EOF
+    sudo tee /usr/local/bin/strip >/dev/null <<'WRAP_EOF'
+#!/bin/sh
+# strip via zig objcopy (Clear no trae binutils): objcopy no modifica
+# in situ, asi que se escribe a un temporal y se mueve encima. Si
+# objcopy falla, el archivo queda sin pelar y no se aborta.
+for f in "$@"; do
+  case "$f" in
+    -*) continue ;;
+    *) /opt/zig-x86_64-linux-0.15.2/zig objcopy --strip-all "$f" "$f.strip-tmp" && mv "$f.strip-tmp" "$f" || rm -f "$f.strip-tmp" ;;
+  esac
+done
+exit 0
+WRAP_EOF
+    sudo chmod 755 /usr/local/bin/gcc /usr/local/bin/cc /usr/local/bin/ar /usr/local/bin/ranlib /usr/local/bin/objcopy /usr/local/bin/ld /usr/local/bin/strip
+    # GNU make 4.4.1 desde fuentes: ./configure genera build.cfg y
+    # build.sh lo compila sin necesitar un make previo (bootstrap con cc).
+    if ! command -v make >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o make-4.4.1.tar.gz https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz
+        rm -rf make-4.4.1
+        tar xzf make-4.4.1.tar.gz
+        cd make-4.4.1
+        ./configure --disable-dependency-tracking --prefix=/usr/local --without-guile >/dev/null
+        ./build.sh >/dev/null
+        sudo ./make install >/dev/null
+        cd /
+    fi
+    # libaio 0.3.113 desde fuentes (la imagen trae solo la libreria
+    # runtime, sin libaio.h; sin cabeceras el configure de fio desactiva
+    # el motor libaio). Mismo patron que install_tinycore, pero SOLO
+    # estatico: zig cc 0.15.2 no reconoce la extension .os como objeto
+    # (el enlace de libaio.so.1.0.2 falla con "Unknown Clang option:
+    # '--hash-style=gnu'") y los objetos compartidos de libaio se llaman
+    # .os. Con ENABLE_SHARED=0 (opcion del propio Makefile) solo se
+    # construye e instala libaio.a + libaio.h; fio y sysbench enlazan
+    # -laio en estatico y no necesitan libaio.so.1 en ejecucion.
+    if [ ! -f /usr/local/include/libaio.h ]; then
+        cd /tmp
+        curl -fsSL -o libaio-0.3.113.tar.gz https://ftp.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz
+        rm -rf libaio-0.3.113
+        tar xzf libaio-0.3.113.tar.gz
+        cd libaio-0.3.113
+        make -j"$(nproc)" ENABLE_SHARED=0 >/dev/null
+        sudo make install prefix=/usr/local ENABLE_SHARED=0 >/dev/null
+        cd /
+    fi
+    # fio 3.43 desde fuentes (no esta en el repo): con libaio y sus
+    # cabeceras del paso anterior el configure detecta el motor libaio
+    # que usa la suite. Si el fio que hay ya pasa la sonda, no se toca.
+    if command -v fio >/dev/null 2>&1; then
+        if ! fio --name=probe --rw=read --bs=4k --size=1M --direct=1 --numjobs=1 --ioengine=libaio --iodepth=1 --filename=/tmp/fio-probe --output-format=json --output=/tmp/fio-probe.json >/dev/null 2>&1; then
+            rm -f /tmp/fio-probe /tmp/fio-probe.json
+            cd /tmp
+            curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+            rm -rf fio-3.43
+            tar xzf fio-3.43.tar.gz
+            cd fio-3.43
+            ./configure --disable-dependency-tracking --prefix=/usr/local --disable-native >/dev/null
+            make -j"$(nproc)" >/dev/null
+            sudo make install >/dev/null
+            cd /
+        else
+            rm -f /tmp/fio-probe /tmp/fio-probe.json
+        fi
+    else
+        cd /tmp
+        curl -fsSL -o fio-3.43.tar.gz https://brick.kernel.dk/snaps/fio-3.43.tar.gz
+        rm -rf fio-3.43
+        tar xzf fio-3.43.tar.gz
+        cd fio-3.43
+        ./configure --disable-dependency-tracking --prefix=/usr/local --disable-native >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # 7z 26.06: el tarball oficial trae los binarios estaticos 7zz y
+    # 7zzs; se instala el pequeno (7zzs) como 7z.
+    if ! command -v 7z >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o 7z2606-linux-x64.tar.xz https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz
+        rm -rf 7z2606
+        mkdir 7z2606
+        tar -xJf 7z2606-linux-x64.tar.xz -C 7z2606
+        if [ -f 7z2606/7zzs ]; then
+            sudo install -m 755 7z2606/7zzs /usr/local/bin/7z
+        else
+            sudo install -m 755 7z2606/7zz /usr/local/bin/7z
+        fi
+        cd /
+    fi
+    # Cadena de autotools desde fuentes (la imagen no trae autoconf,
+    # automake, libtool ni m4): la necesita el autogen.sh de sysbench.
+    # Orden: m4 -> autoconf -> automake -> libtool.
+    if ! command -v m4 >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o m4-1.4.20.tar.gz https://ftp.gnu.org/gnu/m4/m4-1.4.20.tar.gz
+        rm -rf m4-1.4.20
+        tar xzf m4-1.4.20.tar.gz
+        cd m4-1.4.20
+        ./configure --disable-dependency-tracking --prefix=/usr/local >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    if ! command -v autoconf >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o autoconf-2.72.tar.gz https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.gz
+        rm -rf autoconf-2.72
+        tar xzf autoconf-2.72.tar.gz
+        cd autoconf-2.72
+        ./configure --disable-dependency-tracking --prefix=/usr/local >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    if ! command -v automake >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o automake-1.18.1.tar.gz https://ftp.gnu.org/gnu/automake/automake-1.18.1.tar.gz
+        rm -rf automake-1.18.1
+        tar xzf automake-1.18.1.tar.gz
+        cd automake-1.18.1
+        ./configure --disable-dependency-tracking --prefix=/usr/local >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    if ! command -v libtoolize >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o libtool-2.5.4.tar.gz https://ftp.gnu.org/gnu/libtool/libtool-2.5.4.tar.gz
+        rm -rf libtool-2.5.4
+        tar xzf libtool-2.5.4.tar.gz
+        cd libtool-2.5.4
+        ./configure --disable-dependency-tracking --prefix=/usr/local --disable-shared --disable-ltdl-install >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # pkg.m4 (ver cabecera del bloque sysbench): se descarga a
+    # /usr/local/share/aclocal si falta.
+    if [ ! -f /usr/local/share/aclocal/pkg.m4 ]; then
+        sudo mkdir -p /usr/local/share/aclocal
+        curl -fsSL -o /usr/local/share/aclocal/pkg.m4 https://raw.githubusercontent.com/pkgconf/pkgconf/master/pkg.m4
+    fi
+    # sysbench 1.0.20 desde fuentes (no esta en el repo): el release de
+    # GitHub no trae binarios, solo el arbol git, asi que va con
+    # autogen.sh (autoconf/automake/libtool del paso anterior). La suite
+    # solo usa "sysbench memory": sin mysql ni pgsql. El tarball trae
+    # luajit en third_party.
+    if ! command -v sysbench >/dev/null 2>&1; then
+        cd /tmp
+        curl -fsSL -o sysbench-1.0.20.tar.gz https://github.com/akopytov/sysbench/archive/refs/tags/1.0.20.tar.gz
+        rm -rf sysbench-1.0.20
+        tar xzf sysbench-1.0.20.tar.gz
+        cd sysbench-1.0.20
+        ./autogen.sh >/dev/null 2>&1
+        ./configure --disable-dependency-tracking --prefix=/usr/local --without-mysql --without-pgsql >/dev/null
+        make -j"$(nproc)" >/dev/null
+        sudo make install >/dev/null
+        cd /
+    fi
+    # Las herramientas van a /usr/local/bin pero el PATH de reox por SSH
+    # no lo trae: se enlazan a /usr/bin (mismo patron que SliTaz,
+    # Chimera, TinyCore y Aerynos).
+    for b in gcc cc make 7z fio sysbench ar ranlib ld objcopy strip zig; do
+        [ -x "/usr/local/bin/$b" ] && sudo ln -sf "/usr/local/bin/$b" "/usr/bin/$b"
+    done
+}
+
 # Instala las dependencias en Aerynos con moss.
 # Sin parametros. Aerynos (ID=aerynos, ID_LIKE=linux; sucesora de Serpent
 # OS, 2026.11): el gestor es moss, y su sintaxis nueva NO es
@@ -1703,6 +1951,11 @@ case "$DISTRO_ID" in
     # caeria al fallback ID_LIKE -> gestor desconocido y el script
     # saldria con error; ver install_moss).
     aerynos) install_moss ;;
+    # Clear Linux 43800 (extra 84): ID=clear-linux-os SIN ID_LIKE
+    # (sin el caso explicito caeria al fallback ID_LIKE -> gestor
+    # desconocido y el script saldria con error; ver
+    # install_clearlinux).
+    clear-linux-os) install_clearlinux ;;
     vanilla) install_apt_vanillaos ;;
     *)
         case "$ID_LIKE" in

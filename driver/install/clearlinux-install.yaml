@@ -1,0 +1,57 @@
+#clear-linux-config
+# Instalacion desatendida (mass installer) de Clear Linux 43800 en la VM
+# DistroRL (extra 84). Sintaxis segun clr-installer scripts/kvm.yaml y la
+# guia de instalacion desde el live desktop. Solo bundles presentes en la
+# imagen live (sin descarga: el CDN de Intel esta muerto desde 2025).
+# Disco: vda virtio 40 GiB (disco de trabajo compartido de la campana).
+block-devices: [
+   {name: "bdevice", file: "/dev/vda"}
+]
+targetMedia:
+- name: ${bdevice}
+  size: "40G"
+  type: disk
+  children:
+  - name: ${bdevice}1
+    fstype: vfat
+    mountpoint: /boot
+    size: "512M"
+    type: part
+  - name: ${bdevice}2
+    fstype: swap
+    size: "256M"
+    type: part
+  - name: ${bdevice}3
+    fstype: ext4
+    mountpoint: /
+    size: "39G"
+    type: part
+bundles: [
+   bootloader,
+   desktop,
+   desktop-apps,
+   editors,
+   git,
+   network-basic,
+   openssh-server,
+   os-core,
+   os-core-update,
+   python3-basic,
+   sysadmin-basic,
+   wget,
+ ]
+autoUpdate: false
+postArchive: false
+postReboot: false
+telemetry: false
+keyboard: us
+language: en_US.UTF-8
+timezone: America/Mexico_City
+hostname: clearlinux
+kernel: kernel-native
+version: 43800
+users:
+- login: reox
+  username: Reox
+  password: reoxlab
+  admin: true

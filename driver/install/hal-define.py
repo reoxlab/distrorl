@@ -269,6 +269,14 @@ CDROM_SATA |= set(LOTES_8)
 # plantilla ubuntu-26.04 y mismo disco de trabajo compartido.
 EXTRAS = {
     "omarchy": "/home/rixuko/distros/omarchy/omarchy-4.6.0-x86.iso",
+    # Clear Linux 43800 (extra 84, fuera de las 82; Intel la descontinuo
+    # en 2025, build final 2025-07-21): ISO de archive.org
+    # (clear-linux-iso-43800, clear-43800-live-desktop.iso, 4812079104 B;
+    # md5 9e6f1e246448d8ac1de7755c45ad012c, sha1
+    # 011f6ce8bc500e0b60780f06e941c79e03cced9c, verificados en HAL
+    # 2026-12-07). Misma plantilla ubuntu-26.04 y mismo disco de trabajo
+    # compartido que el resto de extras.
+    "clearlinux": "/home/rixuko/distros/clear/clear-43800-live-desktop.iso",
 }
 # Extra Omarchy: kernel moderno sin ata_piix en el initrd; el CDROM va en SATA.
 CDROM_SATA |= set(EXTRAS)
