@@ -1,7 +1,21 @@
 {
   "borrador": false,
   "n_distros": 82,
-  "excluida": "omarchy (extra 83, fuera de las 82)",
+  "excluida": "omarchy (extra 83, fuera de las 82); clear-linux-os (extra 84, fuera de las 82)",
+  "extras": {
+    "omarchy": {
+      "version": "4.6.0",
+      "geomean": 1087.56,
+      "n": "15/15",
+      "nota": "extra 83, fuera de las 82; Arch + Hyprland, LUKS obligatorio + btrfs que le penalizó el disco (seq-read 2327 MiB/s), mem-latency 104,42 ns (~2,4x peor que el resto del lote, causa sin identificar), arranque kernel 12,41 s que incluye la espera del desbloqueo LUKS"
+    },
+    "clear-linux-os": {
+      "version": "43800",
+      "geomean": 3886.94,
+      "n": "12/15",
+      "nota": "extra 84, fuera de las 82; Intel la descontinuó en 2025 (ISO de archive.org, build 43800); instalación manual por CDN de swupd muerto; toolchain Zig 0.15.2 como gcc; compilación C 0,041 s (la más rápida de la tabla) y mem-latency 39,07 ns (la mejor); arranque sin medir por carrera del driver (boot sin terminar al correr la prueba)"
+    }
+  },
   "faltantes": [],
   "pruebas": {
     "cpu-7zip-1t": {
