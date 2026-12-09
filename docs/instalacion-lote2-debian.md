@@ -10,7 +10,7 @@ mxlinux, pureos, q4os, sparky, spirallinux, trisquel.
   (`SHA256:Cop9BXD...`) NO está registrada en Gitea; las registradas son
   la de rixuko en Magi (`SHA256:xOfoQKF7...`) y otra (`8GgUs33y...`).
   Flujo de push: commit en HAL → rsync HAL→Magi por LAN
-  (`rixuko@192.168.1.11:/home/reox/reoxlab/proyectos/distrorl/`, la llave
+  (`rixuko:/home/reox/reoxlab/proyectos/distrorl/`, la llave
   ed25519 de Magi `SHA256:yTGmJeY8...` verificada y agregada al
   known_hosts de HAL) → `git push origin dev` desde Magi como rixuko →
   verificar con `git ls-remote origin dev`.
@@ -160,7 +160,6 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
 
 - Live XFCE: usuario `linux`, sudo sin contraseña. **Ctrl+Alt+T NO
   abre terminal** en este XFCE: Menú (Super) → Favorites →
-  «Terminal Emulator».
 - Lanzador: `install-debian` (`install-debian.desktop` en el
   escritorio); `sudo nohup install-debian >/tmp/installer.log
   2>&1 &`. Es Calamares clásico (Welcome → Location → Keyboard →
@@ -294,7 +293,7 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
   instalado.
 - **Rescate por chroot (desde el live, con el ISO reinsertado):**
   `sudo mount /dev/vda2 /mnt/rootfs` → la raíz btrfs tiene
-  subvolúmenes `@`, `@home`, `@var` (la raíz real es `@`).
+  subvolúmenes `@`, ``, `` (la raíz real es `@`).
   Inspección: `reox:x:1000:1000:Reox:/home/reox:/bin/bash` existe;
   shadow con hash SHA512 válido (no bloqueada). `sudo chroot
   /mnt/rootfs/@ passwd reox` → clave puesta a `reoxlab`
@@ -302,8 +301,8 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
   `crypt.crypt("reoxlab", h)==h` → True. **Defecto del
   instalador: /home/reox NO existía** (`ls /mnt/rootfs/@/home`
   vacío — Calamares creó el usuario sin home): creado a mano
-  con skel + `chown -R 1000:1000` sobre el subvolumen @home
-  (montado con bind en el chroot, igual que @var, para que apt
+  con skel + `chown -R 1000:1000` sobre el subvolumen
+  (montado con bind en el chroot, igual que, para que apt
   escriba el dpkg en el sitio correcto). **openssh-server en
   chroot:** la resolv.conf instalada es un symlink colgante a
   `../run/systemd/resolve/stub-resolv.conf`; sustituida
@@ -317,7 +316,7 @@ Type → Advanced options → Summary** (Usuario ANTES de particiones).
   restaurado tras la instalación. Desmontaje en orden inverso
   (dev/pts, dev, proc, sys, home, var, raíz) + `sync`.
 - **Verificación post-instalación (sistema instalado, GDM
-  «Reox»):** login TTY `reox`/`reoxlab` OK (`reox@pureos:~$`,
+  «Reox»):** login TTY `reox`/`reoxlab` OK (`reox:~$`,
   sin aviso de «No directory»); hostname `pureos`,
   `PRETTY_NAME="PureOS 11 (Crimson)"`, `VERSION_ID="11"`,
   kernel `6.1.0-49-amd64` (Debian 6.1.174-1), `/dev/vda2 40G
@@ -540,7 +539,7 @@ Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
   «Require my password to log in» marcado (sin autologin). Enter NO
   avanza de campo: moverse con Tab.
 - Installing: copia archivos + descarga paquetes de idioma de la red
-  («Retrieving file N of 21», luego «Installing ...»); ~12 min en
+  («Retrieving file N of 21», luego «Installing...»); ~12 min en
   total. Al terminar, dialogo «Installation Complete»: ANTES de
   «Restart Now», `virsh change-media <vm> sda --eject --config`; la VM
   queda en `shut off` (como Sparky) y se arranca con `virsh start`.
@@ -602,7 +601,7 @@ Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
   Bodhi (kelebek333/nvidia-legacy, mozillateam/ppa) también fallan.
   `apt-get install openssh-server` daba «no installation candidate».
   Arreglo: `sed -i 's/mx.archive.ubuntu.com/archive.ubuntu.com/g'
-  /etc/apt/sources.list` + mover los .list de launchpad a /tmp (quedando
+  /etc/apt/sources.list` + mover los.list de launchpad a /tmp (quedando
   solo bodhi-repositories.list) + `apt-get update` (4.68 MB, 978 kB/s) +
   install. La zona quedó bien desde el preseed (America/Mexico_City, sin
   corrección).
@@ -669,8 +668,8 @@ Clics con lote2-click.sh, tecleo con type.py, teclas con virsh send-key.
   runsvdir → arranca al boot). `apt-get update` lento (29 MB en 5:26,
   91 kB/s; repos repo.antixlinux.com/trixie + ftp.de.debian.org).
   Clave cambiada a `reoxlab`. Zona America/Mexico_City correcta desde
-  el instalador. IP 192.168.122.33 (primaria; .34 secundaria residual —
-  domifaddr devuelve ambas, el driver prueba .33 primero por `tac`).
+  el instalador. IP 192.168.122.33 (primaria;.34 secundaria residual —
+  domifaddr devuelve ambas, el driver prueba.33 primero por `tac`).
 - Verificación: hostname `antix`, os-release Debian 13 trixie
   (ID=debian — antiX se reporta como Debian), kernel
   6.6.139-antix.1-amd64-smp (el 5.10 es solo el kernel del live, NO el

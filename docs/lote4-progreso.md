@@ -93,7 +93,7 @@ Push vía rsync HAL→Magi + push desde Magi.
   ISO ultramarine-budgie-44-live-anaconda-x86_64.iso (3.729.817.600 B)
   traída de Skynet por LAN a /home/rixuko/distros/ultramarine/;
   SHA256 2274bf4615d9f22a81a5b3adfdea73af3d04bec7e418de8ca22031840019879f
-  verificado en Skynet y en HAL contra el .sha256sum oficial; ISO borrada
+  verificado en Skynet y en HAL contra el.sha256sum oficial; ISO borrada
   de HAL tras medir (47G libres).
   Medianas: 7zip-1t 5579 MIPS, 7zip-mt 23852 MIPS, build 0,064 s,
   openssl 11613,72 MB/s, nbody 2,8366 s, mem-bw 29203,68 MiB/s, mem-lat
@@ -237,7 +237,7 @@ Push vía rsync HAL→Magi + push desde Magi.
   ISO Rocky-10.3-x86_64-dvd1.iso (10.823.598.080 B) en
   /home/rixuko/distros/rockylinux/ (copia idéntica en Skynet); SHA256
   de2e4426cd5177ff9f4760bfa2b5b4dea44f771dfef5daeffde1680d6223e1d0
-  verificado en HAL contra el .SHA256 oficial; ISO borrada de HAL tras
+  verificado en HAL contra el.SHA256 oficial; ISO borrada de HAL tras
   medir (51G libres).
   Medianas: 7zip-1t 5623 MIPS, 7zip-mt 24101,5 MIPS, build 0,065 s,
   openssl 11771,78 MB/s, nbody 1,7498 s, mem-bw 29253,46 MiB/s, mem-lat
@@ -286,7 +286,7 @@ Push vía rsync HAL→Magi + push desde Magi.
   ISO CentOS-Stream-10-20261124.0-x86_64-dvd1.iso (10.950.148.096 B) traída
   de Skynet por LAN a /home/rixuko/distros/centosstream/; SHA256
   17cec1c482bafca469dba52ab1d5df5bc48be30c3798de83606deab70c06237e
-  verificado en Skynet y en HAL contra el .SHA256SUM oficial; ISO borrada
+  verificado en Skynet y en HAL contra el.SHA256SUM oficial; ISO borrada
   de HAL tras medir (48G libres).
   Medianas: 7zip-1t 5613 MIPS, 7zip-mt 24819,5 MIPS, build 0,065 s,
   openssl 11786,55 MB/s, nbody 1,7513 s, mem-bw 29226,28 MiB/s, mem-lat
@@ -382,7 +382,7 @@ Push vía rsync HAL→Magi + push desde Magi.
   (X11)»); faltaba también host.temp_package_c_before y se añadió 54 (la
   que reportó el driver al arrancar); geomean sin cambios por estos dos
   arreglos (1306,62, 15/15); (3) la IP del guest es 192.168.122.201
-  (domifaddr + ARP + SSH coinciden; el .255 que se leyó en una captura
+  (domifaddr + ARP + SSH coinciden; el.255 que se leyó en una captura
   era el broadcast de la red, no la IP del guest); (4) clics QMP en
   Calamares: el desplegable de idioma NO se abre con clic (hubo que usar
   type-ahead «espa» + flechas; la lista solo trae 3 variantes de español:
@@ -482,7 +482,7 @@ Push vía rsync HAL→Magi + push desde Magi.
   `|` (además del ya conocido): el `$a` de sed llegó vacío y los pipes
   se omiten — para ediciones con `$` o pipes, usar SSH desde HAL;
   (11) la IP del guest es 192.168.122.142 (domifaddr + ARP + SSH
-  coinciden; el .255 de las capturas es el broadcast); (12)
+  coinciden; el.255 de las capturas es el broadcast); (12)
   packagekitd/Discover/mgaapplet: no estaban corriendo (pkill sin efecto
   antes de cada corrida); (13) el botón Siguiente de DrakX a veces
   necesita clic largo (~1 s) — los cortos fallan en el particionado y en

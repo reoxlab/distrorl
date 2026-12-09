@@ -177,7 +177,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   (5) la zona horaria se elige pinchando en el mapa (Mexico City ~362,358; el campo de
   texto no acepta tecleo); (6) el icono «Install Linux Mint» no responde a doble clic
   QMP: instalador lanzado por SSH desde el live (openssh-server + xdotool instalados
-  en el live) con el comando del .desktop; (7) la descarga HTTP del ISO desde
+  en el live) con el comando del.desktop; (7) la descarga HTTP del ISO desde
   kernel.org iba a ~0,4 MiB/s: se completó por torrent oficial a 22 MiB/s; sha256
   a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3f1a1b88097c459bd4 verificado;
   ISO movida al catálogo /home/rixuko/isos/.
@@ -306,7 +306,7 @@ Push vía rsync HAL→Magi + push desde Magi. WP 1489 (emmabuntus) NO tocar.
   puesta a America/Mexico_City con timedatectl antes de medir; (4) el greeter
   muestra «Cuenta desactivada» pero la cuenta funciona (login TTY y SSH OK);
   (5) el mapa de teclado de la consola no era US (los caracteres |, =, $, - salían
-  mal en TTY3):  antes de teclear comandos; el layout X11 quedó
+  mal en TTY3): antes de teclear comandos; el layout X11 quedó
   en es; (6) install-deps.sh: añadido elementary al caso apt (ID_LIKE trae ubuntu
   debian, el fallback ya lo cubría; explícito por seguridad); (7) el botón de
   reinicio del instalador no se usó: tras «retire el medio» la VM se apagó sola;

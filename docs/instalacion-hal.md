@@ -9,7 +9,7 @@ las 82, con entrega incremental. El chart final es de las 82, no de las 6.
 - Dell G15 5511, Intel Core i5-11260H (6 núcleos / 12 hilos), 18 GiB RAM.
 - Ubuntu 26.04, libvirt + QEMU/KVM. Usuario de trabajo: `rixuko`
   (en los grupos `libvirt` y `kvm`).
-- Red NAT `default` activa: `192.168.122.1/24`, DHCP .2–.254.
+- Red NAT `default` activa: `192.168.122.1/24`, DHCP.2–.254.
 - `/var/lib/libvirt/images/` es root-only: operar con `sudo -n`.
 - **UFW activo con INPUT DROP**: los guests NO llegan al servidor HTTP de
   instalación sin esta regla (el bloqueo se descubrió porque el preseed de

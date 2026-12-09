@@ -90,8 +90,8 @@ de reinicio pero el apagado no se ejecuta: el dominio sigue en `running`,
 la CPU en reposo, el ping responde con la IP de la live y no hay nuevo
 lease DHCP. Arreglo (probado en ambos):
 
-    virsh reset <vm>      # el dominio queda en "shut off"
-    virsh start <vm>      # arranca desde el XML persistente ya restaurado
+    virsh reset <vm> # el dominio queda en "shut off"
+    virsh start <vm> # arranca desde el XML persistente ya restaurado
 
 Antes de pulsar Done hay que restaurar el XML y desanexar el CDROM
 (como en el flujo Subiquity):
@@ -161,7 +161,7 @@ parcheado: ubuntukylin.
 ## 4. Arreglo de run-distro.sh: doble lease DHCP (2026-11-30)
 
 `virsh domifaddr` puede devolver dos IPs para la misma MAC (lease viejo
-de la sesión live + vigente; kubuntu .211/.212). El driver tomaba la
+de la sesión live + vigente; kubuntu.211/.212). El driver tomaba la
 primera (`head -1`, la vieja) y abortaba «sin SSH» aunque el guest vivía
 en la otra. Corregido con `detectar_ip_ssh()`: prueba las candidatas de
 la más reciente a la más antigua (`tac`) y se queda con la primera que
@@ -221,7 +221,7 @@ target, asi que debconf no puede abrir un pty (`E: Can not write log
 (Is /dev/pts mounted?) - posix_openpt (2: No such file or directory)`)
 y el proceso apt se queda parado (estado T) o aborta con salida 100.
 Reproducido en chroot: el install descarga bien (openssh-server
-1:10.2p1-2ubuntu3.8) y se para en «Preconfiguring packages ...».
+1:10.2p1-2ubuntu3.8) y se para en «Preconfiguring packages...».
 
 Arreglo del seed (aplicado): install NO interactivo en
 late-commands (`sh -c 'DEBIAN_FRONTEND=noninteractive apt-get
@@ -262,7 +262,7 @@ se deja la nota como caveat para la revision independiente.
 
 El seed 2610 con install NO interactivo TAMBIEN fallo en
 late-commands (salida 100, `AutoInstallUserSuppliedCmdError` en el
-`sh -c 'DEBIAN_FRONTEND=noninteractive apt-get install ...'`). El
+`sh -c 'DEBIAN_FRONTEND=noninteractive apt-get install...'`). El
 prompt debconf NO es la (unica) causa: en chroot el mismo install
 no interactivo corre limpio (UPDATE-EXIT:0, INSTALL-EXIT:0) con
 /dev/pts montado + resolv.conf estatico + cdrom.sources quitado.
@@ -299,7 +299,7 @@ se quedo congelado en el logo UEFI 7+ min: el guest tenia IP (.85)
 pero nunca pidio el seed y la CPU estaba casi parada. Causa: el
 `virsh detach-disk sda --config` de la primera instalacion habia
 quitado el CDROM de la definicion persistente, y `hal-define.py`
-fallo con «domain lubuntu already exists with uuid ...» (no
+fallo con «domain lubuntu already exists with uuid...» (no
 indefinia antes de definir), asi que la VM arranco con el
 kernel/initrd pero SIN la ISO: casper no encuentra el live y el
 arranque se para.
