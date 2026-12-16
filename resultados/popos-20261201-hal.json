@@ -302,8 +302,8 @@
     "Fecha 20261201 CST (inicio de la corrida); el reloj del invitado (UTC) sello 20261202 en la suite."
   ],
   "summary": {
-    "media_geometrica": 79.42313992472788,
-    "referencia": "debian",
+    "media_geometrica": 70.38123521151964,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

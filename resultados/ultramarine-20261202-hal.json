@@ -314,8 +314,8 @@
     "Caveats: geomean 678,02, 15/15 con el arranque de primer arranque incluido (lo arrastran userspace y graphical a 391,5 s); sin ese efecto el sistema estaria en el grupo alto. Disco Btrfs como nobara/openSUSE: seq-read 4923 frente a ~8,5-9,3 GB/s en las demas; rand-read 127k frente a ~300k; rand-write 42,7k frente a ~60-110k. seq-write con varianza extrema (reps 1424/3893/227), caveat Lote 2."
   ],
   "summary": {
-    "media_geometrica": 47.46339669808715,
-    "referencia": "debian",
+    "media_geometrica": 42.059939837579805,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

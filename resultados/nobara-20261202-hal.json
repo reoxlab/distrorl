@@ -312,8 +312,8 @@
     "Caveat disco: raiz Btrfs; seq-read 4830,19 MiB/s y rand-read 121419 IOPS, muy por debajo del resto de la campana (~8,5-9,3 GB/s y ~300k IOPS); mismo patron que openSUSE (btrfs). seq-write con varianza extrema (reps 1570/370/1638), caveat Lote 2."
   ],
   "summary": {
-    "media_geometrica": 79.98939999974391,
-    "referencia": "debian",
+    "media_geometrica": 70.88302956979317,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

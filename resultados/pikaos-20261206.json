@@ -302,8 +302,8 @@
     "JSON renombrado de pika-20261206.json a pikaos-20261206.json: os-release trae ID=pika (sin marca pikaos), la suite lo nombro segun ese ID; el bloque distro se corrige a id=pikaos para coherencia con el resto del lote. Ningun valor medido cambia."
   ],
   "summary": {
-    "media_geometrica": 109.62460661398423,
-    "referencia": "debian",
+    "media_geometrica": 97.14442453901223,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

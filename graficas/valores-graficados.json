@@ -1,5 +1,5 @@
 {
-  "referencia": "debian",
+  "referencia": "ubuntu",
   "ranking": [
     "manjaro",
     "solus",
@@ -72,7 +72,7 @@
   "casos_especiales": {
     "alpine": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -98,7 +98,7 @@
     },
     "antix": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -124,7 +124,7 @@
     },
     "artix": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -150,7 +150,7 @@
     },
     "chimera": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -176,7 +176,7 @@
     },
     "clear-linux-os": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -202,7 +202,7 @@
     },
     "devuan": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -228,7 +228,7 @@
     },
     "gentoo": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -254,7 +254,7 @@
     },
     "mxlinux": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -280,7 +280,7 @@
     },
     "nitrux": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -306,7 +306,7 @@
     },
     "omarchy": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 15,
       "pruebas": [
         "cpu-7zip-1t",
@@ -331,7 +331,7 @@
     },
     "pclinuxos": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -357,7 +357,7 @@
     },
     "porteus": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -383,7 +383,7 @@
     },
     "puppy": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -409,7 +409,7 @@
     },
     "slackware": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -435,7 +435,7 @@
     },
     "slitaz": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -461,7 +461,7 @@
     },
     "tinycore": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -487,7 +487,7 @@
     },
     "void": {
       "media_geometrica": null,
-      "referencia": "debian",
+      "referencia": "ubuntu",
       "n_pruebas": 12,
       "pruebas": [
         "cpu-7zip-1t",
@@ -513,73 +513,73 @@
     }
   },
   "media_geometrica": {
-    "manjaro": 126.1700778839391,
-    "solus": 120.20611037043874,
-    "arch": 120.10061160864768,
-    "endeavouros": 119.9394069939609,
-    "siduction": 117.6837927685179,
-    "extix": 114.2713096915881,
-    "emmabuntus": 113.1419366770736,
-    "ubuntu": 112.8470389671824,
-    "aerynos": 112.57326529244749,
-    "edubuntu": 111.3931231958331,
-    "anduinos": 110.51859593363493,
-    "nixos": 109.8362495305587,
-    "holoiso": 109.63763615552796,
-    "fedora": 109.63442268219323,
-    "pikaos": 109.62460661398423,
-    "blendos": 109.18549411010106,
-    "bunsenlabs": 109.0628215607968,
-    "rhino": 108.07038819449623,
-    "linuxmint": 107.67092708915737,
-    "bodhi": 107.4491420247095,
-    "tuxedos": 106.51172670594474,
-    "opensuse-tumbleweed": 106.19673686775828,
-    "elementaryos": 103.13992470170308,
-    "peppermint": 103.12101084141882,
-    "primtux": 102.74788384631097,
-    "q4os": 102.70237834501145,
-    "kubuntu": 100.50737906017926,
-    "centos": 100.04112064273392,
-    "debian": 100.0,
-    "spirallinux": 97.67667076873828,
-    "rebornos": 97.51574779829542,
-    "ubuntukylin": 97.44827703050903,
-    "rocky": 97.02146509377094,
-    "ubuntucinnamon": 96.21071959066593,
-    "deepin": 96.1160431281496,
-    "endless": 95.95573290109965,
-    "ubuntumate": 95.43210951754565,
-    "cachyos": 94.24713890654783,
-    "almalinux": 93.11937474677673,
-    "lmde": 92.7722724986983,
-    "mageia": 92.41201749196824,
-    "voyager": 91.82278558870021,
-    "openmandriva": 91.4673515745811,
-    "opensuse-leap": 90.49710784369692,
-    "ubuntuunity": 89.76189277915432,
-    "zorinos": 88.69245634424516,
-    "mabox": 88.68662076682054,
-    "lubuntu": 88.63706274682126,
-    "trisquel": 87.96085257152235,
-    "bazzite": 87.4374372687914,
-    "sparky": 87.01944138902647,
-    "ubuntubudgie": 86.79199272194505,
-    "kdeneon": 83.6915472121184,
-    "ubuntustudio": 81.36060176665113,
-    "xubuntu": 81.12527854967058,
-    "nobara": 79.98939999974391,
-    "popos": 79.42313992472788,
-    "pureos": 75.90327371476387,
-    "linuxlite": 74.18991553453289,
-    "tails": 73.58573515818016,
-    "biglinux": 72.51360378352601,
-    "pearos": 72.1165984962005,
-    "archcraft": 71.39257618368114,
-    "sdesk": 62.93389330671365,
-    "garuda": 56.80744041740488,
-    "vanillaos": 55.98559725771881,
-    "ultramarine": 47.46339669808715
+    "manjaro": 111.80628135101645,
+    "solus": 106.52128001816375,
+    "arch": 106.42779173282051,
+    "endeavouros": 106.28493941151709,
+    "siduction": 104.28611494426725,
+    "extix": 101.26212502998851,
+    "emmabuntus": 100.26132516421362,
+    "ubuntu": 100.0,
+    "aerynos": 99.75739401118489,
+    "edubuntu": 98.7116048549824,
+    "anduinos": 97.93663789953354,
+    "nixos": 97.33197302810996,
+    "holoiso": 97.15597073611492,
+    "fedora": 97.15312309973552,
+    "pikaos": 97.14442453901223,
+    "blendos": 96.75530267289851,
+    "bunsenlabs": 96.64659574498353,
+    "rhino": 95.7671456722269,
+    "linuxmint": 95.41316110249882,
+    "bodhi": 95.21662509545979,
+    "tuxedos": 94.38592955630845,
+    "opensuse-tumbleweed": 94.10679964641507,
+    "elementaryos": 91.39798938959994,
+    "peppermint": 91.38122877234551,
+    "primtux": 91.05058031357969,
+    "q4os": 91.01025537309741,
+    "kubuntu": 89.06514515583196,
+    "centos": 88.65196779494352,
+    "debian": 88.61552852005403,
+    "spirallinux": 86.55669804251053,
+    "rebornos": 86.41409530174242,
+    "ubuntukylin": 86.354305724272,
+    "rocky": 85.97608407074485,
+    "ubuntucinnamon": 85.25763765821577,
+    "deepin": 85.17373961057284,
+    "endless": 85.03167985560083,
+    "ubuntumate": 84.56766822680986,
+    "cachyos": 83.51760025706683,
+    "almalinux": 82.51822608642591,
+    "lmde": 82.21063959478623,
+    "mageia": 81.89139771655243,
+    "voyager": 81.3692467512627,
+    "openmandriva": 81.054277021111,
+    "opensuse-leap": 80.1944904110553,
+    "ubuntuunity": 79.54297569585181,
+    "zorinos": 78.59528894687104,
+    "mabox": 78.59011771909401,
+    "lubuntu": 78.54620161774758,
+    "trisquel": 77.94697439700006,
+    "bazzite": 77.48314716013019,
+    "sparky": 77.11273790208445,
+    "ubuntubudgie": 76.91118306363845,
+    "kdeneon": 74.16370688862926,
+    "ubuntustudio": 72.09812726261431,
+    "xubuntu": 71.8895943501566,
+    "nobara": 70.88302956979317,
+    "popos": 70.38123521151964,
+    "pureos": 67.26208716636125,
+    "linuxlite": 65.74378575950797,
+    "tails": 65.20838812578856,
+    "biglinux": 64.25831324170946,
+    "pearos": 63.90650490809341,
+    "archcraft": 63.26490870925126,
+    "sdesk": 55.7692021719912,
+    "garuda": 50.340213564598116,
+    "vanillaos": 49.611932905036404,
+    "ultramarine": 42.059939837579805
   },
   "pruebas": {
     "cpu-7zip-1t": {

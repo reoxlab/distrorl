@@ -300,8 +300,8 @@
   },
   "notes": [],
   "summary": {
-    "media_geometrica": 75.90327371476387,
-    "referencia": "debian",
+    "media_geometrica": 67.26208716636125,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

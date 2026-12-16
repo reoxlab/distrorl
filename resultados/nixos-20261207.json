@@ -304,8 +304,8 @@
     "1.a corrida descartada (geomean 1449.03 n=15; queda en /tmp/nixos-20261207-run1.json): disk-seq-write en la rama baja (mediana 4031.5, reps 4145/4031/3250, artefacto de cache del host); la 2.a corrida es limpia (seq-write 8325.2 en el grupo)."
   ],
   "summary": {
-    "media_geometrica": 109.8362495305587,
-    "referencia": "debian",
+    "media_geometrica": 97.33197302810996,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

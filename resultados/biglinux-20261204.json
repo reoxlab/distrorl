@@ -302,8 +302,8 @@
     "Arranque (sys-boot-*) medido con el mismo t-sys-boot.sh en el arranque inmediato posterior al de la corrida (mismo sistema instalado, host en reposo): en la corrida systemd-analyze respondio \"Bootup is not yet finished\" porque la suite arranco antes de que systemd completara el arranque (install-deps fue rapido por un bloqueo de la base de datos de pacman). Valores: kernel 2,259 s, userspace 6,483 s, graphical 5,726 s."
   ],
   "summary": {
-    "media_geometrica": 72.51360378352601,
-    "referencia": "debian",
+    "media_geometrica": 64.25831324170946,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

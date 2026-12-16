@@ -308,8 +308,8 @@
     "Tras la instalacion el instalador apago la VM (no reinicio); arranque desde disco con el CDROM desprendido."
   ],
   "summary": {
-    "media_geometrica": 106.51172670594474,
-    "referencia": "debian",
+    "media_geometrica": 94.38592955630845,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

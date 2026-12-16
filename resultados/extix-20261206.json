@@ -304,8 +304,8 @@
     "disk-seq-write bimodal en reps: 4047.43 / 630.93 / 3471.19 MiB/s (mediana 3471.19, mismo artefacto de cache del host visto en deepin, siduction, rhino y zorinos); disk-rand-write-4k tambien disperso: 139735.61 / 73326.99 / 126884.8 IOPS (mediana 126884.8). Verificacion manual con fio (mismos parametros, 3 reps en el sistema de ficheros raiz): 6736.84 / 7062.07 / 6649.35 MiB/s (cache del host)."
   ],
   "summary": {
-    "media_geometrica": 114.2713096915881,
-    "referencia": "debian",
+    "media_geometrica": 101.26212502998851,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

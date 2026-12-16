@@ -316,8 +316,8 @@
     "Caveats: disco XFS sobre LVM (no Btrfs): seq-read 8605,04 MiB/s y rand-read 312821 IOPS, en el grupo alto, sin el lastre Btrfs de nobara/ultramarine. seq-write con varianza extrema (reps 8827/258/7585), caveat Lote 2. sqlite con primera rep alta (0,801 frente a 0,131/0,128), patron conocido. nbody 1,7486 s, el mas rapido de la campana hasta ahora (las demas estan en 2,19-2,85 s)."
   ],
   "summary": {
-    "media_geometrica": 93.11937474677673,
-    "referencia": "debian",
+    "media_geometrica": 82.51822608642591,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

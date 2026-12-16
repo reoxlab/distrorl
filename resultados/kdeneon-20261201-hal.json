@@ -306,8 +306,8 @@
     "Antes de medir: plasma-welcome, DiscoverNotifier y packagekit detenidos; notificación de actualización a KDE neon 26.04.1 LTS descartada, sin actualizar."
   ],
   "summary": {
-    "media_geometrica": 83.6915472121184,
-    "referencia": "debian",
+    "media_geometrica": 74.16370688862926,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

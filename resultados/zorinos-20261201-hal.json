@@ -302,8 +302,8 @@
     "distro.id zorin->zorinos (nombre de campana; os-release ID=zorin correcto, PRETTY Zorin OS 18.1)."
   ],
   "summary": {
-    "media_geometrica": 88.69245634424516,
-    "referencia": "debian",
+    "media_geometrica": 78.59528894687104,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

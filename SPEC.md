@@ -314,8 +314,8 @@ respectivamente. Se toma $s_j=1$ para tasas y $s_j=-1$ para tiempos y
 latencias. Cada prueba tiene el mismo peso. El arranque aporta tres
 términos, aun cuando provienen de un mismo encendido.
 
-Se usa `debian-20261130-hal.json` por ser una corrida completa de Debian 13
-en la tanda inicial. Con `--referencia` se admite cualquier integrante de la
+Se usa `ubuntu-20261130-hal.json` por ser una corrida completa de Ubuntu
+en la tanda inicial y la distribución que la audiencia reconoce de inmediato. Con `--referencia` se admite cualquier integrante de la
 clasificación. Al cambiar la referencia se multiplican todos los índices
 por una constante positiva. Se ordena de mayor a menor antes de redondear
 y se desempata por nombre de archivo. Se muestran cuatro decimales.

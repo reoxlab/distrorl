@@ -302,8 +302,8 @@
     "sys-boot-kernel/sys-boot-userspace: re-parseados el 2026-11-30 con el parser por segmentos (f6b7b04) desde el raw guardado en los fragmentos del arranque original: kernel 1.486s, userspace 3.81s (Debian 13 no emite segmento initrd; el parser anterior exigia los 3 segmentos y los marcaba invalid)."
   ],
   "summary": {
-    "media_geometrica": 100.0,
-    "referencia": "debian",
+    "media_geometrica": 88.61552852005403,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

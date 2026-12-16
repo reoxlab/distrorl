@@ -302,8 +302,8 @@
     "Procedencia: instalada desde ISO Everything netinst (el kickstart es imposible con la Live); la decision de Francisco sobre sustituirla por la Live esta pendiente y no bloquea la medicion."
   ],
   "summary": {
-    "media_geometrica": 109.63442268219323,
-    "referencia": "debian",
+    "media_geometrica": 97.15312309973552,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

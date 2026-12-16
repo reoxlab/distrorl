@@ -4,7 +4,7 @@ import math
 import re
 import statistics
 
-REFERENCIA = "debian"
+REFERENCIA = "ubuntu"
 EXTRAS = {"omarchy": "Extra con desbloqueo manual LUKS incluido en el arranque",
           "clear-linux-os": "Extra fuera de la campaña"}
 ORDER = [

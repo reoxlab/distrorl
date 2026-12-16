@@ -305,8 +305,8 @@
     "Dependencias sin root (Vanilla OS 3 es ABRoot inmutable y no trae sudo, apt ni dpkg): gcc 16.2.0, libc6-dev, make, p7zip-full (7z 26.06) y sysbench 1.0.20 extraidos de .deb de Debian Sid a ~/distrorl/deps con suite/vanillaos-fetch-deps.py; fio 3.43 compilado desde fuentes con motor libaio; entorno en ~/distrorl/deps-env.sh (PATH/LD_LIBRARY_PATH/C_INCLUDE_PATH). Todo en /home (/var/home, persistente entre reinicios). Verificado tras un reinicio antes de medir."
   ],
   "summary": {
-    "media_geometrica": 55.98559725771881,
-    "referencia": "debian",
+    "media_geometrica": 49.611932905036404,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

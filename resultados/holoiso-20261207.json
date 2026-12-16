@@ -304,8 +304,8 @@
     "openssl 13135,18 MB/s, por encima del grupo del Lote 6 (~11k); mem-latency 42,06 ns, en el grupo bueno."
   ],
   "summary": {
-    "media_geometrica": 109.63763615552796,
-    "referencia": "debian",
+    "media_geometrica": 97.15597073611492,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

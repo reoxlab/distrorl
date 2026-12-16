@@ -304,8 +304,8 @@
     "Disco LVM (data-root) sin cifrado; instalador propio de elementary; idioma y teclado es (LANG es_ES.UTF-8, X11 es)."
   ],
   "summary": {
-    "media_geometrica": 103.13992470170308,
-    "referencia": "debian",
+    "media_geometrica": 91.39798938959994,
+    "referencia": "ubuntu",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",

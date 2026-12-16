@@ -32,10 +32,10 @@ class Indice(unittest.TestCase):
 
     def test_exclusion(self):
         """Sin argumentos externos ni retorno, excluye extras y pruebas faltantes aun si hay claves adicionales."""
-        datos = {n: corrida() for n in ("debian", "omarchy", "parcial")}
+        datos = {n: corrida() for n in ("ubuntu", "omarchy", "parcial")}
         t = datos["parcial"]["tests"]
         t["extra"] = t.pop("cpu-build")
-        self.assertEqual(clasificar(datos), (["debian"], ["omarchy", "parcial"]))
+        self.assertEqual(clasificar(datos), (["ubuntu"], ["omarchy", "parcial"]))
         for n in ("omarchy", "parcial", "ausente"):
             with self.assertRaises(ValueError):
                 clasificar(datos, n)
@@ -46,7 +46,7 @@ class Indice(unittest.TestCase):
                        dict(median=float("nan")), dict(median=float("inf"))]:
             r = corrida()
             r["tests"]["cpu-build"].update(cambio)
-            self.assertEqual(clasificar({"debian": corrida(), "x": r})[1], ["x"])
+            self.assertEqual(clasificar({"ubuntu": corrida(), "x": r})[1], ["x"])
             self.assertIsNone(r["summary"]["media_geometrica"])
 
     def test_dispersion(self):
@@ -63,4 +63,4 @@ class Indice(unittest.TestCase):
             r = corrida()
             r["tests"]["cpu-build"].update(cambio)
             with self.assertRaises(ValueError):
-                clasificar({"debian": corrida(), "x": r})
+                clasificar({"ubuntu": corrida(), "x": r})
