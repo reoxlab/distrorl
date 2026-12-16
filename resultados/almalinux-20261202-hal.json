@@ -61,7 +61,8 @@
       "detail": {
         "compress_mips": 5969,
         "decompress_mips": 5132
-      }
+      },
+      "stdev": 19.857828011475306
     },
     "cpu-7zip-mt": {
       "unit": "MIPS",
@@ -76,7 +77,8 @@
       "detail": {
         "compress_mips": 28548,
         "decompress_mips": 19291
-      }
+      },
+      "stdev": 262.03737010841286
     },
     "cpu-build": {
       "unit": "s",
@@ -91,7 +93,8 @@
       "detail": {
         "checksum": "10513079558688531099",
         "jobs": 4
-      }
+      },
+      "stdev": 0.0
     },
     "cpu-openssl": {
       "unit": "MB/s",
@@ -107,7 +110,8 @@
         "cipher": "aes-256-gcm",
         "block_bytes": 16384,
         "kb_s": 11764394.67
-      }
+      },
+      "stdev": 26.048679429099213
     },
     "cpu-nbody": {
       "unit": "s",
@@ -124,7 +128,8 @@
         "steps": 1000,
         "rel_drift": 3.481972720835052e-07,
         "checksum": -0.2978572678855178
-      }
+      },
+      "stdev": 0.0011269427669584684
     },
     "mem-bandwidth": {
       "unit": "MiB/s",
@@ -141,7 +146,8 @@
         "block": "1M",
         "total": "10G",
         "mode": "seq"
-      }
+      },
+      "stdev": 21.030922471445653
     },
     "mem-latency": {
       "unit": "ns",
@@ -156,7 +162,8 @@
       "detail": {
         "buffer_mib": 256,
         "steps": 10000000
-      }
+      },
+      "stdev": 0.7450503338701362
     },
     "disk-seq-read": {
       "unit": "MiB/s",
@@ -174,7 +181,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 460.6100408516217
     },
     "disk-seq-write": {
       "unit": "MiB/s",
@@ -192,7 +200,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 4630.82272250119
     },
     "disk-rand-read-4k": {
       "unit": "IOPS",
@@ -210,7 +219,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 3873.5586844141158
     },
     "disk-rand-write-4k": {
       "unit": "IOPS",
@@ -228,7 +238,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 4253.722706277408
     },
     "db-sqlite": {
       "unit": "s",
@@ -243,7 +254,8 @@
       "detail": {
         "rows": 50000,
         "checksum_ok": true
-      }
+      },
+      "stdev": 0.3876936075476785
     },
     "sys-boot-kernel": {
       "unit": "s",
@@ -257,7 +269,8 @@
         "note": "una observacion por arranque",
         "raw": "Startup finished in 1.267s (kernel) + 1.983s (initrd) + 13.819s (userspace) = 17.070s \ngraphical.target reached after 4.042s in userspace.",
         "correccion": "valor recuperado del raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest durante la corrida (primer arranque): el parser de t-sys-boot.sh moria por comillas dobles en los comentarios de sus bloques python3 -c (bug introducido en la correccion de ultramarine); parser corregido en este commit y verificado contra el texto real (segundo arranque: kernel 1,271, userspace 17,871, graphical 17,002)"
-      }
+      },
+      "stdev": null
     },
     "sys-boot-userspace": {
       "unit": "s",
@@ -271,7 +284,8 @@
         "note": "una observacion por arranque",
         "raw": "Startup finished in 1.267s (kernel) + 1.983s (initrd) + 13.819s (userspace) = 17.070s \ngraphical.target reached after 4.042s in userspace.",
         "correccion": "valor recuperado del raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest durante la corrida (primer arranque): el parser de t-sys-boot.sh moria por comillas dobles en los comentarios de sus bloques python3 -c (bug introducido en la correccion de ultramarine); parser corregido en este commit y verificado contra el texto real (segundo arranque: kernel 1,271, userspace 17,871, graphical 17,002)"
-      }
+      },
+      "stdev": null
     },
     "sys-boot-graphical": {
       "unit": "s",
@@ -286,7 +300,8 @@
         "raw": "Startup finished in 1.267s (kernel) + 1.983s (initrd) + 13.819s (userspace) = 17.070s \ngraphical.target reached after 4.042s in userspace.",
         "correccion": "valor recuperado del raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest durante la corrida (primer arranque): el parser de t-sys-boot.sh moria por comillas dobles en los comentarios de sus bloques python3 -c (bug introducido en la correccion de ultramarine); parser corregido en este commit y verificado contra el texto real (segundo arranque: kernel 1,271, userspace 17,871, graphical 17,002)",
         "recuperado_de_raw": "graphical.target reached after 4.042s in userspace (raw de systemd-analyze guardado en /tmp/distrorl-boot.log del guest); en este mismo sistema y systemd esa cifra coincide con el graphical.target @X de critical-chain, que es lo que registra el test (verificado en el segundo arranque: 17.002 = 17.002)"
-      }
+      },
+      "stdev": null
     }
   },
   "notes": [
@@ -301,7 +316,8 @@
     "Caveats: disco XFS sobre LVM (no Btrfs): seq-read 8605,04 MiB/s y rand-read 312821 IOPS, en el grupo alto, sin el lastre Btrfs de nobara/ultramarine. seq-write con varianza extrema (reps 8827/258/7585), caveat Lote 2. sqlite con primera rep alta (0,801 frente a 0,131/0,128), patron conocido. nbody 1,7486 s, el mas rapido de la campana hasta ahora (las demas estan en 2,19-2,85 s)."
   ],
   "summary": {
-    "media_geometrica": 1330.21,
+    "media_geometrica": 93.11937474677673,
+    "referencia": "debian",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",
@@ -320,6 +336,8 @@
       "sys-boot-userspace",
       "sys-boot-graphical"
     ],
-    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+    "faltantes": [],
+    "motivo": "",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
 }

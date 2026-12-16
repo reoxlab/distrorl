@@ -60,7 +60,8 @@
       "detail": {
         "compress_mips": 4664,
         "decompress_mips": null
-      }
+      },
+      "stdev": 90.62008607367353
     },
     "cpu-7zip-mt": {
       "unit": "MIPS",
@@ -75,7 +76,8 @@
       "detail": {
         "compress_mips": 20486,
         "decompress_mips": null
-      }
+      },
+      "stdev": 1.1547005383792515
     },
     "cpu-build": {
       "unit": "s",
@@ -90,7 +92,8 @@
       "detail": {
         "checksum": "10513079558688531099",
         "jobs": 4
-      }
+      },
+      "stdev": 0.005291502622129181
     },
     "cpu-openssl": {
       "unit": "MB/s",
@@ -106,7 +109,8 @@
         "cipher": "aes-256-gcm",
         "block_bytes": 16384,
         "kb_s": 11385498.28
-      }
+      },
+      "stdev": 10.651704089017931
     },
     "cpu-nbody": {
       "unit": "s",
@@ -123,7 +127,8 @@
         "steps": 1000,
         "rel_drift": 3.481972720835053e-07,
         "checksum": -0.2978572678854853
-      }
+      },
+      "stdev": 0.0014000000000000995
     },
     "mem-bandwidth": {
       "unit": "MiB/s",
@@ -140,7 +145,8 @@
         "block": "1M",
         "total": "10G",
         "mode": "seq"
-      }
+      },
+      "stdev": 44.70096680535408
     },
     "mem-latency": {
       "unit": "ns",
@@ -155,7 +161,8 @@
       "detail": {
         "buffer_mib": 256,
         "steps": 10000000
-      }
+      },
+      "stdev": 0.13051181300301531
     },
     "disk-seq-read": {
       "unit": "MiB/s",
@@ -173,7 +180,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 187.10990148394887
     },
     "disk-seq-write": {
       "unit": "MiB/s",
@@ -191,7 +199,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 849.5788830552077
     },
     "disk-rand-read-4k": {
       "unit": "IOPS",
@@ -209,7 +218,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 4736.392182202957
     },
     "disk-rand-write-4k": {
       "unit": "IOPS",
@@ -227,7 +237,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 12406.904298036372
     },
     "db-sqlite": {
       "unit": "s",
@@ -242,7 +253,8 @@
       "detail": {
         "rows": 50000,
         "checksum_ok": true
-      }
+      },
+      "stdev": 0.17609183210283585
     },
     "sys-boot-kernel": {
       "unit": "s",
@@ -255,7 +267,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 1.203s (kernel) + 1.846s (userspace) = 3.049s \ngraphical.target reached after 1.845s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-userspace": {
       "unit": "s",
@@ -268,7 +281,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 1.203s (kernel) + 1.846s (userspace) = 3.049s \ngraphical.target reached after 1.845s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-graphical": {
       "unit": "s",
@@ -280,7 +294,8 @@
       "status": "ok",
       "detail": {
         "note": "una observacion por arranque"
-      }
+      },
+      "stdev": null
     }
   },
   "notes": [
@@ -289,7 +304,8 @@
     "1.a corrida descartada (geomean 1449.03 n=15; queda en /tmp/nixos-20261207-run1.json): disk-seq-write en la rama baja (mediana 4031.5, reps 4145/4031/3250, artefacto de cache del host); la 2.a corrida es limpia (seq-write 8325.2 en el grupo)."
   ],
   "summary": {
-    "media_geometrica": 1569.02,
+    "media_geometrica": 109.8362495305587,
+    "referencia": "debian",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",
@@ -308,6 +324,8 @@
       "sys-boot-userspace",
       "sys-boot-graphical"
     ],
-    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+    "faltantes": [],
+    "motivo": "",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
 }

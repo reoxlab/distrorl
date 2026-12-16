@@ -60,7 +60,8 @@
       "detail": {
         "compress_mips": 5916,
         "decompress_mips": 8156
-      }
+      },
+      "stdev": 297.33440769611576
     },
     "cpu-7zip-mt": {
       "unit": "MIPS",
@@ -75,7 +76,8 @@
       "detail": {
         "compress_mips": 29269,
         "decompress_mips": 29982
-      }
+      },
+      "stdev": 202.63020505344213
     },
     "cpu-build": {
       "unit": "s",
@@ -90,7 +92,8 @@
       "detail": {
         "checksum": "10513079558688531099",
         "jobs": 4
-      }
+      },
+      "stdev": 0.003605551275463987
     },
     "cpu-openssl": {
       "unit": "MB/s",
@@ -106,7 +109,8 @@
         "cipher": "aes-256-gcm",
         "block_bytes": 16384,
         "kb_s": 11651727.36
-      }
+      },
+      "stdev": 11.096131458005559
     },
     "cpu-nbody": {
       "unit": "s",
@@ -123,7 +127,8 @@
         "steps": 1000,
         "rel_drift": 3.481972720835053e-07,
         "checksum": -0.2978572678854853
-      }
+      },
+      "stdev": 0.0034004901607465094
     },
     "mem-bandwidth": {
       "unit": "MiB/s",
@@ -140,7 +145,8 @@
         "block": "1M",
         "total": "10G",
         "mode": "seq"
-      }
+      },
+      "stdev": 258.5021580180726
     },
     "mem-latency": {
       "unit": "ns",
@@ -155,7 +161,8 @@
       "detail": {
         "buffer_mib": 256,
         "steps": 10000000
-      }
+      },
+      "stdev": 1.1514483632943913
     },
     "disk-seq-read": {
       "unit": "MiB/s",
@@ -173,7 +180,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 60.398700593086325
     },
     "disk-seq-write": {
       "unit": "MiB/s",
@@ -191,7 +199,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 543.7410757275317
     },
     "disk-rand-read-4k": {
       "unit": "IOPS",
@@ -209,7 +218,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 3003.025026641194
     },
     "disk-rand-write-4k": {
       "unit": "IOPS",
@@ -227,7 +237,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 1929.3364676057236
     },
     "db-sqlite": {
       "unit": "s",
@@ -242,7 +253,8 @@
       "detail": {
         "rows": 50000,
         "checksum_ok": true
-      }
+      },
+      "stdev": 0.0032145502536643214
     },
     "sys-boot-kernel": {
       "unit": "s",
@@ -255,7 +267,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 2.259s (kernel) + 6.483s (userspace) = 8.743s \ngraphical.target reached after 5.726s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-userspace": {
       "unit": "s",
@@ -268,7 +281,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 2.259s (kernel) + 6.483s (userspace) = 8.743s \ngraphical.target reached after 5.726s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-graphical": {
       "unit": "s",
@@ -280,14 +294,16 @@
       "status": "ok",
       "detail": {
         "note": "una observacion por arranque"
-      }
+      },
+      "stdev": null
     }
   },
   "notes": [
     "Arranque (sys-boot-*) medido con el mismo t-sys-boot.sh en el arranque inmediato posterior al de la corrida (mismo sistema instalado, host en reposo): en la corrida systemd-analyze respondio \"Bootup is not yet finished\" porque la suite arranco antes de que systemd completara el arranque (install-deps fue rapido por un bloqueo de la base de datos de pacman). Valores: kernel 2,259 s, userspace 6,483 s, graphical 5,726 s."
   ],
   "summary": {
-    "media_geometrica": 1035.86,
+    "media_geometrica": 72.51360378352601,
+    "referencia": "debian",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",
@@ -306,6 +322,8 @@
       "sys-boot-userspace",
       "sys-boot-graphical"
     ],
-    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+    "faltantes": [],
+    "motivo": "",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
 }

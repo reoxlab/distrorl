@@ -1,315 +1,333 @@
 {
- "distrorl_version": "1.0.0",
- "distro": {
-  "id": "omarchy",
-  "name": "Omarchy",
-  "version": "4.6.0",
-  "pretty": "Omarchy"
- },
- "date": "20261206",
- "vm": {
-  "vcpu": 4,
-  "ram_gib": 7.7,
-  "disk": "virtio qcow2 40G",
-  "machine": "pc-i440fx-resolute",
-  "cpu_mode": "host-passthrough"
- },
- "host": {
-  "name": "HAL",
-  "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
-  "ram_gib": 18,
-  "os": "Ubuntu 26.04.1 LTS",
-  "load_note": "carga moderada del host durante la corrida",
-  "vm_name": "omarchy",
-  "loadavg_before": [
-   0.79,
-   0.95,
-   0.82
+  "distrorl_version": "1.0.0",
+  "distro": {
+    "id": "omarchy",
+    "name": "Omarchy",
+    "version": "4.6.0",
+    "pretty": "Omarchy"
+  },
+  "date": "20261206",
+  "vm": {
+    "vcpu": 4,
+    "ram_gib": 7.7,
+    "disk": "virtio qcow2 40G",
+    "machine": "pc-i440fx-resolute",
+    "cpu_mode": "host-passthrough"
+  },
+  "host": {
+    "name": "HAL",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "ram_gib": 18,
+    "os": "Ubuntu 26.04.1 LTS",
+    "load_note": "carga moderada del host durante la corrida",
+    "vm_name": "omarchy",
+    "loadavg_before": [
+      0.79,
+      0.95,
+      0.82
+    ],
+    "loadavg_max_during": [
+      4.22,
+      2.23,
+      1.34
+    ],
+    "load_samples": 13
+  },
+  "env": {
+    "kernel": "7.3.6-11-omarchy",
+    "gcc": "16.2.1",
+    "glibc": "2.44",
+    "python3": "3.14.10",
+    "openssl": "4.1.1",
+    "p7zip": "26.06",
+    "fio": "3.43",
+    "sysbench": "1.0.20",
+    "desktop": "hyprland-uwsm",
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
+    "disk_root": "/dev/mapper/root   38G  4.9G   33G  14% /"
+  },
+  "tests": {
+    "cpu-7zip-1t": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        6765.0,
+        7134.5,
+        7115.5
+      ],
+      "median": 7115.5,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 5320,
+        "decompress_mips": 8210
+      },
+      "stdev": 208.06309139297147
+    },
+    "cpu-7zip-mt": {
+      "unit": "MIPS",
+      "higher_is_better": true,
+      "reps": [
+        29638.5,
+        29517.0,
+        29421.0
+      ],
+      "median": 29517.0,
+      "status": "ok",
+      "detail": {
+        "compress_mips": 28799,
+        "decompress_mips": 30478
+      },
+      "stdev": 108.99885320497643
+    },
+    "cpu-build": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.074,
+        0.07,
+        0.07
+      ],
+      "median": 0.07,
+      "status": "ok",
+      "detail": {
+        "checksum": "10513079558688531099",
+        "jobs": 4
+      },
+      "stdev": 0.002309401076758497
+    },
+    "cpu-openssl": {
+      "unit": "MB/s",
+      "higher_is_better": true,
+      "reps": [
+        11465.61,
+        11499.09,
+        11550.2
+      ],
+      "median": 11499.09,
+      "status": "ok",
+      "detail": {
+        "cipher": "aes-256-gcm",
+        "block_bytes": 16384,
+        "kb_s": 11465605.12
+      },
+      "stdev": 42.600098982670715
+    },
+    "cpu-nbody": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        2.8941,
+        2.9136,
+        2.9295
+      ],
+      "median": 2.9136,
+      "status": "ok",
+      "detail": {
+        "N": 1024,
+        "steps": 1000,
+        "rel_drift": 3.481972720835053e-07,
+        "checksum": -0.2978572678854853
+      },
+      "stdev": 0.017730482226944705
+    },
+    "mem-bandwidth": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        28545.79,
+        29060.06,
+        28472.1
+      ],
+      "median": 28545.79,
+      "status": "ok",
+      "detail": {
+        "threads": 1,
+        "block": "1M",
+        "total": "10G",
+        "mode": "seq"
+      },
+      "stdev": 320.3125584487762
+    },
+    "mem-latency": {
+      "unit": "ns",
+      "higher_is_better": false,
+      "reps": [
+        100.99,
+        104.42,
+        105.63
+      ],
+      "median": 104.42,
+      "status": "ok",
+      "detail": {
+        "buffer_mib": 256,
+        "steps": 10000000
+      },
+      "stdev": 2.4068859549218375
+    },
+    "disk-seq-read": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        2327.27,
+        2250.55,
+        2503.67
+      ],
+      "median": 2327.27,
+      "status": "ok",
+      "detail": {
+        "rw": "read",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      },
+      "stdev": 129.78999242365848
+    },
+    "disk-seq-write": {
+      "unit": "MiB/s",
+      "higher_is_better": true,
+      "reps": [
+        743.11,
+        1943.07,
+        1698.18
+      ],
+      "median": 1698.18,
+      "status": "ok",
+      "detail": {
+        "rw": "write",
+        "bs": "1M",
+        "size": "1G",
+        "iodepth": 8,
+        "direct": 1
+      },
+      "stdev": 634.0391442437393
+    },
+    "disk-rand-read-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        96946.75,
+        93389.38,
+        88145.26
+      ],
+      "median": 93389.38,
+      "status": "ok",
+      "detail": {
+        "rw": "randread",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      },
+      "stdev": 4427.600970265955
+    },
+    "disk-rand-write-4k": {
+      "unit": "IOPS",
+      "higher_is_better": true,
+      "reps": [
+        43415.7,
+        21652.27,
+        41943.04
+      ],
+      "median": 41943.04,
+      "status": "ok",
+      "detail": {
+        "rw": "randwrite",
+        "bs": "4k",
+        "size": "1G",
+        "iodepth": 32,
+        "direct": 1
+      },
+      "stdev": 12162.311732242079
+    },
+    "db-sqlite": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        0.076,
+        0.073,
+        0.073
+      ],
+      "median": 0.073,
+      "status": "ok",
+      "detail": {
+        "rows": 50000,
+        "checksum_ok": true
+      },
+      "stdev": 0.001732050807568879
+    },
+    "sys-boot-kernel": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        12.408
+      ],
+      "median": 12.408,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 12.408s (kernel) + 1.345s (userspace) = 13.753s \ngraphical.target reached after 1.168s in userspace."
+      },
+      "stdev": null
+    },
+    "sys-boot-userspace": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.345
+      ],
+      "median": 1.345,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque",
+        "raw": "Startup finished in 12.408s (kernel) + 1.345s (userspace) = 13.753s \ngraphical.target reached after 1.168s in userspace."
+      },
+      "stdev": null
+    },
+    "sys-boot-graphical": {
+      "unit": "s",
+      "higher_is_better": false,
+      "reps": [
+        1.168
+      ],
+      "median": 1.168,
+      "status": "ok",
+      "detail": {
+        "note": "una observacion por arranque"
+      },
+      "stdev": null
+    }
+  },
+  "notes": [
+    "Omarchy 4.6.0 cifra el disco siempre (LUKS obligatorio, sin opcion sin cifrar) con btrfs: el disco mide sistematicamente mas bajo que el resto del lote (seq-read ~2,3 GB/s, rand-read ~95k IOPS, seq-write en rama baja). Confirmado en 2 corridas: 1.a seq-write 209,88/280,70/447,36 MiB/s (mediana 280,70), 2.a 743,11/1698,18/1943,07 MiB/s (mediana 1698,18); ninguna de las 6 reps llega a la rama ~4000, asi que no es el artefacto de cache del host visto en deepin/siduction/rhino/extix. La 1.a corrida (geomean 901,27) queda en /tmp/omarchy-20261206-run1.json sin commitear; se commitea la 2.a (geomean 1087,56).",
+    "mem-latency ~104 ns en ambas corridas (medianas 103,27 y 104,42; reps 100-107 ns), frente a ~43-45 ns en el resto del lote: sistematico, causa sin identificar; no es contaminacion (reps ajustadas en las dos corridas).",
+    "sys-boot-kernel (12,408 s) incluye la espera del desbloqueo LUKS: systemd-analyze no emite segmento initrd en Omarchy y el tiempo del prompt de Plymouth (tecleo manual de la contrasena) queda dentro de \"kernel\". La 2.a corrida desbloqueo rapido (~6 s tras arrancar); la 1.a, con desbloqueo lento, dio 19,12 s. El arranque sin esa espera seria menor.",
+    "UFW activo por defecto (INPUT DROP) y sshd instalado pero inactivo: para medir se hizo \"sudo systemctl enable --now sshd\" y \"sudo ufw allow ssh\" desde la terminal de Hyprland. Instalador propio de texto (5 preguntas + contrasena LUKS para usuario+root+disco); autologin al escritorio Hyprland tras desbloquear; el tecleo QMP funciona en el instalador y en la terminal de Hyprland. os-release ID=omarchy, ID_LIKE=arch: install-deps.sh lo cubre con el fallback *arch* (pacman), sin caso propio.",
+    "Extra fuera de la campana de 82 (orden expresa de Francisco 2026-12-06 20:55 CST): Omarchy es la extra 83; la campana sigue en 65/82 tras el cierre del Lote 6."
   ],
-  "loadavg_max_during": [
-   4.22,
-   2.23,
-   1.34
-  ],
-  "load_samples": 13
- },
- "env": {
-  "kernel": "7.3.6-11-omarchy",
-  "gcc": "16.2.1",
-  "glibc": "2.44",
-  "python3": "3.14.10",
-  "openssl": "4.1.1",
-  "p7zip": "26.06",
-  "fio": "3.43",
-  "sysbench": "1.0.20",
-  "desktop": "hyprland-uwsm",
-  "cpu_model": "11th Gen Intel(R) Core(TM) i5-11260H @ 2.60GHz",
-  "disk_root": "/dev/mapper/root   38G  4.9G   33G  14% /"
- },
- "tests": {
-  "cpu-7zip-1t": {
-   "unit": "MIPS",
-   "higher_is_better": true,
-   "reps": [
-    6765.0,
-    7134.5,
-    7115.5
-   ],
-   "median": 7115.5,
-   "status": "ok",
-   "detail": {
-    "compress_mips": 5320,
-    "decompress_mips": 8210
-   }
-  },
-  "cpu-7zip-mt": {
-   "unit": "MIPS",
-   "higher_is_better": true,
-   "reps": [
-    29638.5,
-    29517.0,
-    29421.0
-   ],
-   "median": 29517.0,
-   "status": "ok",
-   "detail": {
-    "compress_mips": 28799,
-    "decompress_mips": 30478
-   }
-  },
-  "cpu-build": {
-   "unit": "s",
-   "higher_is_better": false,
-   "reps": [
-    0.074,
-    0.07,
-    0.07
-   ],
-   "median": 0.07,
-   "status": "ok",
-   "detail": {
-    "checksum": "10513079558688531099",
-    "jobs": 4
-   }
-  },
-  "cpu-openssl": {
-   "unit": "MB/s",
-   "higher_is_better": true,
-   "reps": [
-    11465.61,
-    11499.09,
-    11550.2
-   ],
-   "median": 11499.09,
-   "status": "ok",
-   "detail": {
-    "cipher": "aes-256-gcm",
-    "block_bytes": 16384,
-    "kb_s": 11465605.12
-   }
-  },
-  "cpu-nbody": {
-   "unit": "s",
-   "higher_is_better": false,
-   "reps": [
-    2.8941,
-    2.9136,
-    2.9295
-   ],
-   "median": 2.9136,
-   "status": "ok",
-   "detail": {
-    "N": 1024,
-    "steps": 1000,
-    "rel_drift": 3.481972720835053e-07,
-    "checksum": -0.2978572678854853
-   }
-  },
-  "mem-bandwidth": {
-   "unit": "MiB/s",
-   "higher_is_better": true,
-   "reps": [
-    28545.79,
-    29060.06,
-    28472.1
-   ],
-   "median": 28545.79,
-   "status": "ok",
-   "detail": {
-    "threads": 1,
-    "block": "1M",
-    "total": "10G",
-    "mode": "seq"
-   }
-  },
-  "mem-latency": {
-   "unit": "ns",
-   "higher_is_better": false,
-   "reps": [
-    100.99,
-    104.42,
-    105.63
-   ],
-   "median": 104.42,
-   "status": "ok",
-   "detail": {
-    "buffer_mib": 256,
-    "steps": 10000000
-   }
-  },
-  "disk-seq-read": {
-   "unit": "MiB/s",
-   "higher_is_better": true,
-   "reps": [
-    2327.27,
-    2250.55,
-    2503.67
-   ],
-   "median": 2327.27,
-   "status": "ok",
-   "detail": {
-    "rw": "read",
-    "bs": "1M",
-    "size": "1G",
-    "iodepth": 8,
-    "direct": 1
-   }
-  },
-  "disk-seq-write": {
-   "unit": "MiB/s",
-   "higher_is_better": true,
-   "reps": [
-    743.11,
-    1943.07,
-    1698.18
-   ],
-   "median": 1698.18,
-   "status": "ok",
-   "detail": {
-    "rw": "write",
-    "bs": "1M",
-    "size": "1G",
-    "iodepth": 8,
-    "direct": 1
-   }
-  },
-  "disk-rand-read-4k": {
-   "unit": "IOPS",
-   "higher_is_better": true,
-   "reps": [
-    96946.75,
-    93389.38,
-    88145.26
-   ],
-   "median": 93389.38,
-   "status": "ok",
-   "detail": {
-    "rw": "randread",
-    "bs": "4k",
-    "size": "1G",
-    "iodepth": 32,
-    "direct": 1
-   }
-  },
-  "disk-rand-write-4k": {
-   "unit": "IOPS",
-   "higher_is_better": true,
-   "reps": [
-    43415.7,
-    21652.27,
-    41943.04
-   ],
-   "median": 41943.04,
-   "status": "ok",
-   "detail": {
-    "rw": "randwrite",
-    "bs": "4k",
-    "size": "1G",
-    "iodepth": 32,
-    "direct": 1
-   }
-  },
-  "db-sqlite": {
-   "unit": "s",
-   "higher_is_better": false,
-   "reps": [
-    0.076,
-    0.073,
-    0.073
-   ],
-   "median": 0.073,
-   "status": "ok",
-   "detail": {
-    "rows": 50000,
-    "checksum_ok": true
-   }
-  },
-  "sys-boot-kernel": {
-   "unit": "s",
-   "higher_is_better": false,
-   "reps": [
-    12.408
-   ],
-   "median": 12.408,
-   "status": "ok",
-   "detail": {
-    "note": "una observacion por arranque",
-    "raw": "Startup finished in 12.408s (kernel) + 1.345s (userspace) = 13.753s \ngraphical.target reached after 1.168s in userspace."
-   }
-  },
-  "sys-boot-userspace": {
-   "unit": "s",
-   "higher_is_better": false,
-   "reps": [
-    1.345
-   ],
-   "median": 1.345,
-   "status": "ok",
-   "detail": {
-    "note": "una observacion por arranque",
-    "raw": "Startup finished in 12.408s (kernel) + 1.345s (userspace) = 13.753s \ngraphical.target reached after 1.168s in userspace."
-   }
-  },
-  "sys-boot-graphical": {
-   "unit": "s",
-   "higher_is_better": false,
-   "reps": [
-    1.168
-   ],
-   "median": 1.168,
-   "status": "ok",
-   "detail": {
-    "note": "una observacion por arranque"
-   }
+  "summary": {
+    "media_geometrica": null,
+    "referencia": "debian",
+    "n_pruebas": 15,
+    "pruebas": [
+      "cpu-7zip-1t",
+      "cpu-7zip-mt",
+      "cpu-build",
+      "cpu-openssl",
+      "cpu-nbody",
+      "mem-bandwidth",
+      "mem-latency",
+      "disk-seq-read",
+      "disk-seq-write",
+      "disk-rand-read-4k",
+      "disk-rand-write-4k",
+      "db-sqlite",
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "faltantes": [],
+    "motivo": "Extra con desbloqueo manual LUKS incluido en el arranque",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
- },
- "notes": [
-  "Omarchy 4.6.0 cifra el disco siempre (LUKS obligatorio, sin opcion sin cifrar) con btrfs: el disco mide sistematicamente mas bajo que el resto del lote (seq-read ~2,3 GB/s, rand-read ~95k IOPS, seq-write en rama baja). Confirmado en 2 corridas: 1.a seq-write 209,88/280,70/447,36 MiB/s (mediana 280,70), 2.a 743,11/1698,18/1943,07 MiB/s (mediana 1698,18); ninguna de las 6 reps llega a la rama ~4000, asi que no es el artefacto de cache del host visto en deepin/siduction/rhino/extix. La 1.a corrida (geomean 901,27) queda en /tmp/omarchy-20261206-run1.json sin commitear; se commitea la 2.a (geomean 1087,56).",
-  "mem-latency ~104 ns en ambas corridas (medianas 103,27 y 104,42; reps 100-107 ns), frente a ~43-45 ns en el resto del lote: sistematico, causa sin identificar; no es contaminacion (reps ajustadas en las dos corridas).",
-  "sys-boot-kernel (12,408 s) incluye la espera del desbloqueo LUKS: systemd-analyze no emite segmento initrd en Omarchy y el tiempo del prompt de Plymouth (tecleo manual de la contrasena) queda dentro de \"kernel\". La 2.a corrida desbloqueo rapido (~6 s tras arrancar); la 1.a, con desbloqueo lento, dio 19,12 s. El arranque sin esa espera seria menor.",
-  "UFW activo por defecto (INPUT DROP) y sshd instalado pero inactivo: para medir se hizo \"sudo systemctl enable --now sshd\" y \"sudo ufw allow ssh\" desde la terminal de Hyprland. Instalador propio de texto (5 preguntas + contrasena LUKS para usuario+root+disco); autologin al escritorio Hyprland tras desbloquear; el tecleo QMP funciona en el instalador y en la terminal de Hyprland. os-release ID=omarchy, ID_LIKE=arch: install-deps.sh lo cubre con el fallback *arch* (pacman), sin caso propio.",
-  "Extra fuera de la campana de 82 (orden expresa de Francisco 2026-12-06 20:55 CST): Omarchy es la extra 83; la campana sigue en 65/82 tras el cierre del Lote 6."
- ],
- "summary": {
-  "media_geometrica": 1087.56,
-  "n_pruebas": 15,
-  "pruebas": [
-   "cpu-7zip-1t",
-   "cpu-7zip-mt",
-   "cpu-build",
-   "cpu-openssl",
-   "cpu-nbody",
-   "mem-bandwidth",
-   "mem-latency",
-   "disk-seq-read",
-   "disk-seq-write",
-   "disk-rand-read-4k",
-   "disk-rand-write-4k",
-   "db-sqlite",
-   "sys-boot-kernel",
-   "sys-boot-userspace",
-   "sys-boot-graphical"
-  ],
-  "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
- }
 }

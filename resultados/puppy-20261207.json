@@ -60,7 +60,8 @@
       "detail": {
         "compress_mips": 6136,
         "decompress_mips": 5163
-      }
+      },
+      "stdev": 22.819947414488052
     },
     "cpu-7zip-mt": {
       "unit": "MIPS",
@@ -75,7 +76,8 @@
       "detail": {
         "compress_mips": 27004,
         "decompress_mips": 19333
-      }
+      },
+      "stdev": 134.82241406136197
     },
     "cpu-build": {
       "unit": "s",
@@ -90,7 +92,8 @@
       "detail": {
         "checksum": "10513079558688531099",
         "jobs": 4
-      }
+      },
+      "stdev": 0.0005773502691896262
     },
     "cpu-openssl": {
       "unit": "MB/s",
@@ -106,7 +109,8 @@
         "cipher": "aes-256-gcm",
         "block_bytes": 16384,
         "kb_s": 6086634.15
-      }
+      },
+      "stdev": 17.039977503897866
     },
     "cpu-nbody": {
       "unit": "s",
@@ -123,7 +127,8 @@
         "steps": 1000,
         "rel_drift": 3.481972720835053e-07,
         "checksum": -0.2978572678854853
-      }
+      },
+      "stdev": 0.004025336424863409
     },
     "mem-bandwidth": {
       "unit": "MiB/s",
@@ -140,7 +145,8 @@
         "block": "1M",
         "total": "10G",
         "mode": "seq"
-      }
+      },
+      "stdev": 2.563805764873368
     },
     "mem-latency": {
       "unit": "ns",
@@ -155,7 +161,8 @@
       "detail": {
         "buffer_mib": 256,
         "steps": 10000000
-      }
+      },
+      "stdev": 1.5331775283160554
     },
     "disk-seq-read": {
       "unit": "MiB/s",
@@ -173,7 +180,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 53.76285706693789
     },
     "disk-seq-write": {
       "unit": "MiB/s",
@@ -191,7 +199,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 93.5817809903902
     },
     "disk-rand-read-4k": {
       "unit": "IOPS",
@@ -209,7 +218,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 427.55035925607785
     },
     "disk-rand-write-4k": {
       "unit": "IOPS",
@@ -227,7 +237,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 606.4932588523416
     },
     "db-sqlite": {
       "unit": "s",
@@ -242,7 +253,8 @@
       "detail": {
         "rows": 50000,
         "checksum_ok": true
-      }
+      },
+      "stdev": 0.0011547005383792525
     },
     "sys-boot-kernel": {
       "unit": "s",
@@ -252,7 +264,8 @@
       "status": "missing",
       "detail": {
         "reason": "systemd-analyze no disponible"
-      }
+      },
+      "stdev": null
     },
     "sys-boot-userspace": {
       "unit": "s",
@@ -262,7 +275,8 @@
       "status": "missing",
       "detail": {
         "reason": "systemd-analyze no disponible"
-      }
+      },
+      "stdev": null
     },
     "sys-boot-graphical": {
       "unit": "s",
@@ -272,14 +286,16 @@
       "status": "missing",
       "detail": {
         "reason": "systemd-analyze no disponible"
-      }
+      },
+      "stdev": null
     }
   },
   "notes": [
     "La suite nombro el JSON debian-20261207.json (os-release ID=debian); renombrado a puppy-20261207.json y corregido el bloque distro (id debian -> puppy). Ningun valor medido cambia."
   ],
   "summary": {
-    "media_geometrica": 2443.86,
+    "media_geometrica": null,
+    "referencia": "debian",
     "n_pruebas": 12,
     "pruebas": [
       "cpu-7zip-1t",
@@ -295,6 +311,12 @@
       "disk-rand-write-4k",
       "db-sqlite"
     ],
-    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+    "faltantes": [
+      "sys-boot-kernel",
+      "sys-boot-userspace",
+      "sys-boot-graphical"
+    ],
+    "motivo": "Cobertura parcial",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
 }

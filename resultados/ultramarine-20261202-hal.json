@@ -61,7 +61,8 @@
       "detail": {
         "compress_mips": 6047,
         "decompress_mips": 5111
-      }
+      },
+      "stdev": 10.692676621563626
     },
     "cpu-7zip-mt": {
       "unit": "MIPS",
@@ -76,7 +77,8 @@
       "detail": {
         "compress_mips": 28086,
         "decompress_mips": 19206
-      }
+      },
+      "stdev": 125.7669802982219
     },
     "cpu-build": {
       "unit": "s",
@@ -91,7 +93,8 @@
       "detail": {
         "checksum": "10513079558688531099",
         "jobs": 4
-      }
+      },
+      "stdev": 0.0
     },
     "cpu-openssl": {
       "unit": "MB/s",
@@ -107,7 +110,8 @@
         "cipher": "aes-256-gcm",
         "block_bytes": 16384,
         "kb_s": 11571849.9
-      }
+      },
+      "stdev": 24.842436139262297
     },
     "cpu-nbody": {
       "unit": "s",
@@ -124,7 +128,8 @@
         "steps": 1000,
         "rel_drift": 3.481972720835053e-07,
         "checksum": -0.2978572678854853
-      }
+      },
+      "stdev": 0.002858904218985419
     },
     "mem-bandwidth": {
       "unit": "MiB/s",
@@ -141,7 +146,8 @@
         "block": "1M",
         "total": "10G",
         "mode": "seq"
-      }
+      },
+      "stdev": 21.347424512885414
     },
     "mem-latency": {
       "unit": "ns",
@@ -156,7 +162,8 @@
       "detail": {
         "buffer_mib": 256,
         "steps": 10000000
-      }
+      },
+      "stdev": 1.1898319209031172
     },
     "disk-seq-read": {
       "unit": "MiB/s",
@@ -174,7 +181,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 13.729389401329154
     },
     "disk-seq-write": {
       "unit": "MiB/s",
@@ -192,7 +200,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 1869.4948732300213
     },
     "disk-rand-read-4k": {
       "unit": "IOPS",
@@ -210,7 +219,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 3048.469293864268
     },
     "disk-rand-write-4k": {
       "unit": "IOPS",
@@ -228,7 +238,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 468.98927848441747
     },
     "db-sqlite": {
       "unit": "s",
@@ -243,7 +254,8 @@
       "detail": {
         "rows": 50000,
         "checksum_ok": true
-      }
+      },
+      "stdev": 0.002309401076758505
     },
     "sys-boot-kernel": {
       "unit": "s",
@@ -256,7 +268,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 557ms (kernel) + 1.288s (initrd) + 6min 31.521s (userspace) = 6min 33.367s \ngraphical.target reached after 6min 31.521s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-userspace": {
       "unit": "s",
@@ -270,7 +283,8 @@
         "note": "una observacion por arranque",
         "raw": "Startup finished in 557ms (kernel) + 1.288s (initrd) + 6min 31.521s (userspace) = 6min 33.367s \ngraphical.target reached after 6min 31.521s in userspace.",
         "correccion": "valor corregido 31.521 -> 391.521: el parser de t-sys-boot.sh no entendia minutos y perdia el '6min' del raw de systemd-analyze; parser corregido en este commit"
-      }
+      },
+      "stdev": null
     },
     "sys-boot-graphical": {
       "unit": "s",
@@ -284,7 +298,8 @@
         "note": "una observacion por arranque",
         "recuperado_de_raw": "graphical.target reached after 6min 31.521s in userspace (raw de systemd-analyze guardado en sys-boot-userspace); el parser anterior no casaba el formato con minutos y lo marcaba missing; parser corregido en este commit",
         "raw": "Startup finished in 557ms (kernel) + 1.288s (initrd) + 6min 31.521s (userspace) = 6min 33.367s \ngraphical.target reached after 6min 31.521s in userspace."
-      }
+      },
+      "stdev": null
     }
   },
   "notes": [
@@ -299,7 +314,8 @@
     "Caveats: geomean 678,02, 15/15 con el arranque de primer arranque incluido (lo arrastran userspace y graphical a 391,5 s); sin ese efecto el sistema estaria en el grupo alto. Disco Btrfs como nobara/openSUSE: seq-read 4923 frente a ~8,5-9,3 GB/s en las demas; rand-read 127k frente a ~300k; rand-write 42,7k frente a ~60-110k. seq-write con varianza extrema (reps 1424/3893/227), caveat Lote 2."
   ],
   "summary": {
-    "media_geometrica": 678.02,
+    "media_geometrica": 47.46339669808715,
+    "referencia": "debian",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",
@@ -318,6 +334,8 @@
       "sys-boot-userspace",
       "sys-boot-graphical"
     ],
-    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+    "faltantes": [],
+    "motivo": "",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
 }

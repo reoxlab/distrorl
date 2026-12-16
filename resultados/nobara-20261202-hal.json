@@ -61,7 +61,8 @@
       "detail": {
         "compress_mips": 5843,
         "decompress_mips": 5083
-      }
+      },
+      "stdev": 25.526130402654715
     },
     "cpu-7zip-mt": {
       "unit": "MIPS",
@@ -76,7 +77,8 @@
       "detail": {
         "compress_mips": 29042,
         "decompress_mips": 18896
-      }
+      },
+      "stdev": 167.93550349266033
     },
     "cpu-build": {
       "unit": "s",
@@ -91,7 +93,8 @@
       "detail": {
         "checksum": "10513079558688531099",
         "jobs": 4
-      }
+      },
+      "stdev": 0.0010000000000000009
     },
     "cpu-openssl": {
       "unit": "MB/s",
@@ -107,7 +110,8 @@
         "cipher": "aes-256-gcm",
         "block_bytes": 16384,
         "kb_s": 11593760.77
-      }
+      },
+      "stdev": 27.146959928016408
     },
     "cpu-nbody": {
       "unit": "s",
@@ -124,7 +128,8 @@
         "steps": 1000,
         "rel_drift": 3.481972720835053e-07,
         "checksum": -0.2978572678854853
-      }
+      },
+      "stdev": 0.004261846235299224
     },
     "mem-bandwidth": {
       "unit": "MiB/s",
@@ -141,7 +146,8 @@
         "block": "1M",
         "total": "10G",
         "mode": "seq"
-      }
+      },
+      "stdev": 43.1210957652982
     },
     "mem-latency": {
       "unit": "ns",
@@ -156,7 +162,8 @@
       "detail": {
         "buffer_mib": 256,
         "steps": 10000000
-      }
+      },
+      "stdev": 0.552479260545891
     },
     "disk-seq-read": {
       "unit": "MiB/s",
@@ -174,7 +181,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 955.6463543243041
     },
     "disk-seq-write": {
       "unit": "MiB/s",
@@ -192,7 +200,8 @@
         "size": "1G",
         "iodepth": 8,
         "direct": 1
-      }
+      },
+      "stdev": 713.3353384161851
     },
     "disk-rand-read-4k": {
       "unit": "IOPS",
@@ -210,7 +219,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 328.3730642120271
     },
     "disk-rand-write-4k": {
       "unit": "IOPS",
@@ -228,7 +238,8 @@
         "size": "1G",
         "iodepth": 32,
         "direct": 1
-      }
+      },
+      "stdev": 2028.8776050072613
     },
     "db-sqlite": {
       "unit": "s",
@@ -243,7 +254,8 @@
       "detail": {
         "rows": 50000,
         "checksum_ok": true
-      }
+      },
+      "stdev": 0.002309401076758505
     },
     "sys-boot-kernel": {
       "unit": "s",
@@ -256,7 +268,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 534ms (kernel) + 1.213s (initrd) + 4.260s (userspace) = 6.008s \ngraphical.target reached after 4.260s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-userspace": {
       "unit": "s",
@@ -269,7 +282,8 @@
       "detail": {
         "note": "una observacion por arranque",
         "raw": "Startup finished in 534ms (kernel) + 1.213s (initrd) + 4.260s (userspace) = 6.008s \ngraphical.target reached after 4.260s in userspace."
-      }
+      },
+      "stdev": null
     },
     "sys-boot-graphical": {
       "unit": "s",
@@ -281,7 +295,8 @@
       "status": "ok",
       "detail": {
         "note": "una observacion por arranque"
-      }
+      },
+      "stdev": null
     }
   },
   "notes": [
@@ -297,7 +312,8 @@
     "Caveat disco: raiz Btrfs; seq-read 4830,19 MiB/s y rand-read 121419 IOPS, muy por debajo del resto de la campana (~8,5-9,3 GB/s y ~300k IOPS); mismo patron que openSUSE (btrfs). seq-write con varianza extrema (reps 1570/370/1638), caveat Lote 2."
   ],
   "summary": {
-    "media_geometrica": 1142.65,
+    "media_geometrica": 79.98939999974391,
+    "referencia": "debian",
     "n_pruebas": 15,
     "pruebas": [
       "cpu-7zip-1t",
@@ -316,6 +332,8 @@
       "sys-boot-userspace",
       "sys-boot-graphical"
     ],
-    "formula": "media geometrica de los puntajes por prueba; menos-es-mejor invertido con (1/x)*100; solo pruebas con status ok y mediana > 0"
+    "faltantes": [],
+    "motivo": "",
+    "formula": "100 × media geométrica de rendimientos relativos"
   }
 }
