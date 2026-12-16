@@ -287,3 +287,52 @@ Desde Magi (una distro):
   semillas sube la versión MINOR; un cambio de metodología, la MAJOR.
 - Los resultados de una tanda llevan siempre la versión de la suite que los
   produjo (`distrorl_version` en el JSON).
+
+## 10. Índice relativo de la campaña en HAL (2026-12-15)
+
+Se conservan la versión de adquisición y las mediciones originales. Se leen
+los archivos directamente bajo `resultados/`, con y sin el sufijo `-hal`.
+Se identifica cada variante por el nombre anterior a la fecha, dado que
+varios escritorios comparten el identificador de Ubuntu o Debian. Si hay
+dos corridas de la misma variante, se detiene la agregación hasta seleccionar
+una por variante en el directorio de entrada.
+
+Se exige la intersección de las 15 pruebas de §3 con estado `ok`, mediana
+finita positiva, unidad y sentido definidos. Se comprueba la compatibilidad
+de unidades y sentidos con la referencia. Las pruebas adicionales no suplen
+las faltantes. Clear Linux y Omarchy se registran como extras. En particular,
+los 12.408 s de kernel de Omarchy incluyen la espera del desbloqueo manual
+del disco. Se conservan sus mediciones sin asignarles puesto.
+
+$$
+I_d=100\exp\left[\frac{1}{15}\sum_{j=1}^{15}s_j\ln\left(\frac{m_{dj}}{m_{rj}}\right)\right],
+$$
+
+donde $I_d$ es el índice de la distribución $d$, $m_{dj}$ y $m_{rj}$ son
+las medianas de la prueba $j$ para la distribución y la referencia $r$,
+respectivamente. Se toma $s_j=1$ para tasas y $s_j=-1$ para tiempos y
+latencias. Cada prueba tiene el mismo peso. El arranque aporta tres
+términos, aun cuando provienen de un mismo encendido.
+
+Se usa `debian-20261130-hal.json` por ser una corrida completa de Debian 13
+en la tanda inicial. Con `--referencia` se admite cualquier integrante de la
+clasificación. Al cambiar la referencia se multiplican todos los índices
+por una constante positiva. Se ordena de mayor a menor antes de redondear
+y se desempata por nombre de archivo. Se muestran cuatro decimales.
+
+En cada prueba válida se añade `stdev`, la desviación estándar de las
+repeticiones válidas respecto a su media, con divisor $n-1$, donde $n$ es
+el número de repeticiones. Se expresa en la unidad de la mediana. Se guarda
+`null` en pruebas inválidas, ausentes o con menos de dos observaciones.
+Esta dispersión describe las repeticiones y no estima la incertidumbre
+del índice. La corrida aislada deja `summary.media_geometrica` en `null`
+hasta agregar la campaña. Al agregar se guardan la referencia, cobertura,
+pruebas faltantes y motivo de exclusión. Los casos especiales conservan
+el índice nulo. Los índices históricos anteriores al cambio usan otra escala.
+
+En HAL se espera la primera lectura de `Package id 0` de hasta 55 °C sin
+máquinas virtuales activas. El controlador compara la parte entera cada
+60 s y continúa con aviso si falta el sensor o al agotar 15 minutos.
+La temperatura inicial no se puede certificar a partir de los archivos
+históricos. Se conserva el [procedimiento térmico](docs/metodologia-vm.md).
+El [piloto externo](docs/piloto-pts.md) se reserva para la siguiente campaña.

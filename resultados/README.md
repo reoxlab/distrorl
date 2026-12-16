@@ -1,6 +1,6 @@
 # Resultados DistroRL
 
-Un JSON por corrida: `<distro>-<AAAAMMDD>-hal.json` (ver `SPEC.md` §7).
+Un JSON por corrida: `<distro>-<AAAAMMDD>[-hal].json` (ver `SPEC.md` §7).
 El sufijo `-hal` distingue las corridas medidas en HAL de la corrida
 invalidada de Magi (ver abajo). La tabla agregada
 (`tabla-agregada.md`) se genera con `suite/aggregate.py`; nunca se

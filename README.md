@@ -51,3 +51,33 @@ sudo ./suite/install-deps.sh
 ## Licencia
 
 GPLv3. Ver [`LICENSE`](LICENSE).
+
+## Clasificación de la campaña en HAL
+
+De las 82 distribuciones de la campaña, 67 tienen las 15 pruebas válidas.
+Las otras 15 carecen de las tres mediciones de arranque. Se muestran por
+separado junto con Clear Linux (12/15) y Omarchy (15/15, con desbloqueo
+manual incluido en el arranque), ambas medidas fuera de la campaña.
+
+Se asignan 100 puntos a Debian 13, medida en la primera tanda de HAL con
+15/15 pruebas. Se eligió por tener una versión identificable y una corrida
+completa desde el inicio. Se calcula la media geométrica de los rendimientos
+relativos. En cada prueba se publica la mediana y, entre paréntesis, la
+desviación estándar muestral. Para el arranque se indica — porque se dispone
+de una observación. El umbral de inicio en HAL es de 55 °C (véase SPEC §10).
+
+Se regenera la [tabla](resultados/tabla-agregada.md) antes de generar la
+[gráfica del índice](graficas/16-media-geometrica.png). Para las gráficas
+se requiere Matplotlib y para la verificación, Pillow.
+
+```bash
+python3 suite/aggregate.py --referencia debian
+python3 suite/graficas.py
+python3 -m unittest discover -s suite
+python3 suite/verificar-graficas.py
+```
+
+Para cambiar la base se sustituye `debian` por el nombre del archivo sin
+fecha ni sufijo del host, por ejemplo `arch`, y se repiten los comandos.
+La [validación con Phoronix Test Suite](docs/piloto-pts.md) queda pendiente
+para la próxima campaña.

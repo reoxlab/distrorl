@@ -6,9 +6,9 @@ Reglas:
   si alguna es ok se usan solo las ok y se anota en notes.
 - cpu-build: si los checksum de detail difieren entre reps -> invalid.
 - sys-boot-*: una sola rep (una observacion por arranque).
-- resumen: media geometrica (estilo Phoronix) de la corrida, en
-  "summary" (misma formula que suite/aggregate.py)."""
-import argparse, json, math, os, statistics, sys
+- El índice se calcula al agregar la campaña."""
+from indice import PRUEBAS, resumir
+import argparse, json, os, statistics, sys
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--work", required=True)
@@ -20,50 +20,8 @@ a = ap.parse_args()
 fragdir = os.path.join(a.work, "frag")
 env = json.load(open(os.path.join(a.work, "env.json")))
 
-# ids en orden fijo (el de run.sh)
-ORDER = ["cpu-7zip-1t", "cpu-7zip-mt", "cpu-build", "cpu-openssl", "cpu-nbody",
-         "mem-bandwidth", "mem-latency", "disk-seq-read", "disk-seq-write",
-         "disk-rand-read-4k", "disk-rand-write-4k", "db-sqlite",
-         "sys-boot-kernel", "sys-boot-userspace", "sys-boot-graphical"]
-
-FORMULA_GEOMEAN = ("media geometrica de los puntajes por prueba; "
-                   "menos-es-mejor invertido con (1/x)*100; "
-                   "solo pruebas con status ok y mediana > 0")
-
-
-def media_geometrica_tests(tests):
-    """Media geometrica (resumen general estilo Phoronix) de una corrida.
-    Parametros: tests (dict id -> dict de prueba ya ensamblado, con
-    "median", "status" y "higher_is_better").
-    Devuelve: dict con "media_geometrica" (float a 2 decimales o None si
-    no hay pruebas validas), "n_pruebas", "pruebas" (ids incluidos) y
-    "formula".
-    Formula: puntaje por prueba en escala "mas es mejor" (la mediana tal
-    cual si higher_is_better; (1/mediana)*100 si es "menos es mejor") y
-    media geometrica exp(media(ln(puntaje))). Solo entran pruebas con
-    status "ok" y mediana > 0; las demas se excluyen. Misma formula que
-    media_geometrica() en suite/aggregate.py; mantener ambas sincronizadas.
-    OJO: las escalas difieren entre pruebas, asi que es un indice resumen
-    dentro de esta bateria, no una magnitud fisica."""
-    puntajes, ids = [], []
-    for tid in ORDER:
-        t = tests.get(tid)
-        if not t or t.get("status") != "ok":
-            continue
-        v = t.get("median")
-        if v is None or v <= 0:
-            continue
-        puntajes.append(v if t.get("higher_is_better") else (1.0 / v) * 100.0)
-        ids.append(tid)
-    if not puntajes:
-        return {"media_geometrica": None, "n_pruebas": 0, "pruebas": [],
-                "formula": FORMULA_GEOMEAN}
-    valor = math.exp(sum(math.log(p) for p in puntajes) / len(puntajes))
-    return {"media_geometrica": round(valor, 2), "n_pruebas": len(puntajes),
-            "pruebas": ids, "formula": FORMULA_GEOMEAN}
-
 tests, notes = {}, []
-for tid in ORDER:
+for tid in PRUEBAS:
     reps, details, unit, hib = [], [], None, None
     statuses = []
     i = 1
@@ -121,9 +79,8 @@ if mt:
     except Exception:
         pass
 
-# Resumen general (media geometrica estilo Phoronix); misma formula que en
-# suite/aggregate.py (mantener ambas sincronizadas).
-resumen = media_geometrica_tests(tests)
+claves = resumir(tests)
+resumen = dict(media_geometrica=None, n_pruebas=len(claves), pruebas=claves)
 
 result = {
     "distrorl_version": a.version,
