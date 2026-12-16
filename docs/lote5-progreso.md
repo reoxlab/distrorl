@@ -419,7 +419,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   Desktops/WMs ni Advanced que tenía el del 26 nov: instala Xfce por
   defecto (entonces se instaló Budgie); (8) openssh-server SÍ viene
   instalado pero sshd inactivo: «sudo systemctl enable --now sshd»; IP del
-  guest 192.168.122.176 (domifaddr también muestra .175, lease viejo);
+  guest 192.168.122.176 (domifaddr también muestra.175, lease viejo);
   shell bash por defecto (sin el problema fish de CachyOS/Garuda);
   (9) el driver escribió el JSON como «rebornos-20261203.json»; se
   renombró a «rebornos-20261203-hal.json» (convenio del lote) y se
@@ -526,7 +526,7 @@ con las n=15 — mismo caveat que antiX/Devuan/MX/PCLinuxOS):
   geomean 405,52) y NO se commiteó — evidencia en
   /home/rixuko/distros/biglinux/biglinux-20261204-CONTAMINADA-carga-host.json;
   (2) en la re-medición limpia, las 3 pruebas de arranque salieron
-  invalid/missing porque Startup finished in 3.184s (userspace) 
+  invalid/missing porque Startup finished in 3.184s (userspace)
 default.target reached after 243ms in userspace. respondió «Bootup is not
   yet finished» (la suite arrancó antes de que systemd completara el
   arranque: install-deps fue rápido porque pacman falló con «unable to
