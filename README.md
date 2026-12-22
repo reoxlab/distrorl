@@ -39,7 +39,7 @@ Rust se validó equivalente (sesgo de compilación −2,3 %).
 ## Metodología
 
 - Misma VM libvirt/KVM para todas las distros: **4 vCPU host-passthrough,
-  8 GiB RAM, 40 GiB virtio**, en HAL-9000 (Dell G15 5511, Intel i5-11260H,
+  8 GiB RAM, 40 GiB virtio**, en un Dell G15 5511, Intel i5-11260H,
   Ubuntu Server 26.04 LTS, QEMU/KVM + libvirt).
 - **Una sola VM a la vez**, host en reposo y temperatura igualada
   (≤55 °C) antes de cada medición; el ventilador no se toca midiendo.
