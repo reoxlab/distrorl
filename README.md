@@ -73,13 +73,6 @@ sudo ./suite/install-deps.sh
 - [`resultados/tabla-agregada.md`](resultados/tabla-agregada.md): tabla de
   resultados de la campaña.
 
-## Desarrollo
-
-- Regla permanente (Francisco, 2026-11-30): **toda función lleva su
-  comentario en español** — qué hace, parámetros, qué devuelve y lo no
-  obvio (supuestos, unidades, casos límite). Sin excepciones.
-- Trabajo en `dev`; `main` recibe solo versiones cerradas.
-
 ## Licencia
 
 GPLv3. Ver [`LICENSE`](LICENSE).
